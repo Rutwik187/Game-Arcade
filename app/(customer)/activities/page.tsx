@@ -1,0 +1,155 @@
+"use client";
+
+import * as React from "react";
+import { motion } from "framer-motion";
+
+import { ActivityCard, ActivityProps } from "@/components/activity/activity-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const ACTIVITIES_DATA: ActivityProps[] = [
+  {
+    id: "1",
+    title: "Pro Go-Karting",
+    slug: "go-karting",
+    price: "₹499",
+    image: "/images/go-karting.jpg",
+    duration: "15 Mins",
+    capacity: "1-12 Players",
+    isFullyBooked: false,
+  },
+  {
+    id: "2",
+    title: "Neon Bowling",
+    slug: "bowling",
+    price: "₹399",
+    image: "/images/bowling.jpg",
+    duration: "1 Hour",
+    capacity: "1-6 Players",
+    isFullyBooked: false,
+  },
+  {
+    id: "3",
+    title: "Tactical Paintball",
+    slug: "paintball",
+    price: "₹599",
+    image: "/images/paintball.jpg",
+    duration: "45 Mins",
+    capacity: "4-20 Players",
+    isFullyBooked: true,
+  },
+  {
+    id: "4",
+    title: "Kids Karting",
+    slug: "kids-karting",
+    price: "₹299",
+    image: "/images/go-karting.jpg",
+    duration: "10 Mins",
+    capacity: "1-8 Players",
+    isFullyBooked: false,
+  },
+];
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
+export default function ActivitiesPage() {
+  return (
+    <div className="min-h-screen bg-background relative pb-24">
+      {/* Header */}
+      <div className="bg-background-secondary border-b border-border/10 pt-20 pb-12 px-6">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col gap-4"
+          >
+            <h1 className="font-display font-black text-5xl md:text-7xl uppercase text-foreground">
+              Choose Your <span className="text-primary">Thrill</span>
+            </h1>
+            <p className="font-body text-muted-foreground max-w-2xl text-lg">
+              From high-speed tracks to strategic combat, explore all the heart-pumping activities waiting for you at High Octane.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
+        <Tabs defaultValue="all" className="w-full">
+          <TabsList className="bg-background-secondary border border-border/10 mb-8 h-12">
+            <TabsTrigger 
+              value="all" 
+              className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
+            >
+              All Activities
+            </TabsTrigger>
+            <TabsTrigger 
+              value="racing" 
+              className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
+            >
+              Racing
+            </TabsTrigger>
+            <TabsTrigger 
+              value="combat" 
+              className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
+            >
+              Combat
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all" className="mt-0 outline-none">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {ACTIVITIES_DATA.map((activity) => (
+                <motion.div key={activity.id} variants={fadeUp}>
+                  <ActivityCard activity={activity} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
+          
+          <TabsContent value="racing" className="mt-0 outline-none">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {ACTIVITIES_DATA.filter(a => a.slug.includes("karting")).map((activity) => (
+                <motion.div key={activity.id} variants={fadeUp}>
+                  <ActivityCard activity={activity} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="combat" className="mt-0 outline-none">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {ACTIVITIES_DATA.filter(a => a.slug.includes("paintball")).map((activity) => (
+                <motion.div key={activity.id} variants={fadeUp}>
+                  <ActivityCard activity={activity} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
