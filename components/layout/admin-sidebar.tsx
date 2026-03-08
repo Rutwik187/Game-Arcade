@@ -8,7 +8,7 @@ import {
   CreditCard,
   Settings,
   Grid,
-  Zap,
+
   Ticket,
   FileText
 } from "lucide-react";
@@ -32,7 +32,6 @@ export function AdminSidebar({ className }: { className?: string }) {
     <div className={cn("w-[240px] bg-background-secondary border-r border-border/10 h-full flex flex-col", className)}>
       <div className="h-[72px] flex items-center px-6 border-b border-border/10">
         <Link href="/admin/dashboard" className="flex items-center gap-2 group">
-          <Zap className="w-6 h-6 text-primary group-hover:animate-pulse-glow" />
           <span className="font-display text-xl font-black text-foreground uppercase tracking-tight">
             High Octane
           </span>

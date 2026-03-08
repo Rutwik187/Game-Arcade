@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Zap, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname } from "next/navigation";
 
@@ -34,7 +34,6 @@ export function Navbar() {
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
       <Link href="/" className="flex items-center gap-2 group">
-        <Zap className="w-6 h-6 text-primary group-hover:animate-pulse-glow" />
         <span className="font-display text-2xl font-black text-foreground uppercase tracking-tight">
           High Octane
         </span>

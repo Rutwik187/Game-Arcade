@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -12,41 +12,12 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { CountUp } from "@/components/common/count-up";
+import { HeroSection } from "@/components/sections/hero";
+import { ActivitiesSection } from "@/components/sections/activities";
 
-// Dummy data for activities
-const ACTIVITIES = [
-  {
-    title: "Go-Karting",
-    price: "₹499",
-    image: "/images/go-karting.jpg",
-    href: "/activities/go-karting",
-  },
-  {
-    title: "Bowling",
-    price: "₹399",
-    image: "/images/bowling.jpg",
-    href: "/activities/bowling",
-  },
-  {
-    title: "Paintball",
-    price: "₹599",
-    image: "/images/paintball.jpg",
-    href: "/activities/paintball",
-  },
-];
 
-const container: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-};
 
 export default function HomePage() {
-  const shouldReduceMotion = useReducedMotion();
   const [timeLeft, setTimeLeft] = React.useState(3600); // 1 hour for demo
 
   React.useEffect(() => {
@@ -70,80 +41,9 @@ export default function HomePage() {
       transition={{ duration: 0.3 }}
       className="flex flex-col w-full"
     >
-      {/* ── HERO SECTION ── */}
-      <section className="min-h-[90vh] bg-gradient-hero carbon-texture relative overflow-hidden flex items-center pt-24 pb-16">
-        {/* Animated background blobs (CSS keyframes alternative via absolute divs) */}
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] mix-blend-screen animate-pulse-glow" />
-        <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-secondary/10 rounded-full blur-[100px] mix-blend-screen animate-pulse-glow" style={{ animationDelay: "1s" }} />
-
-        <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="flex flex-col gap-6 max-w-4xl"
-          >
-            <motion.h1 variants={fadeUp} className="font-display font-black text-[clamp(3rem,8vw,6rem)] uppercase leading-[0.85] text-foreground tracking-tighter">
-              Feel The
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary inline-block py-2">
-                Adrenaline
-              </span>
-            </motion.h1>
-            <motion.p variants={fadeUp} className="font-stat text-secondary text-xl tracking-widest uppercase">
-              The Ultimate Arcade & Adventure Destination
-            </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 mt-4">
-              <Button variant="cta" size="xl" asChild>
-                <Link href="/book">BOOK NOW &rarr;</Link>
-              </Button>
-              <Button variant="outline" size="xl" asChild>
-                <Link href="/activities">EXPLORE ACTIVITIES</Link>
-              </Button>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── ACTIVITY CARDS STRIP ── */}
-      <section className="py-16 px-6 max-w-7xl mx-auto w-full -mt-24 relative z-20">
-        <motion.div
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={container}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {ACTIVITIES.map((activity) => (
-            <motion.div key={activity.title} variants={fadeUp}>
-              <Link href={activity.href} className="block">
-                <Card className="relative overflow-hidden aspect-[4/5] group cursor-pointer bg-background-secondary border-border/10 hover:border-primary/60 hover:glow-primary-sm transition-all duration-500 rounded-xl">
-                  <Image
-                    src={activity.image}
-                    alt={activity.title}
-                    fill
-                    className={cn(
-                      "object-cover transition-transform duration-700",
-                      !shouldReduceMotion && "group-hover:scale-105"
-                    )}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-                  
-                  <Badge variant="secondary" className="absolute top-4 right-4 font-mono text-base border-border">
-                    From {activity.price}
-                  </Badge>
-
-                  <div className="absolute bottom-6 left-6 right-6">
-                    <h3 className="font-display font-black text-4xl text-foreground uppercase tracking-tight group-hover:text-primary transition-colors">
-                      {activity.title}
-                    </h3>
-                  </div>
-                </Card>
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
+      <HeroSection />
+      
+      <ActivitiesSection />
 
       {/* ── STATS BAR ── */}
       <section className="bg-background-secondary border-y border-border/10 py-12">

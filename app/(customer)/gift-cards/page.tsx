@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Zap, Gift, Copy } from "lucide-react";
+import { Gift, Copy } from "lucide-react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 
 import { cn } from "@/lib/utils";
@@ -57,7 +57,6 @@ export default function GiftCardsPage() {
 
             <div className="flex justify-between items-start relative z-10" style={{ transform: "translateZ(30px)" }}>
               <div className="flex items-center gap-2 group w-fit">
-                <Zap className="w-8 h-8 text-primary" />
                 <span className="font-display text-2xl font-black text-foreground uppercase tracking-tight">
                   High Octane
                 </span>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { format } from "date-fns";
-import { Copy, MapPin, CheckCircle2, CalendarIcon, Minus, Plus, Zap } from "lucide-react";
+import { Copy, MapPin, CheckCircle2, CalendarIcon, Minus, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
@@ -314,9 +314,9 @@ function Step3({ players, total }: { players: number, total: number }) {
       </div>
 
       <div className="p-6 bg-background-elevated rounded-lg border border-border/10 border-dashed text-center space-y-2">
-         {/* Placeholder for Razorpay embed */}
          <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
-           <Zap className="w-8 h-8 text-primary" />
+           {/* Payment Icon Placeholder */}
+           <div className="w-8 h-8 rounded-full border-2 border-primary/50" />
          </div>
          <p className="font-display uppercase tracking-widest text-sm text-foreground">Secure Payment Gateway</p>
          <p className="font-body text-xs text-muted-foreground">Powered by Razorpay. All major methods accepted.</p>

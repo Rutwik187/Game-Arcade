@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Zap, MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail } from "lucide-react";
 
 export function Footer() {
   return (
@@ -8,7 +8,6 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div className="space-y-4">
           <Link href="/" className="flex items-center gap-2 group w-fit">
-            <Zap className="w-6 h-6 text-primary" />
             <span className="font-display text-2xl font-black text-foreground uppercase tracking-tight">
               High Octane
             </span>
