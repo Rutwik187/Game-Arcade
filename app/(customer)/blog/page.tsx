@@ -2,51 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, CalendarDays } from "lucide-react";
+import { Search, CalendarDays, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-
-const POSTS = [
-  {
-    slug: "top-10-karting-tips",
-    title: "10 Pro Tips to Shave Seconds Off Your Lap Time",
-    category: "Go-Karting",
-    date: "Oct 20, 2024",
-    excerpt: "Mastering the apex and braking zones can completely change your racing game. Here is what the pros suggest for getting the best times on our track.",
-    image: "/images/go-karting.jpg",
-    featured: true,
-  },
-  {
-    slug: "neon-bowling-night",
-    title: "Why Neon Bowling is the Ultimate Friday Night",
-    category: "Bowling",
-    date: "Oct 15, 2024",
-    excerpt: "Forget the old dreary bowling alleys. Here's why neon lights and upbeat music make bowling the best weekend activity.",
-    image: "/images/bowling.jpg",
-    featured: false,
-  },
-  {
-    slug: "paintball-tactics",
-    title: "Advanced Paintball Tactics for Beginners",
-    category: "Paintball",
-    date: "Oct 10, 2024",
-    excerpt: "Stop getting eliminated in the first 5 minutes. Learn how to work with your squad and hold down strategic choke points.",
-    image: "/images/paintball.jpg",
-    featured: false,
-  },
-  {
-    slug: "corporate-events",
-    title: "Hosting Your Next Corporate Event at High Octane",
-    category: "Events",
-    date: "Oct 01, 2024",
-    excerpt: "Ditch the trust falls and boost team morale with high-speed racing and tactical combat.",
-    image: "/images/go-karting.jpg",
-    featured: false,
-  },
-];
+import { getPosts } from "@/lib/sanity/fetch";
+import { urlFor } from "@/sanity/lib/image";
+import { format } from "date-fns";
 
 const container = {
   hidden: { opacity: 0 },
@@ -59,6 +24,11 @@ const fadeUp = {
 };
 
 export default function BlogIndexPage() {
+  const { data: posts, isLoading, error } = useQuery({
+    queryKey: ["posts"],
+    queryFn: getPosts,
+  });
+
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
@@ -82,49 +52,68 @@ export default function BlogIndexPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
-        <motion.div
-           variants={container}
-           initial="hidden"
-           animate="show"
-           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {POSTS.map((post) => (
-            <motion.div
-              key={post.slug}
-              variants={fadeUp}
-              className={post.featured ? "col-span-full" : "col-span-1"}
-            >
-              <Link href={`/blog/${post.slug}`} className="block h-full">
-                <Card className={`group cursor-pointer bg-background-secondary border-border/10 hover:border-primary/50 transition-all duration-300 h-full flex flex-col overflow-hidden ${post.featured ? "md:flex-row h-auto" : ""}`}>
-                  <div className={`relative overflow-hidden ${post.featured ? "w-full md:w-2/3 aspect-video md:aspect-[16/7]" : "w-full aspect-video"}`}>
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  <div className={`p-6 flex flex-col flex-1 ${post.featured ? "md:p-10 md:w-1/3 justify-center bg-gradient-to-br from-background-secondary to-background-elevated" : ""}`}>
-                    <div className="flex gap-2 items-center mb-4">
-                      <Badge variant="secondary" className="font-body">
-                        {post.category}
-                      </Badge>
-                      <span className="text-xs font-body text-muted-foreground flex items-center gap-1">
-                        <CalendarDays className="w-3 h-3" /> {post.date}
-                      </span>
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-24 gap-4">
+            <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            <p className="text-muted-foreground font-body">Fuelling up the paddock...</p>
+          </div>
+        ) : error ? (
+          <div className="text-center py-24 text-destructive font-body">
+            Something went wrong while fetching the posts.
+          </div>
+        ) : !posts || posts.length === 0 ? (
+          <div className="text-center py-24 text-muted-foreground font-body">
+            No posts found in the paddock yet.
+          </div>
+        ) : (
+          <motion.div
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            {posts.map((post: any) => (
+              <motion.div
+                key={post.slug}
+                variants={fadeUp}
+                className={post.featured ? "col-span-full" : "col-span-1"}
+              >
+                <Link href={`/blog/${post.slug}`} className="block h-full">
+                  <Card className={`group cursor-pointer bg-background-secondary border-border/10 hover:border-primary/50 transition-all duration-300 h-full flex flex-col overflow-hidden ${post.featured ? "md:flex-row h-auto" : ""}`}>
+                    <div className={`relative overflow-hidden ${post.featured ? "w-full md:w-2/3 aspect-video md:aspect-[16/7]" : "w-full aspect-video"}`}>
+                      {post.image && (
+                        <Image
+                          src={post.image}
+                          alt={post.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                      )}
                     </div>
-                    <h2 className={`font-display font-black uppercase tracking-tight text-foreground transition-colors group-hover:text-primary ${post.featured ? "text-4xl lg:text-5xl" : "text-2xl"}`}>
-                      {post.title}
-                    </h2>
-                    <p className={`font-body text-muted-foreground mt-4 ${post.featured ? "text-lg line-clamp-4" : "text-sm line-clamp-3"}`}>
-                      {post.excerpt}
-                    </p>
-                  </div>
-                </Card>
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+                    <div className={`p-6 flex flex-col flex-1 ${post.featured ? "md:p-10 md:w-1/3 justify-center bg-gradient-to-br from-background-secondary to-background-elevated" : ""}`}>
+                      <div className="flex gap-2 items-center mb-4">
+                        {post.category && (
+                          <Badge variant="secondary" className="font-body">
+                            {post.category}
+                          </Badge>
+                        )}
+                        <span className="text-xs font-body text-muted-foreground flex items-center gap-1">
+                          <CalendarDays className="w-3 h-3" /> {post.date ? format(new Date(post.date), "MMM dd, yyyy") : "No date"}
+                        </span>
+                      </div>
+                      <h2 className={`font-display font-black uppercase tracking-tight text-foreground transition-colors group-hover:text-primary ${post.featured ? "text-4xl lg:text-5xl" : "text-2xl"}`}>
+                        {post.title}
+                      </h2>
+                      <p className={`font-body text-muted-foreground mt-4 ${post.featured ? "text-lg line-clamp-4" : "text-sm line-clamp-3"}`}>
+                        {post.excerpt}
+                      </p>
+                    </div>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
       </div>
     </div>
   );

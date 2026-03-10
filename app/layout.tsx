@@ -3,6 +3,7 @@ import { Barlow_Condensed, DM_Sans, Oswald, JetBrains_Mono } from 'next/font/goo
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { QueryProvider } from "@/components/providers/query-provider"
 
 const barlowCondensed = Barlow_Condensed({
   subsets: ['latin'],
@@ -42,9 +43,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${barlowCondensed.variable} ${dmSans.variable} ${oswald.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <TooltipProvider>
-          {children}
-        </TooltipProvider>
+        <QueryProvider>
+          <TooltipProvider>
+            {children}
+          </TooltipProvider>
+        </QueryProvider>
         <Toaster theme="dark" />
       </body>
     </html>
