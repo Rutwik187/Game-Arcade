@@ -11,34 +11,36 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ActivityProps } from "@/components/activity/activity-card";
 
+import { useAvailability } from "@/lib/hooks/use-availability";
+import { useBookingStore } from "@/lib/store/useBookingStore";
+
 export function BookingWidget({ activity }: { activity: ActivityProps }) {
   const router = useRouter();
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [slot, setSlot] = React.useState<string | null>(null);
   const [players, setPlayers] = React.useState(1);
-  
+  const setActivityDetails = useBookingStore((state) => state.setActivityDetails);
+
+  const { data: availability, isLoading: isLoadingSlots } = useAvailability(
+    activity.id as string,
+    date ? format(date, "yyyy-MM-dd") : ""
+  );
+
   const basePrice = parseInt(activity.price.replace(/\D/g, ""));
   const total = basePrice * players;
 
-  const timeSlots = [
-    { time: "10:00 AM", status: "available" },
-    { time: "11:00 AM", status: "available" },
-    { time: "12:00 PM", status: "full" },
-    { time: "02:00 PM", status: "available" },
-    { time: "04:00 PM", status: "available" },
-    { time: "06:00 PM", status: "full" },
-  ];
+  const timeSlots = (availability as any)?.slots || [];
 
   const handleBook = () => {
     if (!date || !slot) return;
-    // In a real app, save to zustand store here
+    setActivityDetails(activity.id, date, slot, players);
     router.push("/book");
   };
 
   return (
     <div className="sticky top-24">
       <div className="bg-background-secondary border-t-[3px] border-t-primary border-x border-border/10 border-b rounded-t-none rounded-b-lg p-6 shadow-2xl flex flex-col gap-6">
-        
+
         {/* Date Selection */}
         <div className="space-y-3">
           <label className="font-display text-sm uppercase tracking-widest text-foreground font-bold">1. Select Date</label>
@@ -59,7 +61,11 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
               <Calendar
                 mode="single"
                 selected={date}
-                onSelect={setDate}
+                onSelect={(newDate) => {
+                  setDate(newDate);
+                  setSlot(null); // Reset slot when date changes
+                }}
+                disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 initialFocus
                 classNames={{
                   day_selected: "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary",
@@ -77,19 +83,27 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
         <div className="space-y-3">
           <label className="font-display text-sm uppercase tracking-widest text-foreground font-bold">2. Select Time</label>
           <div className="grid grid-cols-3 gap-2">
-            {timeSlots.map((s) => (
-              <button
-                key={s.time}
-                onClick={() => s.status !== "full" && setSlot(s.time)}
-                disabled={s.status === "full"}
-                className={cn(
-                  "py-2 px-1 text-xs font-mono rounded-md text-center transition-all",
-                  s.status === "full" ? "slot-full" : s.time === slot ? "slot-selected" : "slot-available"
-                )}
-              >
-                {s.time}
-              </button>
-            ))}
+            {isLoadingSlots ? (
+              <div className="col-span-3 py-4 flex justify-center">
+                <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : timeSlots.length > 0 ? (
+              timeSlots.map((s: any) => (
+                <button
+                  key={s.time}
+                  onClick={() => s.isAvailable && setSlot(s.time)}
+                  disabled={!s.isAvailable}
+                  className={cn(
+                    "py-2 px-1 text-xs font-mono rounded-md text-center transition-all",
+                    !s.isAvailable ? "slot-full opacity-50 cursor-not-allowed" : s.time === slot ? "slot-selected" : "slot-available"
+                  )}
+                >
+                  {s.time}
+                </button>
+              ))
+            ) : (
+              <p className="col-span-3 text-xs text-muted-foreground text-center py-2">No slots available for this date.</p>
+            )}
           </div>
         </div>
 
@@ -135,7 +149,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
             variant="glow"
             size="xl"
             className="w-full"
-            disabled={!date || !slot}
+            disabled={!date || !slot || isLoadingSlots}
             onClick={handleBook}
           >
             BOOK YOUR SLOT &rarr;

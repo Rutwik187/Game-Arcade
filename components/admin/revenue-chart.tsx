@@ -1,5 +1,6 @@
 "use client";
 
+import { format, parseISO } from "date-fns";
 import {
   Area,
   AreaChart,
@@ -10,20 +11,30 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const data = [
-  { name: "Mon", total: Math.floor(Math.random() * 5000) + 1000 },
-  { name: "Tue", total: Math.floor(Math.random() * 5000) + 1000 },
-  { name: "Wed", total: Math.floor(Math.random() * 5000) + 1000 },
-  { name: "Thu", total: Math.floor(Math.random() * 5000) + 1000 },
-  { name: "Fri", total: Math.floor(Math.random() * 5000) + 4000 },
-  { name: "Sat", total: Math.floor(Math.random() * 5000) + 8000 },
-  { name: "Sun", total: Math.floor(Math.random() * 5000) + 7000 },
-];
+interface RevenueDataPoint {
+  date: string;
+  revenue: number;
+}
 
-export default function RevenueChart() {
+export default function RevenueChart({ data }: { data?: RevenueDataPoint[] }) {
+  const chartData = (data || []).map((d) => ({
+    name: (() => {
+      try { return format(parseISO(d.date), "EEE"); } catch { return d.date; }
+    })(),
+    total: d.revenue || 0,
+  }));
+
+  if (chartData.length === 0) {
+    return (
+      <div className="h-[350px] w-full flex items-center justify-center text-muted-foreground font-body text-sm">
+        No revenue data for this week yet.
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height={350}>
-      <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+      <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
              <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
@@ -50,6 +61,7 @@ export default function RevenueChart() {
         <Tooltip 
           contentStyle={{ backgroundColor: 'hsl(var(--background-elevated))', borderColor: 'hsl(var(--border) / 0.2)', borderRadius: '8px', color: 'hsl(var(--foreground))', fontFamily: 'var(--font-body)' }}
           itemStyle={{ color: 'hsl(var(--primary))', fontWeight: 'bold' }}
+          formatter={(value: any) => [`₹${Number(value).toLocaleString("en-IN")}`, "Revenue"]}
         />
         <Area
           type="monotone"

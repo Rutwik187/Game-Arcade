@@ -1,0 +1,82 @@
+"use client"
+
+import React, { useState } from "react"
+import Link from "next/link"
+import { useAuth } from "@/lib/hooks/use-auth"
+import { useRouter, useSearchParams } from "next/navigation"
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  
+  const { login } = useAuth()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirect = searchParams.get("redirect") ?? "/"
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    const { error } = await login({ email, password })
+    setIsLoading(false)
+    if (!error) router.push(redirect)
+  }
+
+  return (
+    <div className="bg-[#111111] border border-white/10 p-8 rounded-2xl shadow-2xl backdrop-blur-sm">
+      <h2 className="text-2xl font-bold text-white mb-6">Welcome Back</h2>
+      
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-xs uppercase tracking-wider text-[#A0A0A0] font-bold mb-1.5 ml-1">
+            Email Address
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FF3D00] transition-colors"
+            placeholder="rider@highoctane.in"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs uppercase tracking-wider text-[#A0A0A0] font-bold mb-1.5 ml-1">
+            Password
+          </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FF3D00] transition-colors"
+            placeholder="••••••••"
+          />
+        </div>
+
+        <div className="flex items-center justify-between text-xs pt-1">
+          <Link href="#" className="text-[#A0A0A0] hover:text-white transition-colors text-xs">
+            Forgot Password?
+          </Link>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-[#FF3D00] hover:bg-[#E63600] text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_0_20px_rgba(255,61,0,0.3)]"
+        >
+          {isLoading ? "VROOM VROOM..." : "SIGN IN"}
+        </button>
+      </form>
+
+      <div className="mt-8 text-center text-sm text-[#A0A0A0]">
+        New to the track?{" "}
+        <Link href="/register" className="text-[#FF3D00] font-bold hover:underline">
+          Create Account
+        </Link>
+      </div>
+    </div>
+  )
+}

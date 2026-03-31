@@ -2,52 +2,10 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-
-import { ActivityCard, ActivityProps } from "@/components/activity/activity-card";
+import { ActivityCard } from "@/components/activity/activity-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-const ACTIVITIES_DATA: ActivityProps[] = [
-  {
-    id: "1",
-    title: "Pro Go-Karting",
-    slug: "go-karting",
-    price: "₹499",
-    image: "/images/go-karting.jpg",
-    duration: "15 Mins",
-    capacity: "1-12 Players",
-    isFullyBooked: false,
-  },
-  {
-    id: "2",
-    title: "Neon Bowling",
-    slug: "bowling",
-    price: "₹399",
-    image: "/images/bowling.jpg",
-    duration: "1 Hour",
-    capacity: "1-6 Players",
-    isFullyBooked: false,
-  },
-  {
-    id: "3",
-    title: "Tactical Paintball",
-    slug: "paintball",
-    price: "₹599",
-    image: "/images/paintball.jpg",
-    duration: "45 Mins",
-    capacity: "4-20 Players",
-    isFullyBooked: true,
-  },
-  {
-    id: "4",
-    title: "Kids Karting",
-    slug: "kids-karting",
-    price: "₹299",
-    image: "/images/go-karting.jpg",
-    duration: "10 Mins",
-    capacity: "1-8 Players",
-    isFullyBooked: false,
-  },
-];
+import { useActivities } from "@/lib/hooks/use-activities";
+import { Loader2 } from "lucide-react";
 
 const container = {
   hidden: { opacity: 0 },
@@ -60,6 +18,18 @@ const fadeUp = {
 };
 
 export default function ActivitiesPage() {
+  const { data: activities, isLoading } = useActivities();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-12 h-12 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  const activitiesData = (activities as unknown as any[]) || [];
+
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
@@ -84,20 +54,20 @@ export default function ActivitiesPage() {
       <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
         <Tabs defaultValue="all" className="w-full">
           <TabsList className="bg-background-secondary border border-border/10 mb-8 h-12">
-            <TabsTrigger 
-              value="all" 
+            <TabsTrigger
+              value="all"
               className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
             >
               All Activities
             </TabsTrigger>
-            <TabsTrigger 
-              value="racing" 
+            <TabsTrigger
+              value="racing"
               className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
             >
               Racing
             </TabsTrigger>
-            <TabsTrigger 
-              value="combat" 
+            <TabsTrigger
+              value="combat"
               className="font-display uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs md:text-sm px-4 md:px-8"
             >
               Combat
@@ -111,14 +81,25 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {ACTIVITIES_DATA.map((activity) => (
+              {activitiesData.map((activity) => (
                 <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard activity={activity} />
+                  <ActivityCard
+                    activity={{
+                      id: activity.id,
+                      title: activity.name,
+                      slug: activity.slug,
+                      price: `₹${activity.pricing?.[0]?.pricePerPerson || '0'}`,
+                      image: activity.image || "",
+                      duration: `${activity.durationMin} Mins`,
+                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      isFullyBooked: false,
+                    }}
+                  />
                 </motion.div>
               ))}
             </motion.div>
           </TabsContent>
-          
+
           <TabsContent value="racing" className="mt-0 outline-none">
             <motion.div
               variants={container}
@@ -126,9 +107,20 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {ACTIVITIES_DATA.filter(a => a.slug.includes("karting")).map((activity) => (
+              {activitiesData.filter(a => a.type === "go_karting").map((activity) => (
                 <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard activity={activity} />
+                  <ActivityCard
+                    activity={{
+                      id: activity.id,
+                      title: activity.name,
+                      slug: activity.slug,
+                      price: `₹${activity.pricing?.[0]?.pricePerPerson || '0'}`,
+                      image: activity.image || "",
+                      duration: `${activity.durationMin} Mins`,
+                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      isFullyBooked: false,
+                    }}
+                  />
                 </motion.div>
               ))}
             </motion.div>
@@ -141,9 +133,20 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {ACTIVITIES_DATA.filter(a => a.slug.includes("paintball")).map((activity) => (
+              {activitiesData.filter(a => a.type === "paintball").map((activity) => (
                 <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard activity={activity} />
+                  <ActivityCard
+                    activity={{
+                      id: activity.id,
+                      title: activity.name,
+                      slug: activity.slug,
+                      price: `₹${activity.pricing?.[0]?.pricePerPerson || '0'}`,
+                      image: activity.image || "",
+                      duration: `${activity.durationMin} Mins`,
+                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      isFullyBooked: false,
+                    }}
+                  />
                 </motion.div>
               ))}
             </motion.div>

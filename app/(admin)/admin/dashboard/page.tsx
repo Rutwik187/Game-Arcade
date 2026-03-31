@@ -2,25 +2,37 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { Users, CreditCard, Activity, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { format } from "date-fns";
+import { Users, CreditCard, Activity, ArrowUpRight, Clock, Loader2 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useDashboard } from "@/lib/hooks/use-dashboard";
 
 const RevenueChart = dynamic(() => import("@/components/admin/revenue-chart"), { 
   ssr: false, 
   loading: () => <div className="h-[350px] w-full bg-background-elevated animate-pulse rounded-xl" />
 });
 
-const RECENT_BOOKINGS = [
-  { id: "HO-8472", name: "Rahul Verma", activity: "Pro Go-Karting", amount: "₹998", status: "confirmed" },
-  { id: "HO-8473", name: "Sneha Patel", activity: "Tactical Paintball", amount: "₹2396", status: "pending" },
-  { id: "HO-8474", name: "Amit Singh", activity: "Neon Bowling", amount: "₹798", status: "used" },
-  { id: "HO-8475", name: "Priya Sharma", activity: "Kids Karting", amount: "₹598", status: "cancelled" },
-];
-
 export default function DashboardPage() {
+  const { data: dashboard, isLoading } = useDashboard();
+  const d = dashboard as any;
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const today = d?.today || { revenue: 0, bookings: 0, pending: 0 };
+  const recentBookings = d?.recentBookings || [];
+  const activityBreakdown = d?.activityBreakdown || [];
+  const revenueByDay = d?.week?.revenueByDay || [];
+
   return (
     <div className="space-y-6 max-w-[1600px] w-full mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -34,63 +46,52 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="bg-background-secondary border-border/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Total Revenue</CardTitle>
+            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Today's Revenue</CardTitle>
             <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2">
-              <div className="font-stat text-4xl text-foreground font-bold">₹48,230</div>
-              <Badge variant="secondary" className="bg-success/10 text-success border-success/20">↑ 12%</Badge>
-            </div>
+            <div className="font-stat text-4xl text-foreground font-bold">₹{(today.revenue || 0).toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              +20.1% from last month
+              From {today.bookings || 0} bookings today
             </p>
           </CardContent>
         </Card>
         
         <Card className="bg-background-secondary border-border/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Bookings</CardTitle>
+            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Today's Bookings</CardTitle>
             <Activity className="h-4 w-4 text-secondary" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2">
-              <div className="font-stat text-4xl text-foreground font-bold">+573</div>
-              <Badge variant="secondary" className="bg-success/10 text-success border-success/20">↑ 8%</Badge>
-            </div>
+            <div className="font-stat text-4xl text-foreground font-bold">{today.bookings || 0}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              +42 new bookings today
+              Total bookings for today
             </p>
           </CardContent>
         </Card>
 
         <Card className="bg-background-secondary border-border/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Active Players</CardTitle>
+            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Pending Confirms</CardTitle>
+            <Clock className="h-4 w-4 text-warning" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-stat text-4xl text-foreground font-bold">{today.pending || 0}</div>
+            <p className="text-xs text-muted-foreground font-body mt-1">
+              Awaiting admin confirmation
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background-secondary border-border/10">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Activities</CardTitle>
             <Users className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2">
-              <div className="font-stat text-4xl text-foreground font-bold">+2350</div>
-            </div>
+            <div className="font-stat text-4xl text-foreground font-bold">{activityBreakdown.length}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              +180 since last week
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-background-secondary border-border/10">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Cancellation Rate</CardTitle>
-            <Activity className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-               <div className="font-stat text-4xl text-foreground font-bold">2.4%</div>
-               <Badge variant="secondary" className="bg-destructive/10 text-destructive border-destructive/20">↓ 1%</Badge>
-            </div>
-            <p className="text-xs text-muted-foreground font-body mt-1">
-              Low cancellation rate
+              Active activities
             </p>
           </CardContent>
         </Card>
@@ -100,10 +101,10 @@ export default function DashboardPage() {
         {/* Chart */}
         <Card className="col-span-1 lg:col-span-4 bg-background-secondary border-border/10">
           <CardHeader>
-            <CardTitle className="font-display uppercase tracking-widest text-base">Revenue Overview</CardTitle>
+            <CardTitle className="font-display uppercase tracking-widest text-base">Revenue Overview (This Week)</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <RevenueChart />
+            <RevenueChart data={revenueByDay} />
           </CardContent>
         </Card>
 
@@ -111,9 +112,9 @@ export default function DashboardPage() {
         <Card className="col-span-1 lg:col-span-3 bg-background-secondary border-border/10 flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-display uppercase tracking-widest text-base">Recent Bookings</CardTitle>
-            <div className="flex items-center text-xs text-primary hover:underline cursor-pointer font-body uppercase tracking-widest">
+            <Link href="/admin/bookings" className="flex items-center text-xs text-primary hover:underline cursor-pointer font-body uppercase tracking-widest">
               View All <ArrowUpRight className="w-3 h-3 ml-1" />
-            </div>
+            </Link>
           </CardHeader>
           <CardContent className="flex-1">
              <div className="border border-border/10 rounded-lg overflow-hidden bg-background-elevated">
@@ -126,24 +127,63 @@ export default function DashboardPage() {
                    </TableRow>
                  </TableHeader>
                  <TableBody>
-                   {RECENT_BOOKINGS.map((booking) => (
-                     <TableRow key={booking.id} className="border-border/10 hover:bg-background-secondary transition-colors">
-                       <TableCell className="py-3">
-                         <div className="font-body font-medium text-foreground">{booking.name}</div>
-                         <div className="text-xs text-muted-foreground font-mono">{booking.id}</div>
+                   {recentBookings.length > 0 ? (
+                     recentBookings.slice(0, 5).map((booking: any) => (
+                       <TableRow key={booking.id} className="border-border/10 hover:bg-background-secondary transition-colors">
+                         <TableCell className="py-3">
+                           <div className="font-body font-medium text-foreground">{booking.customerName}</div>
+                           <div className="text-xs text-muted-foreground font-mono">{booking.bookingCode}</div>
+                         </TableCell>
+                         <TableCell className="py-3">
+                           <Badge variant={booking.status as any} className="text-[10px] scale-90 -ml-2">{booking.status}</Badge>
+                         </TableCell>
+                         <TableCell className="text-right font-mono text-secondary py-3">₹{booking.totalAmount}</TableCell>
+                       </TableRow>
+                     ))
+                   ) : (
+                     <TableRow>
+                       <TableCell colSpan={3} className="h-24 text-center text-muted-foreground font-body">
+                         No bookings yet
                        </TableCell>
-                       <TableCell className="py-3">
-                         <Badge variant={booking.status as any} className="text-[10px] scale-90 -ml-2">{booking.status}</Badge>
-                       </TableCell>
-                       <TableCell className="text-right font-mono text-secondary py-3">{booking.amount}</TableCell>
                      </TableRow>
-                   ))}
+                   )}
                  </TableBody>
                </Table>
              </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Activity-wise Performance */}
+      {activityBreakdown.length > 0 && (
+        <Card className="bg-background-secondary border-border/10">
+          <CardHeader>
+            <CardTitle className="font-display uppercase tracking-widest text-base">Activity-wise Performance</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="border border-border/10 rounded-lg overflow-hidden bg-background-elevated">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border/10 hover:bg-transparent">
+                    <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-3">Activity</TableHead>
+                    <TableHead className="text-center font-body uppercase text-xs tracking-widest text-muted-foreground py-3">Bookings</TableHead>
+                    <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-3">Revenue</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {activityBreakdown.map((item: any) => (
+                    <TableRow key={item.activityId} className="border-border/10 hover:bg-background-secondary transition-colors">
+                      <TableCell className="font-display uppercase font-bold text-foreground py-3">{item.name}</TableCell>
+                      <TableCell className="text-center font-mono text-foreground py-3">{item.bookings || 0}</TableCell>
+                      <TableCell className="text-right font-mono text-secondary py-3">₹{(item.revenue || 0).toLocaleString("en-IN")}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

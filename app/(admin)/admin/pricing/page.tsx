@@ -1,20 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Edit2, Save, RotateCcw } from "lucide-react";
+import { Edit2, Save, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-
-const INITIAL_PRICING = [
-  { id: "p1", activity: "Pro Go-Karting", morning: 499, evening: 699, weekend: 899 },
-  { id: "p2", activity: "Neon Bowling", morning: 399, evening: 499, weekend: 599 },
-  { id: "p3", activity: "Tactical Paintball", morning: 599, evening: 799, weekend: 999 },
-  { id: "p4", activity: "Kids Karting", morning: 299, evening: 399, weekend: 499 },
-];
+import { useActivities } from "@/lib/hooks/use-activities";
+import { usePricing, useUpdatePricing } from "@/lib/hooks/use-pricing";
 
 function EditableCell({ 
   value, 
@@ -28,13 +24,17 @@ function EditableCell({
   const [isEditing, setIsEditing] = React.useState(false);
   const [currentValue, setCurrentValue] = React.useState(value.toString());
 
+  React.useEffect(() => {
+    setCurrentValue(value.toString());
+  }, [value]);
+
   const handleSave = () => {
     setIsEditing(false);
-    const num = parseInt(currentValue);
+    const num = parseFloat(currentValue);
     if (!isNaN(num) && num !== value) {
       onSave(num);
     } else {
-      setCurrentValue(value.toString()); // reset if invalid
+      setCurrentValue(value.toString());
     }
   };
 
@@ -67,29 +67,64 @@ function EditableCell({
 }
 
 export default function PricingPage() {
-  const [pricing, setPricing] = React.useState(INITIAL_PRICING);
-  const [originalPricing, setOriginalPricing] = React.useState(INITIAL_PRICING);
-  const [isSaving, setIsSaving] = React.useState(false);
+  const { data: activitiesData, isLoading: loadingActivities } = useActivities();
+  const activities = (activitiesData as any) || [];
 
-  const hasUnsavedChanges = JSON.stringify(pricing) !== JSON.stringify(originalPricing);
+  const [selectedActivityId, setSelectedActivityId] = React.useState<string>("");
 
-  const handleUpdate = (id: string, field: keyof typeof INITIAL_PRICING[0], value: number) => {
-    setPricing(prev => prev.map(p => p.id === id ? { ...p, [field]: value } : p));
+  // Set initial activity
+  React.useEffect(() => {
+    if (activities.length > 0 && !selectedActivityId) {
+      setSelectedActivityId(activities[0].id);
+    }
+  }, [activities, selectedActivityId]);
+
+  const { data: pricingData, isLoading: loadingPricing } = usePricing(selectedActivityId);
+  const updatePricing = useUpdatePricing();
+
+  const pricingItems = (pricingData as any) || [];
+
+  // Track edits locally
+  const [edits, setEdits] = React.useState<Record<string, number>>({});
+
+  // Reset edits when activity changes or data reloads
+  React.useEffect(() => {
+    setEdits({});
+  }, [selectedActivityId, pricingData]);
+
+  const hasUnsavedChanges = Object.keys(edits).length > 0;
+
+  const handleUpdate = (id: string, value: number) => {
+    setEdits(prev => ({ ...prev, [id]: value }));
   };
 
-  const handleSaveAll = async () => {
-    setIsSaving(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setOriginalPricing(pricing);
-    setIsSaving(false);
-    toast.success("Pricing updated successfully");
+  const handleSaveAll = () => {
+    const updates = Object.entries(edits).map(([id, pricePerPerson]) => ({
+      id,
+      pricePerPerson,
+    }));
+    updatePricing.mutate(updates, {
+      onSuccess: () => setEdits({}),
+    });
   };
 
   const handleDiscard = () => {
-    setPricing(originalPricing);
+    setEdits({});
     toast.info("Changes discarded");
   };
+
+  const getDisplayPrice = (item: any) => {
+    if (edits[item.id] !== undefined) return edits[item.id];
+    return Number(item.pricePerPerson);
+  };
+
+  if (loadingActivities) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-[1200px] w-full mx-auto">
@@ -98,7 +133,17 @@ export default function PricingPage() {
           <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Pricing Engine</h1>
           <p className="font-body text-muted-foreground">Manage dynamic pricing across all activities. Click any price to edit.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-3 items-center">
+          <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
+            <SelectTrigger className="w-[200px] h-10 bg-background-elevated border-border/20">
+              <SelectValue placeholder="Select Activity" />
+            </SelectTrigger>
+            <SelectContent className="bg-background-secondary border-border/20 text-foreground">
+              {activities.map((a: any) => (
+                <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {hasUnsavedChanges && (
             <Button variant="outline" onClick={handleDiscard} className="border-border/20">
               <RotateCcw className="w-4 h-4 mr-2" />
@@ -108,57 +153,70 @@ export default function PricingPage() {
           <Button 
             variant="cta" 
             onClick={handleSaveAll} 
-            disabled={!hasUnsavedChanges || isSaving}
+            disabled={!hasUnsavedChanges || updatePricing.isPending}
             className={cn(hasUnsavedChanges && "animate-pulse-glow")}
           >
             <Save className="w-4 h-4 mr-2" />
-            {isSaving ? "Saving..." : "Save Changes"}
+            {updatePricing.isPending ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </div>
 
-      <div className="border border-border/10 rounded-xl overflow-hidden bg-background-secondary">
+      <div className="border border-border/10 rounded-xl overflow-hidden bg-background-secondary relative">
+        {loadingPricing && (
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-sm z-10 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        )}
         <Table>
           <TableHeader className="bg-background-elevated">
             <TableRow className="border-border/10 hover:bg-transparent">
-              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Activity</TableHead>
-              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Morning (Weekday)</TableHead>
-              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Evening (Weekday)</TableHead>
-              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Weekend & Holiday</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Timing</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Day Type</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Hours</TableHead>
+              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Price / Person</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pricing.map((item) => {
-              const original = originalPricing.find(p => p.id === item.id);
-              return (
-                <TableRow key={item.id} className="border-border/10 hover:bg-background-elevated transition-colors">
-                  <TableCell className="font-display uppercase font-bold text-foreground py-4">
-                    {item.activity}
-                  </TableCell>
-                  <TableCell className="text-right py-4">
-                    <EditableCell 
-                      value={item.morning} 
-                      onSave={(val) => handleUpdate(item.id, 'morning', val)}
-                      isUnsaved={item.morning !== original?.morning}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right py-4">
-                    <EditableCell 
-                      value={item.evening} 
-                      onSave={(val) => handleUpdate(item.id, 'evening', val)}
-                      isUnsaved={item.evening !== original?.evening}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right py-4">
-                    <EditableCell 
-                      value={item.weekend} 
-                      onSave={(val) => handleUpdate(item.id, 'weekend', val)}
-                      isUnsaved={item.weekend !== original?.weekend}
-                    />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {pricingItems.length > 0 ? (
+              pricingItems.map((item: any) => {
+                const originalPrice = Number(item.pricePerPerson);
+                const displayPrice = getDisplayPrice(item);
+                return (
+                  <TableRow key={item.id} className="border-border/10 hover:bg-background-elevated transition-colors">
+                    <TableCell className="font-display uppercase font-bold text-foreground py-4">
+                      {item.label}
+                    </TableCell>
+                    <TableCell className="text-center py-4">
+                      <span className={cn(
+                        "font-body text-xs uppercase tracking-widest px-3 py-1 rounded-full",
+                        item.dayType === "peak" && "bg-primary/10 text-primary",
+                        item.dayType === "weekend" && "bg-secondary/10 text-secondary",
+                        item.dayType === "weekday" && "bg-background-elevated text-muted-foreground"
+                      )}>
+                        {item.dayType}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center py-4 font-mono text-muted-foreground text-sm">
+                      {item.startTime} – {item.endTime}
+                    </TableCell>
+                    <TableCell className="text-right py-4">
+                      <EditableCell 
+                        value={displayPrice} 
+                        onSave={(val) => handleUpdate(item.id, val)}
+                        isUnsaved={edits[item.id] !== undefined && edits[item.id] !== originalPrice}
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center font-body text-muted-foreground">
+                  {loadingPricing ? "Loading pricing..." : "No pricing configured for this activity."}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

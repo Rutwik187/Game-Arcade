@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Search, Filter, MoreHorizontal, CheckCircle2, XCircle } from "lucide-react";
+import { Search, Filter, MoreHorizontal, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { format } from "date-fns";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,23 +18,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const BOOKINGS = [
-  { id: "HO-8472", customer: "Rahul Verma", email: "rahul@example.com", activity: "Pro Go-Karting", date: "Oct 24, 4:00 PM", amount: "₹998", status: "confirmed", players: 2 },
-  { id: "HO-8473", customer: "Sneha Patel", email: "sneha@example.com", activity: "Tactical Paintball", date: "Oct 25, 2:00 PM", amount: "₹2396", status: "pending", players: 4 },
-  { id: "HO-8474", customer: "Amit Singh", email: "amit@example.com", activity: "Neon Bowling", date: "Oct 22, 8:00 PM", amount: "₹798", status: "used", players: 2 },
-  { id: "HO-8475", customer: "Priya Sharma", email: "priya@example.com", activity: "Kids Karting", date: "Oct 26, 10:00 AM", amount: "₹598", status: "cancelled", players: 2 },
-  { id: "HO-8476", customer: "Karan Johar", email: "karan@example.com", activity: "Pro Go-Karting", date: "Oct 24, 5:00 PM", amount: "₹1497", status: "confirmed", players: 3 },
-];
+import { useAdminBookings, useUpdateBookingStatus } from "@/lib/hooks/use-admin-bookings";
 
 export default function BookingsPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
 
-  const filteredBookings = BOOKINGS.filter(b => {
-    const matchesSearch = b.customer.toLowerCase().includes(searchTerm.toLowerCase()) || b.id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || b.status === statusFilter;
-    return matchesSearch && matchesStatus;
+  const { data: bookingsData, isLoading } = useAdminBookings({
+    search: searchTerm,
+    status: statusFilter === "all" ? undefined : statusFilter,
   });
+
+  const updateStatus = useUpdateBookingStatus();
+  const bookings = (Array.isArray(bookingsData) ? bookingsData : []) as any[];
+
+  const handleStatusUpdate = (id: string, status: string) => {
+    updateStatus.mutate({ id, status });
+  };
 
   return (
     <div className="space-y-6 max-w-[1600px] w-full mx-auto">
@@ -58,10 +59,11 @@ export default function BookingsPage() {
             <SelectTrigger className="w-full md:w-[180px] h-10 bg-background-elevated border-border/20">
               <SelectValue placeholder="Filter Status" />
             </SelectTrigger>
-            <SelectContent className="bg-background-secondary border-border/20">
+            <SelectContent className="bg-background-secondary border-border/20 text-foreground">
               <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="confirmed">Confirmed</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="paid">Paid</SelectItem>
               <SelectItem value="used">Used</SelectItem>
               <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
@@ -74,7 +76,12 @@ export default function BookingsPage() {
       </div>
 
       {/* Table */}
-      <div className="border border-border/10 rounded-xl overflow-hidden bg-background-secondary flex-col flex h-[calc(100vh-280px)] min-h-[400px]">
+      <div className="border border-border/10 rounded-xl overflow-hidden bg-background-secondary flex-col flex h-[calc(100vh-280px)] min-h-[400px] relative">
+        {isLoading && (
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-sm z-20 flex items-center justify-center">
+             <Loader2 className="w-10 h-10 animate-spin text-primary" />
+          </div>
+        )}
         <div className="flex-1 overflow-auto">
           <Table>
             <TableHeader className="bg-background-elevated sticky top-0 z-10">
@@ -89,22 +96,24 @@ export default function BookingsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredBookings.length > 0 ? (
-                filteredBookings.map((booking) => (
+              {bookings.length > 0 ? (
+                bookings.map((booking: any) => (
                   <TableRow key={booking.id} className="border-border/10 hover:bg-background-elevated transition-colors">
-                    <TableCell className="font-mono font-bold text-foreground py-3">{booking.id}</TableCell>
+                    <TableCell className="font-mono font-bold text-foreground py-3">{booking.bookingCode}</TableCell>
                     <TableCell className="py-3">
-                      <div className="font-body font-medium text-foreground">{booking.customer}</div>
-                      <div className="text-xs text-muted-foreground font-body">{booking.email}</div>
+                      <div className="font-body font-medium text-foreground">{booking.customerName}</div>
+                      <div className="text-xs text-muted-foreground font-body">{booking.customerEmail}</div>
                     </TableCell>
                     <TableCell className="py-3 text-sm text-foreground">
-                      {booking.activity} <span className="text-muted-foreground">({booking.players}p)</span>
+                      {booking.activity.name} <span className="text-muted-foreground">({booking.playerCount}p)</span>
                     </TableCell>
-                    <TableCell className="py-3 text-sm text-foreground">{booking.date}</TableCell>
+                    <TableCell className="py-3 text-sm text-foreground">
+                      {format(new Date(booking.bookingDate), "MMM dd, yyyy")} • {booking.timeSlot.startTime}
+                    </TableCell>
                     <TableCell className="py-3">
-                      <Badge variant={booking.status as any} className="text-xs">{booking.status}</Badge>
+                      <Badge variant={booking.status as any} className="text-xs uppercase">{booking.status}</Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-secondary py-3">{booking.amount}</TableCell>
+                    <TableCell className="text-right font-mono text-secondary py-3">₹{booking.totalAmount}</TableCell>
                     <TableCell className="py-3">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -116,19 +125,30 @@ export default function BookingsPage() {
                         <DropdownMenuContent align="end" className="w-[160px] bg-background-secondary border-border/20 text-foreground">
                           <DropdownMenuLabel className="font-display uppercase tracking-widest text-xs">Actions</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-border/10" />
-                          <DropdownMenuItem className="font-body text-sm cursor-pointer hover:bg-background-elevated">
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="font-body text-sm cursor-pointer hover:bg-background-elevated">
-                            Reschedule
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator className="bg-border/10" />
-                          <DropdownMenuItem className="text-success font-body text-sm cursor-pointer hover:bg-success/10 group">
-                            <CheckCircle2 className="w-4 h-4 mr-2" /> Mark as Used
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive font-body text-sm cursor-pointer hover:bg-destructive/10 group">
-                            <XCircle className="w-4 h-4 mr-2" /> Cancel Booking
-                          </DropdownMenuItem>
+                          {booking.status === "pending" && (
+                            <DropdownMenuItem 
+                              className="font-body text-sm cursor-pointer hover:bg-background-elevated text-success"
+                              onClick={() => handleStatusUpdate(booking.id, "confirmed")}
+                            >
+                              <CheckCircle2 className="w-4 h-4 mr-2" /> Confirm
+                            </DropdownMenuItem>
+                          )}
+                          {booking.status === "confirmed" || booking.status === "paid" && (
+                            <DropdownMenuItem 
+                              className="font-body text-sm cursor-pointer hover:bg-background-elevated text-success"
+                              onClick={() => handleStatusUpdate(booking.id, "used")}
+                            >
+                              <CheckCircle2 className="w-4 h-4 mr-2" /> Mark Used
+                            </DropdownMenuItem>
+                          )}
+                          {["pending", "confirmed", "paid"].includes(booking.status) && (
+                            <DropdownMenuItem 
+                              className="text-destructive font-body text-sm cursor-pointer hover:bg-destructive/10 group"
+                              onClick={() => handleStatusUpdate(booking.id, "cancelled")}
+                            >
+                              <XCircle className="w-4 h-4 mr-2" /> Cancel
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -145,7 +165,7 @@ export default function BookingsPage() {
           </Table>
         </div>
         <div className="p-4 bg-background-elevated border-t border-border/10 text-xs text-muted-foreground font-body text-right">
-          Showing {filteredBookings.length} bookings
+          Showing {bookings.length} bookings
         </div>
       </div>
     </div>

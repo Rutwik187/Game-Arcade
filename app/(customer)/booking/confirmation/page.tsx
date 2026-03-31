@@ -1,23 +1,56 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Copy, Download, Share2 } from "lucide-react";
+import { CheckCircle2, Copy, Download, Share2, Loader2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useSearchParams } from "next/navigation";
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { QRDisplay } from "@/components/common/qr-display";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useBooking } from "@/lib/hooks/use-bookings";
 
 export default function ConfirmationPage() {
-  const bookingId = "HO-8472-91XK";
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id");
+  const { data: booking, isLoading, error } = useBooking(id || "");
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(bookingId);
-    toast.success("Booking ID copied to clipboard");
+    if (id) {
+      navigator.clipboard.writeText(id);
+      toast.success("Booking ID copied to clipboard");
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-hero">
+        <Loader2 className="w-12 h-12 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (error || !booking) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-hero px-6 text-center">
+        <AlertCircle className="w-16 h-16 text-destructive mb-4" />
+        <h1 className="font-display font-black text-3xl uppercase text-foreground mb-2">Booking Not Found</h1>
+        <p className="font-body text-muted-foreground max-w-sm mb-8">
+          We couldn't retrieve your booking details. Please check your email or contact support.
+        </p>
+        <Button asChild variant="cta">
+          <Link href="/">RETURN HOME</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const b = booking as any;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-hero py-12 px-6">
@@ -45,7 +78,7 @@ export default function ConfirmationPage() {
           </p>
 
           <div className="my-10">
-            <QRDisplay value={bookingId} size={220} />
+            <QRDisplay value={b.id} size={220} />
           </div>
 
           <Card className="w-full bg-background-elevated border-border/10 mb-8">
@@ -53,8 +86,8 @@ export default function ConfirmationPage() {
               <div className="flex justify-between items-center mb-6">
                 <span className="font-display text-sm uppercase tracking-widest text-muted-foreground">Booking ID</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xl text-foreground font-bold bg-background px-3 py-1 rounded border border-border/20 tracking-wider">
-                    {bookingId}
+                  <span className="font-mono text-lg text-foreground font-bold bg-background px-3 py-1 rounded border border-border/20 tracking-wider">
+                    {b.id}
                   </span>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -66,19 +99,23 @@ export default function ConfirmationPage() {
                   </Tooltip>
                 </div>
               </div>
-              
-              <div className="space-y-3 pt-4 border-t border-border/10">
+
+              <div className="space-y-3 pt-4 border-t border-border/10 text-left">
                 <div className="flex justify-between font-body text-sm text-foreground">
                   <span className="text-muted-foreground">Activity</span>
-                  <span className="font-bold">Pro Go-Karting</span>
+                  <span className="font-bold">{b.activity?.name}</span>
                 </div>
                 <div className="flex justify-between font-body text-sm text-foreground">
                   <span className="text-muted-foreground">Date & Time</span>
-                  <span className="font-bold">Oct 24, 2024 • 04:00 PM</span>
+                  <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")} • {b.timeSlot?.startTime}</span>
                 </div>
                 <div className="flex justify-between font-body text-sm text-foreground">
                   <span className="text-muted-foreground">Players</span>
-                  <span className="font-bold">2 x Standard Pass</span>
+                  <span className="font-bold">{b.playerCount} Guests</span>
+                </div>
+                <div className="flex justify-between font-body text-sm text-foreground">
+                  <span className="text-muted-foreground">Status</span>
+                  <Badge variant={b.status === "confirmed" ? "confirmed" : "pending"} className="uppercase text-[10px]">{b.status}</Badge>
                 </div>
               </div>
             </CardContent>
@@ -94,7 +131,7 @@ export default function ConfirmationPage() {
               SHARE
             </Button>
           </div>
-          
+
           <Button variant="ghost" size="lg" className="mt-8 text-muted-foreground hover:text-foreground hover:bg-transparent" asChild>
             <Link href="/">&times; Back to Home</Link>
           </Button>

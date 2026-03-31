@@ -20,9 +20,9 @@ export function Footer() {
         <div className="space-y-4">
           <h4 className="font-display text-sm uppercase tracking-widest text-foreground">Activities</h4>
           <ul className="space-y-2">
-            <li><Link href="/activities/go-karting" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Go-Karting</Link></li>
-            <li><Link href="/activities/bowling" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Bowling</Link></li>
-            <li><Link href="/activities/paintball" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Paintball</Link></li>
+            <li><Link href="/activities/pro-go-karting" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Go-Karting</Link></li>
+            <li><Link href="/activities/cosmic-bowling" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Bowling</Link></li>
+            <li><Link href="/activities/tactical-paintball" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Paintball</Link></li>
           </ul>
         </div>
 
@@ -60,8 +60,9 @@ export function Footer() {
           &copy; {new Date().getFullYear()} High Octane. All rights reserved.
         </p>
         <div className="flex gap-4 mt-4 md:mt-0">
-          <Link href="/legal/privacy" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
-          <Link href="/legal/terms" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
+          <Link href="/policies/privacy" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
+          <Link href="/policies/terms" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Terms & Conditions</Link>
+          <Link href="/policies/cancellation" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Cancellation Policy</Link>
         </div>
       </div>
     </footer>

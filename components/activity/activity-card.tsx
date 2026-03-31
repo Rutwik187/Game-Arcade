@@ -28,6 +28,7 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
           src={image}
           alt={title}
           fill
+          unoptimized
           className={cn(
             "object-cover transition-transform duration-700 group-hover:scale-105",
             isFullyBooked && "opacity-50 grayscale"
