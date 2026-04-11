@@ -23,21 +23,22 @@ export async function POST(req: Request) {
         return apiError("Invalid signature", 400)
     }
 
-    // 2. Update payment status
-    await db.update(payments).set({
-      status: "paid",
-      razorpayOrderId,
-      razorpayPaymentId,
-      razorpaySignature,
-      updatedAt: new Date(),
-    }).where(eq(payments.bookingId, bookingId))
+    // 2. Update payment and booking statuses atomically
+    await db.transaction(async (tx) => {
+      await tx.update(payments).set({
+        status: "paid",
+        razorpayOrderId,
+        razorpayPaymentId,
+        razorpaySignature,
+        updatedAt: new Date(),
+      }).where(eq(payments.bookingId, bookingId))
 
-    // 3. Update booking status
-    await db.update(bookings).set({
-      status: "confirmed",
-      paymentStatus: "paid",
-      updatedAt: new Date(),
-    }).where(eq(bookings.id, bookingId))
+      await tx.update(bookings).set({
+        status: "confirmed",
+        paymentStatus: "paid",
+        updatedAt: new Date(),
+      }).where(eq(bookings.id, bookingId))
+    })
 
     return apiSuccess({ verified: true })
   } catch (err: any) {

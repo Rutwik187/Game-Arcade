@@ -72,56 +72,58 @@ export async function POST(req: Request) {
       ? unitPrice * data.playerCount 
       : unitPrice
 
-    // 4. Handle Gift Card / Coupons
-    let discountAmount = 0
-    if (data.giftCardCode) {
-      const gc = await db.query.giftCards.findFirst({
-        where: and(eq(giftCards.code, data.giftCardCode), eq(giftCards.status, "active"))
-      })
-      if (gc) {
-        discountAmount = Math.min(Number(gc.remainingAmount), subtotal)
-        await db.update(giftCards).set({
-          remainingAmount: sql`${giftCards.remainingAmount} - ${discountAmount}`,
-          status: sql`CASE WHEN ${giftCards.remainingAmount} - ${discountAmount} <= 0 THEN 'redeemed' ELSE 'active' END`
-        }).where(eq(giftCards.id, gc.id))
+    // 4. Wrap modifications in a single atomic transaction
+    const bookingResult = await db.transaction(async (tx) => {
+      let discountAmount = 0
+      if (data.giftCardCode) {
+        const gc = await tx.query.giftCards.findFirst({
+          where: and(eq(giftCards.code, data.giftCardCode), eq(giftCards.status, "active"))
+        })
+        if (gc) {
+          discountAmount = Math.min(Number(gc.remainingAmount), subtotal)
+          await tx.update(giftCards).set({
+            remainingAmount: sql`${giftCards.remainingAmount} - ${discountAmount}`,
+            status: sql`CASE WHEN ${giftCards.remainingAmount} - ${discountAmount} <= 0 THEN 'redeemed' ELSE 'active' END`
+          }).where(eq(giftCards.id, gc.id))
+        }
       }
-    }
 
-    const totalAmount = Math.max(0, subtotal - discountAmount)
-    const bookingCode = generateBookingCode()
-    const qrData = JSON.stringify({ code: bookingCode, activityId: data.activityId, date: data.bookingDate })
+      const totalAmount = Math.max(0, subtotal - discountAmount)
+      const bookingCode = generateBookingCode()
+      const qrData = JSON.stringify({ code: bookingCode, activityId: data.activityId, date: data.bookingDate })
 
-    // 5. Create booking
-    const [newBooking] = await db.insert(bookings).values({
-      bookingCode,
-      qrData,
-      activityId: data.activityId,
-      pricingOptionId: data.pricingOptionId,
-      selectedOption: pricingOption.label,
-      bookingDate: data.bookingDate,
-      customerName: data.customerName,
-      customerEmail: data.customerEmail,
-      customerPhone: data.customerPhone,
-      playerCount: data.playerCount,
-      specialRequests: data.specialRequests,
-      unitPrice: unitPrice.toString(),
-      subtotal: subtotal.toString(),
-      discountAmount: discountAmount.toString(),
-      totalAmount: totalAmount.toString(),
-      giftCardCode: data.giftCardCode,
-      couponCode: data.couponCode,
-      userId: session?.user.id,
-    }).returning()
+      // 5. Create booking
+      const [newBooking] = await tx.insert(bookings).values({
+        bookingCode,
+        qrData,
+        activityId: data.activityId,
+        pricingOptionId: data.pricingOptionId,
+        selectedOption: pricingOption.label,
+        bookingDate: data.bookingDate,
+        customerName: data.customerName,
+        customerEmail: data.customerEmail,
+        customerPhone: data.customerPhone,
+        playerCount: data.playerCount,
+        specialRequests: data.specialRequests,
+        unitPrice: unitPrice.toString(),
+        subtotal: subtotal.toString(),
+        discountAmount: discountAmount.toString(),
+        totalAmount: totalAmount.toString(),
+        giftCardCode: data.giftCardCode,
+        couponCode: data.couponCode,
+        userId: session?.user?.id,
+      }).returning()
 
-    // 6. Create pending payment
-    await db.insert(payments).values({
-      bookingId: newBooking.id,
-      amount: totalAmount.toString(),
-      status: "pending",
-      isMocked: true,
+      // 6. Create pending payment
+      await tx.insert(payments).values({
+        bookingId: newBooking.id,
+        amount: totalAmount.toString(),
+        status: "pending",
+        isMocked: true,
+      })
+
+      return { newBooking, bookingCode, qrData }
     })
-
-    const bookingResult = { newBooking, bookingCode, qrData }
 
     // 4. Generate QR and Send Emails (Fire-and-forget)
     const qrCodeDataUrl = await generateQRCode(bookingResult.qrData)

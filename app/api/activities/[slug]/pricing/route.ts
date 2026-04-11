@@ -3,7 +3,7 @@ import { gamePricing, activities } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { eq, and, asc } from "drizzle-orm"
 
-export async function GET(req: Request, { params }: { params: { slug: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
 
   try {

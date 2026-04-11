@@ -27,10 +27,6 @@ export const paymentStatusEnum = pgEnum("payment_status", [
   "pending", "paid", "refunded", "failed",
 ])
 
-export const slotDayTypeEnum = pgEnum("slot_day_type", [
-  "weekday", "weekend", "peak",
-])
-
 export const giftCardStatusEnum = pgEnum("gift_card_status", [
   "active", "redeemed", "expired",
 ])
