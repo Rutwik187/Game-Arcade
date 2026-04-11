@@ -1,13 +1,18 @@
 import { neon } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
 import * as schema from "./app-schema"
-import "dotenv/config"
+import * as dotenv from "dotenv"
+dotenv.config({ path: ".env.local" })
 
 const sql = neon(process.env.DATABASE_URL!)
 const db = drizzle(sql, { schema })
 
 async function main() {
   console.log("🏁 Seeding started...")
+
+  // 1. Wipe out existing data to prevent duplicated packages across runs
+  console.log("🧹 Cleaning up old data...")
+  await sql`TRUNCATE TABLE activities, coupons CASCADE;`
 
   // 2. Insert Activities
   const activitiesData = [
@@ -58,33 +63,58 @@ async function main() {
       difficulty:  "Advanced",
       isActive:    true,
       sortOrder:   3,
+    },
+    {
+      name:        "VR Multiplayer Arena",
+      slug:        "vr-multiplayer",
+      type:        "vr_multiplayer" as const,
+      description: "State-of-the-art free-roam virtual reality gaming. Fully untethered VR experience with haptic response.",
+      shortDesc:   "Immersive free-roam VR gaming.",
+      image:       "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?auto=format&fit=crop&q=80&w=1200",
+      rules:       "VR headset provided\nListen to instructions carefully\nNot recommended for people with motion sickness",
+      minPlayers:  1,
+      maxPlayers:  4,
+      minAge:      7,
+      durationMin: 30,
+      difficulty:  "Medium",
+      isActive:    true,
+      sortOrder:   4,
     }
   ]
 
-  const insertedActivities = await db.insert(schema.activities).values(activitiesData).returning()
+  const insertedActivities = await db.insert(schema.activities)
+    .values(activitiesData)
+    .returning();
 
-  // 3. Insert Pricing & Slots
+  // Ensure we have activities to proceed with
+  if (!insertedActivities || insertedActivities.length === 0) {
+      console.log("No activities inserted or found. Exiting.")
+      return;
+  }
+
+
+  // 3. Insert Pricing
   for (const activity of insertedActivities) {
-    // Pricing
-    const pricingData = [
-        { activityId: activity.id, label: "Morning",   dayType: "weekday" as const, startTime: "10:00", endTime: "17:00", pricePerPerson: "899" },
-        { activityId: activity.id, label: "Evening",   dayType: "peak" as const,    startTime: "17:00", endTime: "22:00", pricePerPerson: "1199" },
-        { activityId: activity.id, label: "Weekend",   dayType: "weekend" as const, startTime: "10:00", endTime: "23:00", pricePerPerson: "1299" },
-    ]
-    await db.insert(schema.pricing).values(pricingData)
-
-    // Slots (Mocking a few for different times)
-    const slotTimes = ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
-    const slots = slotTimes.flatMap(time => {
-        const [h, m] = time.split(":")
-        const endH = (parseInt(h) + (activity.durationMin >= 60 ? activity.durationMin/60 : 1)).toString().padStart(2, "0")
-        
-        return [
-            { activityId: activity.id, startTime: `${time}`, endTime: `${endH}:${m}`, dayType: "weekday" as const, maxCapacity: activity.maxPlayers, isActive: true },
-            { activityId: activity.id, startTime: `${time}`, endTime: `${endH}:${m}`, dayType: "weekend" as const, maxCapacity: activity.maxPlayers, isActive: true },
-        ]
-    })
-    await db.insert(schema.timeSlots).values(slots)
+    if (activity.type === "bowling") {
+      await db.insert(schema.gamePricing).values([
+        { activityId: activity.id, label: "Standard Admission", pricingType: "per_person", price: "899", quantity: null, durationMinutes: 60, isActive: true },
+      ])
+    } else if (activity.type === "go_karting") {
+      await db.insert(schema.gamePricing).values([
+        { activityId: activity.id, label: "10 Laps", pricingType: "per_laps", price: "600", quantity: 10, durationMinutes: null, isActive: true },
+        { activityId: activity.id, label: "20 Laps", pricingType: "per_laps", price: "1000", quantity: 20, durationMinutes: null, isActive: true },
+        { activityId: activity.id, label: "10 Minutes", pricingType: "per_minutes", price: "750", quantity: null, durationMinutes: 10, isActive: true },
+      ])
+    } else if (activity.type === "paintball") {
+      await db.insert(schema.gamePricing).values([
+        { activityId: activity.id, label: "50 Pallets / 25 min", pricingType: "per_package", price: "700", quantity: 50, durationMinutes: 25, isActive: true },
+        { activityId: activity.id, label: "100 Pallets / 50 min", pricingType: "per_package", price: "1200", quantity: 100, durationMinutes: 50, isActive: true },
+      ])
+    } else {
+      await db.insert(schema.gamePricing).values([
+        { activityId: activity.id, label: "10 Minutes Session", pricingType: "per_minutes", price: "500", quantity: null, durationMinutes: 10, isActive: true },
+      ])
+    }
   }
 
   // 4. Insert Coupons
@@ -92,7 +122,7 @@ async function main() {
     { code: "RACE10",  discountType: "percentage", discountValue: "10", maxDiscount: "500", minOrderAmount: "1000", isActive: true },
     { code: "FIRST20", discountType: "fixed",      discountValue: "200", minOrderAmount: "800", isActive: true },
     { code: "OCTANE50", discountType: "percentage", discountValue: "50", maxDiscount: "2000", minOrderAmount: "4000", isActive: true },
-  ])
+  ]).catch(console.error);
 
   console.log("✅ Seeding complete!")
 }

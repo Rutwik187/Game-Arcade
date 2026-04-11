@@ -9,11 +9,11 @@ interface BookingConfirmedEmailProps {
   bookingCode: string
   activityName: string
   bookingDate: string
-  timeSlot: string
+  selectedOption: string
 }
 
 export const BookingConfirmedEmail = ({
-  customerName, bookingCode, activityName, bookingDate, timeSlot,
+  customerName, bookingCode, activityName, bookingDate, selectedOption,
 }: BookingConfirmedEmailProps) => (
   <Html>
     <Head />
@@ -32,7 +32,7 @@ export const BookingConfirmedEmail = ({
             <Text style={detailItem}><strong>Code:</strong> {bookingCode}</Text>
             <Text style={detailItem}><strong>Activity:</strong> {activityName}</Text>
             <Text style={detailItem}><strong>Date:</strong> {bookingDate}</Text>
-            <Text style={detailItem}><strong>Time:</strong> {timeSlot}</Text>
+            <Text style={detailItem}><strong>Package:</strong> {selectedOption}</Text>
           </Section>
 
           <Text style={text}>Don't forget to keep your QR code ready for scanning at the track.</Text>

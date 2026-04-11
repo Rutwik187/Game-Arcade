@@ -89,7 +89,8 @@ export default function BookingsPage() {
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Booking ID</TableHead>
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Customer</TableHead>
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Activity</TableHead>
-                <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Date & Time</TableHead>
+                <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Date</TableHead>
+                <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Package/Pricing</TableHead>
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Status</TableHead>
                 <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Amount</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
@@ -108,7 +109,10 @@ export default function BookingsPage() {
                       {booking.activity.name} <span className="text-muted-foreground">({booking.playerCount}p)</span>
                     </TableCell>
                     <TableCell className="py-3 text-sm text-foreground">
-                      {format(new Date(booking.bookingDate), "MMM dd, yyyy")} • {booking.timeSlot.startTime}
+                      {format(new Date(booking.bookingDate), "MMM dd, yyyy")}
+                    </TableCell>
+                    <TableCell className="py-3 text-sm text-muted-foreground">
+                      {booking.pricingOption?.label}
                     </TableCell>
                     <TableCell className="py-3">
                       <Badge variant={booking.status as any} className="text-xs uppercase">{booking.status}</Badge>

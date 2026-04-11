@@ -2,7 +2,7 @@ import { z } from "zod"
 
 export const createBookingSchema = z.object({
   activityId:      z.string().uuid("Invalid activity"),
-  timeSlotId:      z.string().uuid("Invalid time slot"),
+  pricingOptionId: z.string().uuid("Invalid pricing option"),
   bookingDate:     z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
   playerCount:     z.number().int().min(1, "At least 1 player").max(30),
   customerName:    z.string().min(2, "Name too short").max(100),

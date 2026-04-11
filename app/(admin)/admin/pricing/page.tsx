@@ -1,70 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { Edit2, Save, RotateCcw, Loader2 } from "lucide-react";
+import { Edit2, Save, Trash2, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { useActivities } from "@/lib/hooks/use-activities";
-import { usePricing, useUpdatePricing } from "@/lib/hooks/use-pricing";
-
-function EditableCell({ 
-  value, 
-  onSave, 
-  isUnsaved 
-}: { 
-  value: number; 
-  onSave: (val: number) => void;
-  isUnsaved: boolean;
-}) {
-  const [isEditing, setIsEditing] = React.useState(false);
-  const [currentValue, setCurrentValue] = React.useState(value.toString());
-
-  React.useEffect(() => {
-    setCurrentValue(value.toString());
-  }, [value]);
-
-  const handleSave = () => {
-    setIsEditing(false);
-    const num = parseFloat(currentValue);
-    if (!isNaN(num) && num !== value) {
-      onSave(num);
-    } else {
-      setCurrentValue(value.toString());
-    }
-  };
-
-  if (isEditing) {
-    return (
-      <Input
-        type="number"
-        value={currentValue}
-        onChange={(e) => setCurrentValue(e.target.value)}
-        onBlur={handleSave}
-        onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-        className="w-24 h-8 bg-background border-primary focus-visible:ring-1 focus-visible:ring-primary font-mono text-right"
-        autoFocus
-      />
-    );
-  }
-
-  return (
-    <div 
-      onClick={() => setIsEditing(true)}
-      className={cn(
-        "cursor-pointer group flex items-center justify-end gap-2 px-2 py-1 rounded border border-transparent hover:border-border/20 hover:bg-background-elevated transition-colors",
-        isUnsaved && "border-warning/50 text-warning"
-      )}
-    >
-      <Edit2 className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground" />
-      <span className="font-mono">₹{value}</span>
-    </div>
-  );
-}
+import {
+  usePricing,
+  useCreatePricingOption,
+  useUpdatePricingOption,
+  useDeletePricingOption
+} from "@/lib/hooks/use-pricing";
 
 export default function PricingPage() {
   const { data: activitiesData, isLoading: loadingActivities } = useActivities();
@@ -72,50 +23,68 @@ export default function PricingPage() {
 
   const [selectedActivityId, setSelectedActivityId] = React.useState<string>("");
 
-  // Set initial activity
   React.useEffect(() => {
     if (activities.length > 0 && !selectedActivityId) {
       setSelectedActivityId(activities[0].id);
     }
   }, [activities, selectedActivityId]);
 
+  const selectedActivity = activities.find((a: any) => a.id === selectedActivityId);
+
   const { data: pricingData, isLoading: loadingPricing } = usePricing(selectedActivityId);
-  const updatePricing = useUpdatePricing();
+  const createPricing = useCreatePricingOption();
+  const updatePricing = useUpdatePricingOption();
+  const deletePricing = useDeletePricingOption();
 
-  const pricingItems = (pricingData as any) || [];
+  const pricingOptions = (pricingData as any) || [];
 
-  // Track edits locally
-  const [edits, setEdits] = React.useState<Record<string, number>>({});
+  // State for new row
+  const [isAdding, setIsAdding] = React.useState(false);
+  const [newRow, setNewRow] = React.useState({
+    label: "",
+    pricingType: "per_person",
+    price: "",
+    quantity: "",
+    durationMinutes: "",
+  });
 
-  // Reset edits when activity changes or data reloads
+  const getAvailablePricingTypes = (type: string) => {
+    switch (type) {
+      case "bowling": return ["per_person"];
+      case "paintball": return ["per_package"];
+      case "go_karting": return ["per_laps", "per_minutes"];
+      case "vr_multiplayer": return ["per_minutes"];
+      default: return ["per_person"];
+    }
+  };
+
   React.useEffect(() => {
-    setEdits({});
-  }, [selectedActivityId, pricingData]);
+    setIsAdding(false);
+    if (selectedActivity) {
+      const types = getAvailablePricingTypes(selectedActivity.type);
+      setNewRow({
+        label: "", pricingType: types[0], price: "", quantity: "", durationMinutes: ""
+      });
+    }
+  }, [selectedActivityId, selectedActivity]);
 
-  const hasUnsavedChanges = Object.keys(edits).length > 0;
-
-  const handleUpdate = (id: string, value: number) => {
-    setEdits(prev => ({ ...prev, [id]: value }));
-  };
-
-  const handleSaveAll = () => {
-    const updates = Object.entries(edits).map(([id, pricePerPerson]) => ({
-      id,
-      pricePerPerson,
-    }));
-    updatePricing.mutate(updates, {
-      onSuccess: () => setEdits({}),
+  const handleAddSubmit = async () => {
+    if (!newRow.label || !newRow.price) {
+      toast.error("Label and price are required");
+      return;
+    }
+    
+    await createPricing.mutateAsync({
+      activityId: selectedActivityId,
+      label: newRow.label,
+      pricingType: newRow.pricingType as any,
+      price: parseFloat(newRow.price),
+      quantity: newRow.quantity ? parseInt(newRow.quantity) : null,
+      durationMinutes: newRow.durationMinutes ? parseInt(newRow.durationMinutes) : null,
+      isActive: true,
     });
-  };
-
-  const handleDiscard = () => {
-    setEdits({});
-    toast.info("Changes discarded");
-  };
-
-  const getDisplayPrice = (item: any) => {
-    if (edits[item.id] !== undefined) return edits[item.id];
-    return Number(item.pricePerPerson);
+    setIsAdding(false);
+    setNewRow({ ...newRow, label: "", price: "", quantity: "", durationMinutes: "" });
   };
 
   if (loadingActivities) {
@@ -126,12 +95,73 @@ export default function PricingPage() {
     );
   }
 
+  const renderAddRow = () => {
+    const types = getAvailablePricingTypes(selectedActivity?.type);
+    return (
+      <TableRow className="bg-background-elevated">
+        <TableCell>
+          <Input 
+            placeholder="Package Name (e.g. 10 Laps)" 
+            value={newRow.label} 
+            onChange={e => setNewRow({...newRow, label: e.target.value})} 
+            className="h-8 text-sm"
+          />
+        </TableCell>
+        <TableCell>
+          {types.length > 1 ? (
+             <Select value={newRow.pricingType} onValueChange={v => setNewRow({...newRow, pricingType: v})}>
+               <SelectTrigger className="h-8 text-xs border-border/20">
+                 <SelectValue />
+               </SelectTrigger>
+               <SelectContent>
+                 {types.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+               </SelectContent>
+             </Select>
+          ) : (
+             <span className="text-xs uppercase tracking-widest text-muted-foreground">{types[0]}</span>
+          )}
+        </TableCell>
+        <TableCell>
+          {["per_package", "per_laps"].includes(newRow.pricingType) ? (
+            <Input 
+              type="number" placeholder="Qty" value={newRow.quantity} 
+              onChange={e => setNewRow({...newRow, quantity: e.target.value})} 
+              className="h-8 text-sm w-20 mx-auto"
+            />
+          ) : <span className="text-muted-foreground text-xs text-center block">-</span>}
+        </TableCell>
+        <TableCell>
+          {["per_package", "per_minutes"].includes(newRow.pricingType) ? (
+            <Input 
+              type="number" placeholder="Min" value={newRow.durationMinutes} 
+              onChange={e => setNewRow({...newRow, durationMinutes: e.target.value})} 
+              className="h-8 text-sm w-20 mx-auto"
+            />
+          ) : <span className="text-muted-foreground text-xs text-center block">-</span>}
+        </TableCell>
+        <TableCell>
+          <Input 
+            type="number" placeholder="Price" value={newRow.price} 
+            onChange={e => setNewRow({...newRow, price: e.target.value})} 
+            className="h-8 text-sm w-24 ml-auto text-right"
+          />
+        </TableCell>
+        <TableCell className="text-right space-x-2">
+          <Button size="sm" variant="ghost" onClick={() => setIsAdding(false)}>Cancel</Button>
+          <Button size="sm" variant="cta" onClick={handleAddSubmit} disabled={createPricing.isPending}>
+            {createPricing.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Save"}
+          </Button>
+        </TableCell>
+      </TableRow>
+    );
+  };
+
   return (
     <div className="space-y-6 max-w-[1200px] w-full mx-auto">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Pricing Engine</h1>
-          <p className="font-body text-muted-foreground">Manage dynamic pricing across all activities. Click any price to edit.</p>
+          <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Pricing Setup</h1>
+          <p className="font-body text-muted-foreground">Configure dynamic pricing packages and game types.</p>
         </div>
         <div className="flex gap-3 items-center">
           <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
@@ -144,20 +174,13 @@ export default function PricingPage() {
               ))}
             </SelectContent>
           </Select>
-          {hasUnsavedChanges && (
-            <Button variant="outline" onClick={handleDiscard} className="border-border/20">
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Discard
-            </Button>
-          )}
           <Button 
             variant="cta" 
-            onClick={handleSaveAll} 
-            disabled={!hasUnsavedChanges || updatePricing.isPending}
-            className={cn(hasUnsavedChanges && "animate-pulse-glow")}
+            onClick={() => setIsAdding(true)}
+            disabled={isAdding}
           >
-            <Save className="w-4 h-4 mr-2" />
-            {updatePricing.isPending ? "Saving..." : "Save Changes"}
+            <Plus className="w-4 h-4 mr-2" />
+            Add Package
           </Button>
         </div>
       </div>
@@ -171,62 +194,60 @@ export default function PricingPage() {
         <Table>
           <TableHeader className="bg-background-elevated">
             <TableRow className="border-border/10 hover:bg-transparent">
-              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Timing</TableHead>
-              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Day Type</TableHead>
-              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Hours</TableHead>
-              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Price / Person</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Package Name</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Type</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Qty / Laps</TableHead>
+              <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Duration</TableHead>
+              <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Price</TableHead>
+              <TableHead className="w-[100px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pricingItems.length > 0 ? (
-              pricingItems.map((item: any) => {
-                const originalPrice = Number(item.pricePerPerson);
-                const displayPrice = getDisplayPrice(item);
-                return (
-                  <TableRow key={item.id} className="border-border/10 hover:bg-background-elevated transition-colors">
-                    <TableCell className="font-display uppercase font-bold text-foreground py-4">
-                      {item.label}
-                    </TableCell>
-                    <TableCell className="text-center py-4">
-                      <span className={cn(
-                        "font-body text-xs uppercase tracking-widest px-3 py-1 rounded-full",
-                        item.dayType === "peak" && "bg-primary/10 text-primary",
-                        item.dayType === "weekend" && "bg-secondary/10 text-secondary",
-                        item.dayType === "weekday" && "bg-background-elevated text-muted-foreground"
-                      )}>
-                        {item.dayType}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-center py-4 font-mono text-muted-foreground text-sm">
-                      {item.startTime} – {item.endTime}
-                    </TableCell>
-                    <TableCell className="text-right py-4">
-                      <EditableCell 
-                        value={displayPrice} 
-                        onSave={(val) => handleUpdate(item.id, val)}
-                        isUnsaved={edits[item.id] !== undefined && edits[item.id] !== originalPrice}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
+            {isAdding && renderAddRow()}
+            
+            {pricingOptions.length > 0 ? (
+              pricingOptions.map((item: any) => (
+                <TableRow key={item.id} className="border-border/10 hover:bg-background-elevated transition-colors">
+                  <TableCell className="font-display uppercase font-bold text-foreground py-4">
+                    {item.label}
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Badge variant="outline" className="text-[10px] uppercase tracking-widest border-border/20 bg-background">
+                      {item.pricingType}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center py-4 font-mono text-muted-foreground text-sm">
+                    {item.quantity || "—"}
+                  </TableCell>
+                  <TableCell className="text-center py-4 font-mono text-muted-foreground text-sm">
+                    {item.durationMinutes ? `${item.durationMinutes}m` : "—"}
+                  </TableCell>
+                  <TableCell className="text-right py-4 font-mono text-secondary">
+                    ₹{item.price}
+                  </TableCell>
+                  <TableCell className="text-right py-4">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => deletePricing.mutate(item.id)}
+                      disabled={deletePricing.isPending}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : !isAdding ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center font-body text-muted-foreground">
-                  {loadingPricing ? "Loading pricing..." : "No pricing configured for this activity."}
+                <TableCell colSpan={6} className="h-24 text-center font-body text-muted-foreground">
+                  {loadingPricing ? "Loading packages..." : "No packages configured for this activity."}
                 </TableCell>
               </TableRow>
-            )}
+            ) : null}
           </TableBody>
         </Table>
       </div>
-
-      {hasUnsavedChanges && (
-        <div className="bg-warning/10 border border-warning/20 p-4 rounded-lg flex items-center text-sm font-body text-warning">
-          <div className="w-2 h-2 rounded-full bg-warning mr-3 animate-pulse" />
-          You have unsaved pricing changes. Don't forget to save them before leaving this page.
-        </div>
-      )}
     </div>
   );
 }

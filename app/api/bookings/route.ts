@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { bookings, payments, activities, timeSlots, giftCards, pricing } from "@/lib/db/app-schema"
+import { bookings, payments, activities, giftCards, gamePricing } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { createBookingSchema } from "@/lib/validations/booking"
 import { generateBookingCode } from "@/lib/utils/booking"
@@ -8,7 +8,6 @@ import { sendEmail } from "@/lib/email"
 import { BookingConfirmationEmail, AdminNewBookingEmail } from "@/lib/email/templates"
 import { eq, and, sql, notInArray, desc } from "drizzle-orm"
 import { env } from "@/lib/env"
-import { parseISO, isWeekend } from "date-fns"
 import { getSessionFromRequest } from "@/lib/auth-helpers"
 
 export async function GET(req: Request) {
@@ -33,7 +32,7 @@ export async function GET(req: Request) {
 
     const results = await db.query.bookings.findMany({
       where: and(...filters),
-      with: { activity: true, timeSlot: true, payment: true },
+      with: { activity: true, pricingOption: true, payment: true },
       orderBy: [desc(bookings.createdAt)]
     })
 
@@ -55,52 +54,23 @@ export async function POST(req: Request) {
 
     const data = result.data
 
-    // 1. Fetch activity and timeslot
+    // 1. Fetch activity and pricing option
     const activity = await db.query.activities.findFirst({
       where: and(eq(activities.id, data.activityId), eq(activities.isActive, true))
     })
-    const slot = await db.query.timeSlots.findFirst({
-      where: and(eq(timeSlots.id, data.timeSlotId), eq(timeSlots.isActive, true))
+    const pricingOption = await db.query.gamePricing.findFirst({
+      where: and(eq(gamePricing.id, data.pricingOptionId), eq(gamePricing.isActive, true))
     })
 
-    if (!activity || !slot) return apiError("Activity or Slot not found", 404)
+    if (!activity || !pricingOption) return apiError("Activity or Pricing Option not found", 404)
 
-    // 2. Fetch Price (Server-side)
-    const isWknd = isWeekend(parseISO(data.bookingDate))
-    const dayTypeStr = isWknd ? "weekend" : "weekday"
-
-    const priceTier = await db.query.pricing.findFirst({
-      where: and(
-        eq(pricing.activityId, data.activityId),
-        eq(pricing.dayType, dayTypeStr),
-        sql`${slot.startTime} >= ${pricing.startTime}`,
-        sql`${slot.startTime} < ${pricing.endTime}`,
-        eq(pricing.isActive, true)
-      )
-    })
-
-    if (!priceTier) {
-        return apiError("Pricing tier not found for this time and date", 400)
-    }
-
-    const pricePerPerson = Number(priceTier.pricePerPerson)
-
-    // 3. Check availability
-    const booked = await db
-      .select({ count: sql<number>`SUM(${bookings.playerCount})`.mapWith(Number) })
-      .from(bookings)
-      .where(
-        and(
-          eq(bookings.timeSlotId, data.timeSlotId),
-          eq(bookings.bookingDate, data.bookingDate),
-          notInArray(bookings.status, ["cancelled", "expired"])
-        )
-      )
-
-    const bookedPlayers = booked[0]?.count || 0
-    if (bookedPlayers + data.playerCount > slot.maxCapacity) {
-      return apiError("Required slots are no longer available", 409)
-    }
+    // 2. Fetch Price
+    const unitPrice = Number(pricingOption.price)
+    
+    // Per-person multiplies by playerCount, others are flat packages.
+    const subtotal = pricingOption.pricingType === "per_person" 
+      ? unitPrice * data.playerCount 
+      : unitPrice
 
     // 4. Handle Gift Card / Coupons
     let discountAmount = 0
@@ -109,7 +79,7 @@ export async function POST(req: Request) {
         where: and(eq(giftCards.code, data.giftCardCode), eq(giftCards.status, "active"))
       })
       if (gc) {
-        discountAmount = Math.min(Number(gc.remainingAmount), pricePerPerson * data.playerCount)
+        discountAmount = Math.min(Number(gc.remainingAmount), subtotal)
         await db.update(giftCards).set({
           remainingAmount: sql`${giftCards.remainingAmount} - ${discountAmount}`,
           status: sql`CASE WHEN ${giftCards.remainingAmount} - ${discountAmount} <= 0 THEN 'redeemed' ELSE 'active' END`
@@ -117,7 +87,6 @@ export async function POST(req: Request) {
       }
     }
 
-    const subtotal = pricePerPerson * data.playerCount
     const totalAmount = Math.max(0, subtotal - discountAmount)
     const bookingCode = generateBookingCode()
     const qrData = JSON.stringify({ code: bookingCode, activityId: data.activityId, date: data.bookingDate })
@@ -127,14 +96,15 @@ export async function POST(req: Request) {
       bookingCode,
       qrData,
       activityId: data.activityId,
-      timeSlotId: data.timeSlotId,
+      pricingOptionId: data.pricingOptionId,
+      selectedOption: pricingOption.label,
       bookingDate: data.bookingDate,
       customerName: data.customerName,
       customerEmail: data.customerEmail,
       customerPhone: data.customerPhone,
       playerCount: data.playerCount,
       specialRequests: data.specialRequests,
-      pricePerPerson: pricePerPerson.toString(),
+      unitPrice: unitPrice.toString(),
       subtotal: subtotal.toString(),
       discountAmount: discountAmount.toString(),
       totalAmount: totalAmount.toString(),
@@ -164,7 +134,7 @@ export async function POST(req: Request) {
         bookingCode: bookingResult.bookingCode,
         activityName: activity.name,
         bookingDate: data.bookingDate,
-        timeSlot: `${slot.startTime} - ${slot.endTime}`,
+        selectedOption: pricingOption.label,
         playerCount: data.playerCount,
         totalAmount: `₹${bookingResult.newBooking.totalAmount}`,
         qrCodeUrl: qrCodeDataUrl,
@@ -182,7 +152,7 @@ export async function POST(req: Request) {
         customerPhone: data.customerPhone,
         activityName: activity.name,
         bookingDate: data.bookingDate,
-        timeSlot: `${slot.startTime} - ${slot.endTime}`,
+        selectedOption: pricingOption.label,
         playerCount: data.playerCount,
         totalAmount: `₹${bookingResult.newBooking.totalAmount}`,
       })

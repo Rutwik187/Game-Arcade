@@ -15,8 +15,7 @@ export async function GET(
         eq(activities.isActive, true)
       ),
       with: {
-        pricing: true,
-        timeSlots: true,
+        gamePricing: true,
       },
     })
 

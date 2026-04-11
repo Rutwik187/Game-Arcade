@@ -34,6 +34,7 @@ export async function POST(req: Request) {
 
     // 3. Update booking status
     await db.update(bookings).set({
+      status: "confirmed",
       paymentStatus: "paid",
       updatedAt: new Date(),
     }).where(eq(bookings.id, bookingId))

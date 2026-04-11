@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { bookings, activities, timeSlots } from "@/lib/db/app-schema"
+import { bookings, activities, gamePricing } from "@/lib/db/app-schema"
 import { apiPaginated, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { eq, and, ilike, or, sql, desc } from "drizzle-orm"
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       where: whereClause,
       with: {
         activity: { columns: { name: true } },
-        timeSlot: { columns: { startTime: true, endTime: true } },
+        pricingOption: true,
       },
       limit,
       offset,

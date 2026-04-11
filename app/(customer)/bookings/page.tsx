@@ -84,11 +84,11 @@ export default function UserBookingsPage() {
 
                         <div className="flex items-center gap-3">
                            <div className="w-10 h-10 rounded-lg bg-background-elevated flex items-center justify-center border border-border/10">
-                              <Clock className="w-5 h-5 text-primary" />
+                              <Ticket className="w-5 h-5 text-primary" />
                            </div>
                            <div>
-                             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Time</p>
-                             <p className="font-body text-sm font-medium">{booking.timeSlot.startTime}</p>
+                             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Package</p>
+                             <p className="font-body text-sm font-medium">{booking.pricingOption?.label || "—"}</p>
                            </div>
                         </div>
 
@@ -115,7 +115,7 @@ export default function UserBookingsPage() {
                     </div>
 
                     <div className="bg-background-elevated md:w-48 lg:w-64 border-t md:border-t-0 md:border-l border-border/10 p-6 md:p-8 flex flex-col justify-center items-center gap-4">
-                        {booking.status === "confirmed" || booking.status === "paid" ? (
+                        {booking.status === "confirmed" || booking.paymentStatus === "paid" ? (
                            <div className="text-center space-y-4 w-full">
                               <Button asChild variant="outline" className="w-full border-primary/20 hover:bg-primary/10">
                                  <Link href={`/booking/confirmation?id=${booking.id}`}>
@@ -158,7 +158,7 @@ export default function UserBookingsPage() {
                            <div className="text-center space-y-2">
                               <p className="font-display font-bold text-lg text-foreground uppercase">₹{booking.totalAmount}</p>
                               <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{booking.paymentStatus === 'paid' ? 'Paid' : 'Payment Required'}</p>
-                              {booking.status === 'pending' && (
+                              {booking.status === 'pending' && booking.paymentStatus !== 'paid' && (
                                 <>
                                   <Button size="sm" variant="cta" className="w-full mt-2" asChild>
                                      <Link href={`/booking/confirmation?id=${booking.id}`}>PAY NOW</Link>

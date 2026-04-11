@@ -102,7 +102,7 @@ export default function ActivityPage() {
                         <TableRow key={p.id} className="border-border/10 hover:bg-background-elevated transition-colors group">
                           <TableCell className="font-body text-foreground py-4">{p.label} ({p.startTime}-{p.endTime})</TableCell>
                           <TableCell className="font-body text-muted-foreground py-4 text-center uppercase text-xs tracking-widest">{p.dayType}</TableCell>
-                          <TableCell className="font-mono text-secondary text-right font-bold">₹{p.pricePerPerson}</TableCell>
+                          <TableCell className="font-mono text-secondary text-right font-bold">₹{p.price}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -145,7 +145,7 @@ export default function ActivityPage() {
                 id: act.id,
                 title: act.name,
                 slug: act.slug,
-                price: `₹${act.pricing?.[0]?.pricePerPerson || '0'}`,
+                price: `₹${act.gamePricing?.[0]?.price || '0'}`,
                 image: act.image || "",
                 duration: `${act.durationMin} Mins`,
                 capacity: `${act.minPlayers}-${act.maxPlayers} Players`

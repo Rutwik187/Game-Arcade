@@ -8,8 +8,7 @@ export async function GET() {
     const data = await db.query.activities.findMany({
       where: eq(activities.isActive, true),
       with: {
-        pricing: true,
-        timeSlots: true,
+        gamePricing: true,
       },
       orderBy: (activities, { asc }) => [asc(activities.sortOrder)],
     })

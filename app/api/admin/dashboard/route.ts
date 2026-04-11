@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { bookings, activities, timeSlots, payments } from "@/lib/db/app-schema"
+import { bookings, activities, payments, gamePricing } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { eq, and, sql, desc, gte, lt } from "drizzle-orm"
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     const recent = await db.query.bookings.findMany({
       with: {
         activity: { columns: { name: true } },
-        timeSlot: { columns: { startTime: true, endTime: true } },
+        pricingOption: true,
       },
       limit: 10,
       orderBy: [desc(bookings.createdAt)],

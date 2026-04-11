@@ -22,7 +22,7 @@ export async function PATCH(
 
     const booking = await db.query.bookings.findFirst({
       where: eq(bookings.id, id),
-      with: { activity: true, timeSlot: true }
+      with: { activity: true, pricingOption: true }
     })
     if (!booking) return apiError("Booking not found", 404)
 
@@ -50,7 +50,7 @@ export async function PATCH(
           bookingCode: booking.bookingCode,
           activityName: booking.activity.name,
           bookingDate: booking.bookingDate,
-          timeSlot: `${booking.timeSlot.startTime} - ${booking.timeSlot.endTime}`,
+          selectedOption: booking.pricingOption?.label || "—",
         })
       }).catch(console.error)
     } else if (result.data.status === "cancelled") {

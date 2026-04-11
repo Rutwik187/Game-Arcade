@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server"
 
 /** Use in Server Components */
 export async function getServerSession() {
-  return auth.api.getSession({ headers: headers() })
+  return auth.api.getSession({ headers: await headers() })
 }
 
 /** Redirect to login if not authenticated (Server Component) */

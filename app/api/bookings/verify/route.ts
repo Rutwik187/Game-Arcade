@@ -15,7 +15,7 @@ export async function POST(req: Request) {
 
     const booking = await db.query.bookings.findFirst({
       where: eq(bookings.bookingCode, bookingCode),
-      with: { activity: true, timeSlot: true }
+      with: { activity: true, pricingOption: true }
     })
 
     if (!booking) return apiError("Booking not found", 404)

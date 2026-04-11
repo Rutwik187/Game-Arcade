@@ -11,14 +11,14 @@ interface AdminNewBookingEmailProps {
   customerPhone: string
   activityName: string
   bookingDate: string
-  timeSlot: string
+  selectedOption: string
   playerCount: number
   totalAmount: string
 }
 
 export const AdminNewBookingEmail = ({
   bookingCode, customerName, customerEmail, customerPhone,
-  activityName, bookingDate, timeSlot, playerCount, totalAmount,
+  activityName, bookingDate, selectedOption, playerCount, totalAmount,
 }: AdminNewBookingEmailProps) => (
   <Html>
     <Head />
@@ -39,7 +39,7 @@ export const AdminNewBookingEmail = ({
             <Hr style={hr} />
             <Text style={detailItem}><strong>Activity:</strong> {activityName}</Text>
             <Text style={detailItem}><strong>Date:</strong> {bookingDate}</Text>
-            <Text style={detailItem}><strong>Time:</strong> {timeSlot}</Text>
+            <Text style={detailItem}><strong>Package:</strong> {selectedOption}</Text>
             <Text style={detailItem}><strong>Players:</strong> {playerCount}</Text>
             <Text style={detailItem}><strong>Total:</strong> {totalAmount}</Text>
           </Section>

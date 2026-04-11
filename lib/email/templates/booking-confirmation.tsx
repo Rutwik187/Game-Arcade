@@ -9,7 +9,7 @@ interface BookingConfirmationEmailProps {
   bookingCode:    string
   activityName:   string
   bookingDate:    string
-  timeSlot:       string
+  selectedOption: string
   playerCount:    number
   totalAmount:    string
   qrCodeUrl:      string
@@ -18,7 +18,7 @@ interface BookingConfirmationEmailProps {
 
 export const BookingConfirmationEmail = ({
   customerName, bookingCode, activityName, bookingDate,
-  timeSlot, playerCount, totalAmount, qrCodeUrl, instructions,
+  selectedOption, playerCount, totalAmount, qrCodeUrl, instructions,
 }: BookingConfirmationEmailProps) => (
   <Html>
     <Head />
@@ -38,7 +38,7 @@ export const BookingConfirmationEmail = ({
             <Section style={details}>
               <Text style={detailItem}><strong>Activity:</strong> {activityName}</Text>
               <Text style={detailItem}><strong>Date:</strong> {bookingDate}</Text>
-              <Text style={detailItem}><strong>Time:</strong> {timeSlot}</Text>
+              <Text style={detailItem}><strong>Package:</strong> {selectedOption}</Text>
               <Text style={detailItem}><strong>Players:</strong> {playerCount}</Text>
               <Text style={detailItem}><strong>Total:</strong> {totalAmount}</Text>
             </Section>

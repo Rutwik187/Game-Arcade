@@ -22,7 +22,6 @@ const NAV_ITEMS = [
   { name: "Entry Scanner", href: "/admin/scan", icon: QrCode },
   { name: "Bookings", href: "/admin/bookings", icon: CalendarDays },
   { name: "Pricing Setup", href: "/admin/pricing", icon: CreditCard },
-  { name: "Slot Calendar", href: "/admin/slots", icon: Grid },
   { name: "Gift Cards", href: "/admin/gift-cards", icon: Ticket },
   { name: "Payments", href: "/admin/payments", icon: Banknote },
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },

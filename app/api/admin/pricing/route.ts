@@ -1,9 +1,9 @@
 import { db } from "@/lib/db"
-import { pricing, activities } from "@/lib/db/app-schema"
+import { gamePricing, activities } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
-import { updatePricingSchema } from "@/lib/validations/pricing"
-import { eq, and, asc } from "drizzle-orm"
+import { createPricingOptionSchema, updatePricingOptionSchema } from "@/lib/validations/pricing"
+import { eq, asc } from "drizzle-orm"
 
 export async function GET(req: Request) {
   const { error } = await requireApiAdmin(req as any)
@@ -14,11 +14,42 @@ export async function GET(req: Request) {
   if (!activityId) return apiError("activityId required", 400)
 
   try {
-    const data = await db.query.pricing.findMany({
-      where: eq(pricing.activityId, activityId),
-      orderBy: [asc(pricing.dayType), asc(pricing.startTime)],
+    const data = await db.query.gamePricing.findMany({
+      where: eq(gamePricing.activityId, activityId),
+      orderBy: [asc(gamePricing.sortOrder), asc(gamePricing.price)],
     })
     return apiSuccess(data)
+  } catch (error: any) {
+    return apiError(error.message, 500)
+  }
+}
+
+export async function POST(req: Request) {
+  const { error } = await requireApiAdmin(req as any)
+  if (error) return error
+
+  try {
+    const body = await req.json()
+    const result = createPricingOptionSchema.safeParse(body)
+    if (!result.success) return apiError("Validation failed", 400, result.error.flatten())
+
+    const data = result.data
+
+    const [newPricing] = await db.insert(gamePricing).values({
+      activityId: data.activityId,
+      label: data.label,
+      pricingType: data.pricingType,
+      price: data.price.toString(),
+      quantity: data.quantity ?? null,
+      durationMinutes: data.durationMinutes ?? null,
+      description: data.description ?? null,
+      isActive: data.isActive,
+    }).returning()
+
+    // Touch activity
+    await db.update(activities).set({ updatedAt: new Date() }).where(eq(activities.id, data.activityId))
+
+    return apiSuccess(newPricing)
   } catch (error: any) {
     return apiError(error.message, 500)
   }
@@ -30,25 +61,46 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json()
-    const result = updatePricingSchema.safeParse(body)
+    const result = updatePricingOptionSchema.safeParse(body)
     if (!result.success) return apiError("Validation failed", 400, result.error.flatten())
 
-    await db.transaction(async (tx) => {
-      for (const update of result.data.updates) {
-        await tx
-          .update(pricing)
-          .set({ pricePerPerson: update.pricePerPerson.toString(), updatedAt: new Date() })
-          .where(eq(pricing.id, update.id))
-      }
-      
-      // Touch activity updatedAt to bust cache
-      const firstPricing = await tx.query.pricing.findFirst({
-        where: eq(pricing.id, result.data.updates[0].id)
-      })
-      if (firstPricing) {
-        await tx.update(activities).set({ updatedAt: new Date() }).where(eq(activities.id, firstPricing.activityId))
-      }
-    })
+    const data = result.data
+
+    const [updatedPricing] = await db.update(gamePricing).set({
+      label: data.label,
+      pricingType: data.pricingType,
+      price: data.price ? data.price.toString() : undefined,
+      quantity: data.quantity ?? undefined,
+      durationMinutes: data.durationMinutes ?? undefined,
+      description: data.description ?? undefined,
+      isActive: data.isActive,
+      updatedAt: new Date()
+    }).where(eq(gamePricing.id, data.id!)).returning()
+
+    if (updatedPricing) {
+      await db.update(activities).set({ updatedAt: new Date() }).where(eq(activities.id, updatedPricing.activityId))
+    }
+
+    return apiSuccess(updatedPricing)
+  } catch (error: any) {
+    return apiError(error.message, 500)
+  }
+}
+
+export async function DELETE(req: Request) {
+  const { error } = await requireApiAdmin(req as any)
+  if (error) return error
+
+  const { searchParams } = new URL(req.url)
+  const id = searchParams.get("id")
+  if (!id) return apiError("id required", 400)
+
+  try {
+    const [deletedPricing] = await db.delete(gamePricing).where(eq(gamePricing.id, id)).returning()
+    
+    if (deletedPricing) {
+      await db.update(activities).set({ updatedAt: new Date() }).where(eq(activities.id, deletedPricing.activityId))
+    }
 
     return apiSuccess({ success: true })
   } catch (error: any) {

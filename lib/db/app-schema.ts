@@ -8,7 +8,11 @@ import { relations } from "drizzle-orm"
 // ─── ENUMS ────────────────────────────────────────────────────────────────────
 
 export const activityTypeEnum = pgEnum("activity_type", [
-  "go_karting", "bowling", "paintball",
+  "go_karting", "bowling", "paintball", "vr_multiplayer",
+])
+
+export const pricingTypeEnum = pgEnum("pricing_type", [
+  "per_person", "per_package", "per_laps", "per_minutes"
 ])
 
 export const bookingStatusEnum = pgEnum("booking_status", [
@@ -52,46 +56,22 @@ export const activities = pgTable("activities", {
   updatedAt:   timestamp("updated_at").defaultNow().notNull(),
 })
 
-// ─── PRICING ──────────────────────────────────────────────────────────────────
+// ─── PRICING (GAME SPECIFIC) ─────────────────────────────────────────────────
 
-export const pricing = pgTable("pricing", {
-  id:             uuid("id").primaryKey().defaultRandom(),
-  activityId:     uuid("activity_id").notNull()
+export const gamePricing = pgTable("game_pricing", {
+  id:              uuid("id").primaryKey().defaultRandom(),
+  activityId:      uuid("activity_id").notNull()
     .references(() => activities.id, { onDelete: "cascade" }),
-  label:          text("label").notNull(),         // "Morning" | "Afternoon" | "Peak Evening"
-  startTime:      text("start_time").notNull(),    // "09:00"
-  endTime:        text("end_time").notNull(),       // "12:00"
-  dayType:        slotDayTypeEnum("day_type").notNull(),
-  pricePerPerson: decimal("price_per_person", { precision: 10, scale: 2 }).notNull(),
-  isActive:       boolean("is_active").default(true).notNull(),
-  updatedAt:      timestamp("updated_at").defaultNow().notNull(),
-}, (t) => ({
-  uniqIdx: uniqueIndex("pricing_uniq_idx").on(t.activityId, t.dayType, t.startTime),
-}))
-
-// ─── TIME SLOTS ───────────────────────────────────────────────────────────────
-
-export const timeSlots = pgTable("time_slots", {
-  id:          uuid("id").primaryKey().defaultRandom(),
-  activityId:  uuid("activity_id").notNull()
-    .references(() => activities.id, { onDelete: "cascade" }),
-  startTime:   text("start_time").notNull(),    // "10:00"
-  endTime:     text("end_time").notNull(),       // "11:00"
-  maxCapacity: integer("max_capacity").notNull(),
-  dayType:     slotDayTypeEnum("day_type").notNull(),
-  isActive:    boolean("is_active").default(true).notNull(),
-})
-
-// ─── SLOT BLOCKS ─────────────────────────────────────────────────────────────
-
-export const slotBlocks = pgTable("slot_blocks", {
-  id:          uuid("id").primaryKey().defaultRandom(),
-  timeSlotId:  uuid("time_slot_id").notNull()
-    .references(() => timeSlots.id, { onDelete: "cascade" }),
-  blockedDate: text("blocked_date").notNull(),   // "YYYY-MM-DD"
-  reason:      text("reason"),
-  blockedBy:   text("blocked_by"),               // references user.id from auth-schema
-  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  label:           text("label").notNull(),         // e.g., "50 Pallets / 25 min"
+  pricingType:     pricingTypeEnum("pricing_type").notNull(),
+  price:           decimal("price", { precision: 10, scale: 2 }).notNull(),
+  quantity:        integer("quantity"),             // Pallets, Laps, etc.
+  durationMinutes: integer("duration_minutes"),
+  description:     text("description"),
+  isActive:        boolean("is_active").default(true).notNull(),
+  sortOrder:       integer("sort_order").default(0),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
 })
 
 // ─── BOOKINGS ─────────────────────────────────────────────────────────────────
@@ -103,8 +83,9 @@ export const bookings = pgTable("bookings", {
 
   activityId:     uuid("activity_id").notNull()
     .references(() => activities.id),
-  timeSlotId:     uuid("time_slot_id").notNull()
-    .references(() => timeSlots.id),
+  pricingOptionId: uuid("pricing_option_id").notNull()
+    .references(() => gamePricing.id),
+  selectedOption: text("selected_option").notNull(),        // Snapshot string
   bookingDate:    text("booking_date").notNull(),           // "YYYY-MM-DD"
 
   userId:         text("user_id"),                          // references user.id (nullable)
@@ -115,7 +96,7 @@ export const bookings = pgTable("bookings", {
   playerCount:    integer("player_count").notNull(),
   specialRequests: text("special_requests"),
 
-  pricePerPerson: decimal("price_per_person", { precision: 10, scale: 2 }).notNull(),
+  unitPrice:      decimal("unit_price", { precision: 10, scale: 2 }).notNull(),
   subtotal:       decimal("subtotal",         { precision: 10, scale: 2 }).notNull(),
   discountAmount: decimal("discount_amount",  { precision: 10, scale: 2 }).default("0"),
   totalAmount:    decimal("total_amount",     { precision: 10, scale: 2 }).notNull(),
@@ -138,7 +119,7 @@ export const bookings = pgTable("bookings", {
   dateIdx:    index("booking_date_idx").on(t.bookingDate),
   statusIdx:  index("booking_status_idx").on(t.status),
   emailIdx:   index("booking_email_idx").on(t.customerEmail),
-  slotDateIdx: index("booking_slot_date_idx").on(t.timeSlotId, t.bookingDate),
+  pricingOptionDateIdx: index("booking_pricing_date_idx").on(t.pricingOptionId, t.bookingDate),
 }))
 
 // ─── PAYMENTS ─────────────────────────────────────────────────────────────────
@@ -231,23 +212,16 @@ export const coupons = pgTable("coupons", {
 // ─── RELATIONS ────────────────────────────────────────────────────────────────
 
 export const activitiesRelations = relations(activities, ({ many }) => ({
-  pricing:   many(pricing),
-  timeSlots: many(timeSlots),
-  bookings:  many(bookings),
+  gamePricing: many(gamePricing),
+  bookings:    many(bookings),
 }))
 
-export const pricingRelations = relations(pricing, ({ one }) => ({
-  activity: one(activities, { fields: [pricing.activityId], references: [activities.id] }),
-}))
-
-export const timeSlotsRelations = relations(timeSlots, ({ one, many }) => ({
-  activity:   one(activities,  { fields: [timeSlots.activityId], references: [activities.id] }),
-  slotBlocks: many(slotBlocks),
-  bookings:   many(bookings),
+export const gamePricingRelations = relations(gamePricing, ({ one }) => ({
+  activity: one(activities, { fields: [gamePricing.activityId], references: [activities.id] }),
 }))
 
 export const bookingsRelations = relations(bookings, ({ one }) => ({
-  activity: one(activities, { fields: [bookings.activityId], references: [activities.id] }),
-  timeSlot: one(timeSlots,  { fields: [bookings.timeSlotId], references: [timeSlots.id] }),
-  payment:  one(payments,   { fields: [bookings.id],         references: [payments.bookingId] }),
+  activity:      one(activities, { fields: [bookings.activityId], references: [activities.id] }),
+  pricingOption: one(gamePricing,  { fields: [bookings.pricingOptionId], references: [gamePricing.id] }),
+  payment:       one(payments,   { fields: [bookings.id],         references: [payments.bookingId] }),
 }))

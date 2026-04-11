@@ -107,7 +107,7 @@ export default function ConfirmationPage() {
                 </div>
                 <div className="flex justify-between font-body text-sm text-foreground">
                   <span className="text-muted-foreground">Date & Time</span>
-                  <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")} • {b.timeSlot?.startTime}</span>
+                  <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")} • {b.pricingOption?.label}</span>
                 </div>
                 <div className="flex justify-between font-body text-sm text-foreground">
                   <span className="text-muted-foreground">Players</span>

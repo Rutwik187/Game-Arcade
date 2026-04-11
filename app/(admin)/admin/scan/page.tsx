@@ -130,7 +130,7 @@ export default function AdminScanPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Date & Time</p>
-                  <p className="font-body text-sm font-medium">{scanResult.bookingDate} • {scanResult.timeSlot?.startTime}</p>
+                  <p className="font-body text-sm font-medium">{scanResult.bookingDate} • {scanResult.pricingOption?.label}</p>
                 </div>
                 <div className="space-y-1">
                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Players</p>
