@@ -28,7 +28,7 @@ import { useCreateBooking } from "@/lib/hooks/use-bookings";
 
 const STEPS = ["Booking Summary", "Guest Details & Payment"];
 
-export default function BookPage() {
+function BookingForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [currentStep, setCurrentStep] = React.useState(1);
@@ -332,6 +332,14 @@ export default function BookPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BookPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-12 h-12 text-primary animate-spin" /></div>}>
+      <BookingForm />
+    </React.Suspense>
   );
 }
 

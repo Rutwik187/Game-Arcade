@@ -15,7 +15,7 @@ import { QRDisplay } from "@/components/common/qr-display";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBooking } from "@/lib/hooks/use-bookings";
 
-export default function ConfirmationPage() {
+function ConfirmationContent() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
   const { data: booking, isLoading, error } = useBooking(id || "");
@@ -139,5 +139,13 @@ export default function ConfirmationPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function ConfirmationPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-12 h-12 text-primary animate-spin" /></div>}>
+      <ConfirmationContent />
+    </React.Suspense>
   );
 }
