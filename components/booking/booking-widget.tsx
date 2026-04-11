@@ -52,26 +52,26 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
   };
 
   return (
-    <div className="sticky top-24">
-      <div className="bg-background-secondary border-t-[3px] border-t-primary border-x border-border/10 border-b rounded-t-none rounded-b-lg p-6 shadow-2xl flex flex-col gap-6">
+    <div className="sticky top-28">
+      <div className="bg-white border-t-[5px] border-t-primary border-x border-border/80 border-b rounded-b-2xl p-7 shadow-xl flex flex-col gap-6">
 
         {/* Date Selection */}
         <div className="space-y-3">
-          <label className="font-display text-sm uppercase tracking-widest text-foreground font-bold">1. Select Date</label>
+          <label className="font-display text-base tracking-wider text-foreground font-bold">1. SELECT DATE</label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-full justify-start text-left font-body h-12 bg-background-elevated border-border/20 content-center",
+                  "w-full justify-start text-left font-body h-12 bg-background border-border/60 hover:bg-muted/50 content-center",
                   !date && "text-muted-foreground"
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
-                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                {date ? format(date, "PPP") : <span className="font-semibold">Pick a date</span>}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 bg-background-secondary border-border/20" align="center">
+            <PopoverContent className="w-auto p-0 bg-white border-border/60 shadow-lg" align="center">
               <Calendar
                 mode="single"
                 selected={date}
@@ -79,11 +79,11 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                 disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 initialFocus
                 classNames={{
-                  day_selected: "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary",
-                  day_today: "border border-primary text-primary",
+                  day_selected: "bg-primary text-white hover:bg-primary hover:text-white focus:bg-primary focus:text-white",
+                  day_today: "border border-primary text-primary font-bold",
                   day_outside: "text-muted-foreground opacity-30",
                   nav_button: "text-foreground hover:text-primary",
-                  caption: "font-display uppercase",
+                  caption: "font-display uppercase tracking-wider font-bold",
                 }}
               />
             </PopoverContent>
@@ -92,8 +92,8 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
 
         {/* Pricing Options */}
         <div className="space-y-3">
-          <label className="font-display text-sm uppercase tracking-widest text-foreground font-bold">2. Select Package</label>
-          <div className="grid grid-cols-1 gap-2 border border-border/10 p-1 rounded-md bg-background-elevated">
+          <label className="font-display text-base tracking-wider text-foreground font-bold">2. SELECT PACKAGE</label>
+          <div className="grid grid-cols-1 gap-2 p-1 rounded-md">
             {isLoadingPricing ? (
               <div className="py-4 flex justify-center">
                 <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -104,47 +104,47 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                   key={option.id}
                   onClick={() => setSelectedOptionId(option.id)}
                   className={cn(
-                    "py-3 px-4 text-sm font-display uppercase tracking-widest rounded transition-all text-left flex justify-between items-center group",
+                    "py-3 px-4 text-sm font-display tracking-wider rounded-xl transition-all text-left flex justify-between items-center group shadow-sm",
                     option.id === selectedOptionId 
-                      ? "bg-primary/20 text-primary border border-primary/50" 
-                      : "bg-transparent text-muted-foreground hover:bg-background border border-transparent hover:text-foreground"
+                      ? "bg-primary text-white border border-primary scale-[1.02]" 
+                      : "bg-white text-foreground border border-border/60 hover:border-primary/40 hover:bg-primary/5"
                   )}
                 >
-                  <span>{option.label}</span>
+                  <span className="font-semibold text-[15px]">{option.label}</span>
                   <span className={cn(
-                    "font-mono font-bold", 
-                    option.id === selectedOptionId ? "text-primary" : "text-foreground group-hover:text-primary"
+                    "font-stat font-bold text-lg", 
+                    option.id === selectedOptionId ? "text-white" : "text-primary"
                   )}>
                     ₹{option.price}
                   </span>
                 </button>
               ))
             ) : (
-              <p className="text-xs text-muted-foreground text-center py-2">No packages available.</p>
+              <p className="text-sm font-body text-muted-foreground text-center py-2">No packages available.</p>
             )}
           </div>
         </div>
 
-        {/* Players Stepper (Only show if per_person pricing) */}
+        {/* Players Stepper */}
         {isPerPerson && (
           <div className="space-y-3">
-            <label className="font-display text-sm uppercase tracking-widest text-foreground font-bold">3. Number of Players</label>
-            <div className="flex items-center justify-between bg-background-elevated border border-border/20 rounded-md p-1 h-12">
+            <label className="font-display text-base tracking-wider text-foreground font-bold">3. NO. OF PLAYERS</label>
+            <div className="flex items-center justify-between bg-background border border-border/60 rounded-xl p-1 h-13 shadow-sm">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setPlayers(Math.max(1, players - 1))}
                 disabled={players <= 1}
-                className="text-foreground hover:text-primary rounded"
+                className="text-foreground hover:bg-white hover:text-primary rounded-lg h-9 w-9"
               >
                 <Minus className="w-4 h-4" />
               </Button>
-              <span className="font-stat text-2xl font-bold w-12 text-center">{players}</span>
+              <span className="font-stat text-2xl font-bold w-12 text-center text-primary">{players}</span>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setPlayers(Math.min(20, players + 1))}
-                className="text-foreground hover:text-primary rounded"
+                className="text-foreground hover:bg-white hover:text-primary rounded-lg h-9 w-9"
               >
                 <Plus className="w-4 h-4" />
               </Button>
@@ -153,29 +153,28 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
         )}
 
         {/* Summary & CTA */}
-        <div className="pt-4 border-t border-border/10">
-          <div className="flex justify-between items-end mb-4">
-            <span className="font-body text-sm text-muted-foreground uppercase tracking-wider">Total</span>
+        <div className="pt-5 border-t border-border/60 mt-2">
+          <div className="flex justify-between items-end mb-5">
+            <span className="font-display text-xl text-foreground font-bold tracking-wider">TOTAL</span>
             <div className="text-right">
               {isPerPerson ? (
-                <span className="block font-mono text-sm text-muted-foreground mb-1">
+                <span className="block font-body text-xs font-semibold text-muted-foreground mb-0.5 uppercase tracking-wider">
                   {players} × ₹{unitPrice}
                 </span>
               ) : (
-                <span className="block font-mono text-sm text-muted-foreground mb-1">
+                <span className="block font-body text-xs font-semibold text-muted-foreground mb-0.5 uppercase tracking-wider">
                   Fixed Package
                 </span>
               )}
               
-              <span className="font-stat text-4xl font-bold text-foreground">
+              <span className="font-stat text-5xl font-bold text-primary leading-none">
                 ₹{total}
               </span>
             </div>
           </div>
           <Button
-            variant="glow"
             size="xl"
-            className="w-full"
+            className="w-full bg-secondary hover:bg-secondary/90 text-white font-display tracking-wider text-lg h-14 rounded-xl shadow-md hover:shadow-[0_4px_14px_hsl(218_90%_50%_/_0.4)] transition-all"
             disabled={!date || !selectedOptionId || isLoadingPricing}
             onClick={handleBook}
           >

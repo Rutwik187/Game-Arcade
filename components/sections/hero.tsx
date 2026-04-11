@@ -1,145 +1,204 @@
-"use client"
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { TimelineContent } from "@/components/ui/timeline-animation";
+import { useRef } from "react";
+import { ArrowRight, Star } from "lucide-react";
 
-import { motion, Variants } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Target, Crosshair, ArrowRight, ChevronDown, Star } from "lucide-react"
+export const siteActivities = [
+  {
+    id: "go-karting",
+    name: "Go-Karting",
+    url: "/activities/pro-go-karting",
+    des: "High-speed racing on our pro circuit.",
+    imgSrc: "/images/go-karting.jpg",
+    tag: "Most Popular",
+  },
+  {
+    id: "bowling",
+    name: "Cosmic Bowling",
+    url: "/activities/cosmic-bowling",
+    des: "Neon lights, music & perfect strikes.",
+    imgSrc: "/images/bowling.jpg",
+    tag: "Groups",
+  },
+  {
+    id: "paintball",
+    name: "Tactical Paintball",
+    url: "/activities/tactical-paintball",
+    des: "Tactical team combat in varied zones.",
+    imgSrc: "/images/paintball.jpg",
+    tag: "Adrenaline",
+  },
+  {
+    id: "vr-gaming",
+    name: "VR Gaming",
+    url: "/activities/vr-multiplayer",
+    des: "Step into new worlds with our state-of-the-art VR.",
+    imgSrc: "/images/vr-gaming.jpeg",
+    tag: "Immersive",
+  },
+];
 
+export function CombinedHeroSection() {
+  const timelineRef = useRef<HTMLDivElement>(null);
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } }
-}
+  const revealVariants = {
+    visible: (i: number) => ({
+      y: 0,
+      opacity: 1,
+      filter: "blur(0px)",
+      transition: {
+        delay: i * 0.2,
+        duration: 0.6,
+        ease: "easeOut"
+      },
+    }),
+    hidden: {
+      filter: "blur(10px)",
+      y: 20,
+      opacity: 0,
+    },
+  };
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32, filter: "blur(4px)" },
-  show: {
-    opacity: 1, y: 0, filter: "blur(0px)",
-    transition: { duration: 0.7, ease: "easeOut" }
-  }
-}
-
-export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-background">
+    <main ref={timelineRef} className="bg-white min-h-screen relative overflow-hidden pb-24">
+      {/* Background decorations */}
+      <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[20%] left-[-10%] w-[500px] h-[500px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 sport-texture opacity-5 pointer-events-none" />
 
-      {/* ── Background Layers ── */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Gradient blobs */}
-        <motion.div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/8 blur-[120px]"
-          animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
-        <motion.div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] rounded-full bg-secondary/5 blur-[100px]"
-          animate={{ x: [0, -20, 0], y: [0, 15, 0] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut", delay: 2 }} />
+      {/* Hero Content Top */}
+      <div className="pt-32 pb-10 max-w-screen-2xl mx-auto px-6 relative z-10">
+        <article className="w-fit mx-auto 2xl:max-w-5xl xl:max-w-4xl max-w-2xl text-center space-y-6">
 
-        {/* Carbon texture */}
-        <div className="absolute inset-0 opacity-[0.03]"
-          style={{ backgroundImage: `repeating-linear-gradient(45deg, hsl(var(--foreground)) 0px, hsl(var(--foreground)) 1px, transparent 1px, transparent 8px)` }} />
-
-        {/* Speed lines */}
-        <div className="absolute top-[15%] left-[-10%] w-[120%] h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent rotate-[-8deg]" />
-        <div className="absolute top-[18%] left-[-10%] w-[120%] h-[1px] bg-gradient-to-r from-transparent via-primary/10 to-transparent rotate-[-8deg]" />
-        
-        {/* Vignette edge darkening */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background))_100%)] opacity-80" />
-      </div>
-
-      {/* ── Main Content ── */}
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center"
-      >
-        {/* Badge */}
-        <motion.div variants={fadeUp} className="mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/8 backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="font-body text-xs uppercase tracking-[0.2em] text-primary font-semibold">
-              Now Open for Bookings
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Headline */}
-        <motion.div variants={fadeUp} className="mb-8">
-          <p className="font-display font-black text-xl uppercase tracking-[0.3em] text-muted-foreground mb-1">
-            Raipur's Premier
-          </p>
-          <h1
-            className="font-display font-black uppercase leading-[0.88] tracking-tight text-foreground"
-            style={{ fontSize: 'clamp(4rem, 13vw, 11rem)' }}
+          <TimelineContent
+            as="a"
+            href="/activities/vr-multiplayer"
+            animationNum={2}
+            timelineRef={timelineRef}
+            customVariants={revealVariants}
+            className="flex w-fit mx-auto items-center gap-1 rounded-full bg-blue-600 shadow-md border-4 border-blue-200/50 py-0.5 pl-0.5 pr-4 text-xs font-body hover:scale-105 transition-transform"
           >
-            High<br />
-            <span className="text-gradient-accent">Octane</span>
-          </h1>
-          <p className="font-display font-black text-2xl md:text-4xl uppercase tracking-[0.1em] text-muted-foreground mt-3">
-            Adventure Awaits
-          </p>
-        </motion.div>
-
-        {/* Activities row */}
-        <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 md:gap-6 mb-10 flex-wrap">
-          {[
-            { icon: <Target className="w-4 h-4" />, label: "Go-Karting" },
-            { icon: <Target className="w-4 h-4" />, label: "Bowling" },
-            { icon: <Crosshair className="w-4 h-4" />, label: "Paintball" },
-          ].map((item, i) => (
-            <div key={i} className="flex items-center gap-3">
-              {i > 0 && <span className="w-1 h-1 rounded-full bg-primary/60" />}
-              <div className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors group cursor-default">
-                <span className="text-primary group-hover:scale-110 transition-transform">{item.icon}</span>
-                <span className="font-display text-sm md:text-base uppercase tracking-widest font-bold">{item.label}</span>
-              </div>
+            <div className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-blue-600 tracking-wider uppercase flex items-center gap-1">
+              ✨ New
             </div>
-          ))}
-        </motion.div>
+            <p className="text-white sm:text-sm text-xs inline-block ml-1">
+              Introducing
+              <span className="px-1 font-bold">VR Multiplayer</span>
+            </p>
 
-        {/* CTAs */}
-        <motion.div variants={fadeUp} className="flex flex-col items-center gap-4">
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <Button variant="cta" size="xl"
-              className="w-full sm:w-auto min-w-[220px] animate-pulse-glow font-display tracking-widest">
-              BOOK YOUR SLOT
-            </Button>
-            <Button variant="outline" size="xl"
-              className="w-full sm:w-auto min-w-[220px] font-display tracking-widest hover:border-primary/60 hover:text-primary">
-              EXPLORE ACTIVITIES
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-          </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="h-3 w-3 text-white ml-2"
+            >
+              <path
+                fillRule="evenodd"
+                d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </TimelineContent>
 
-          <div className="flex items-center gap-2 text-muted-foreground mt-4">
-            <div className="flex -space-x-2">
-              {[1,2,3,4].map(n => (
-                <div key={n} className="w-6 h-6 rounded-full bg-background-elevated border border-border" />
-              ))}
-            </div>
-            <span className="font-body text-xs">
-              <span className="text-foreground font-semibold">10,000+</span> adventures booked
+          <TimelineContent
+            as="h1"
+            animationNum={3}
+            timelineRef={timelineRef}
+            customVariants={revealVariants}
+            className="font-display 2xl:text-[5rem] xl:text-[4.5rem] sm:text-6xl text-5xl leading-[0.95] tracking-tight uppercase"
+          >
+            Experience the{" "}
+            <span className="font-black bg-gradient-to-r from-primary to-[hsl(38_95%_52%)] bg-clip-text text-transparent inline-block">
+              Ultimate
+            </span>{" "}
+            Thrill at{" "}
+            <span className="font-black text-foreground block md:inline-block mt-2 md:mt-0">
+              High Octane.
             </span>
-            <div className="flex">
-              {[1,2,3,4,5].map(n => (
-                <Star key={n} className="w-3 h-3 fill-secondary text-secondary" />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
+          </TimelineContent>
 
+          <TimelineContent
+            as="p"
+            animationNum={4}
+            timelineRef={timelineRef}
+            customVariants={revealVariants}
+            className="font-body text-muted-foreground lg:text-xl sm:text-lg text-base max-w-2xl mx-auto leading-relaxed"
+          >
+            State-of-the-art facilities engineered for maximum adrenaline. Secure your slot today and join thousands of daily racers.
+          </TimelineContent>
 
+        </article>
 
-      {/* ── Scroll Cue ── */}
-      <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <span className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Scroll</span>
-        <ChevronDown className="w-4 h-4 text-muted-foreground" />
-      </motion.div>
+        {/* Activity Grid */}
+        <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-6 pt-24">
+          {siteActivities.map((activity, index) => {
+            return (
+              <TimelineContent
+                as="a"
+                animationNum={index + 6}
+                timelineRef={timelineRef}
+                key={activity.id}
+                href={activity.url}
+                className="group transition-all aspect-[4/5] rounded-3xl bg-background border border-border/60 shadow-sm hover:shadow-2xl overflow-hidden relative block hover:-translate-y-2 duration-300"
+              >
+                <figure className="relative h-full w-full">
+                  <Image
+                    src={activity.imgSrc}
+                    alt={activity.name}
+                    fill
+                    unoptimized
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+                  />
+                </figure>
 
-    </section>
-  )
+                {/* Custom Blur Layer matching Others1 */}
+                <ProgressiveBlur
+                  className="pointer-events-none absolute bottom-0 left-0 h-[60%] w-full z-10"
+                  blurIntensity={1.2}
+                  blurLayers={6}
+                />
+
+                {/* Stronger bottom gradient for readability over the blur */}
+                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 opacity-70 group-hover:opacity-100 transition-opacity" />
+
+                <div className="absolute top-4 right-4 z-20">
+                  <span className="bg-white/90 backdrop-blur block text-[10px] font-bold font-body uppercase tracking-wider text-foreground px-3 py-1.5 rounded-full shadow-lg">
+                    {activity.tag}
+                  </span>
+                </div>
+
+                <div className="absolute bottom-6 left-6 right-6 z-20 pointer-events-auto">
+                  <div className="flex flex-col gap-2 transform transition-transform duration-300 group-hover:-translate-y-2">
+                    <div>
+                      <h1 className="font-display text-3xl font-bold uppercase tracking-wide text-white drop-shadow-sm leading-none">
+                        {activity.name}
+                      </h1>
+                      <p className="font-body text-sm text-white/80 line-clamp-2 pr-4 transition-all duration-300 mt-1">
+                        {activity.des}
+                      </p>
+                    </div>
+                    
+                    <div className="pt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <span className="inline-flex items-center gap-1.5 bg-primary text-white font-display uppercase tracking-widest text-xs px-4 py-2 rounded-lg font-bold shadow-md hover:bg-primary/90 transition-colors">
+                        Book Now
+                        <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </TimelineContent>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
 }
+
+// Ensure backward compatibility since the user referred to the hero
+export const HeroSection = CombinedHeroSection;
+export const ActivitiesSection = () => null; // Empty to prevent duplication below

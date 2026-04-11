@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Users } from "lucide-react";
+import { Clock, Users, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export interface ActivityProps {
   id: string;
@@ -18,65 +16,101 @@ export interface ActivityProps {
   isFullyBooked?: boolean;
 }
 
+const accentMap: Record<string, { border: string; text: string; badge: string }> = {
+  default: { border: "border-primary", text: "text-primary", badge: "bg-primary" },
+};
+
+function getAccent(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("kart") || lower.includes("racing")) {
+    return { border: "border-primary", text: "text-primary", badge: "bg-primary" };
+  }
+  if (lower.includes("bowl")) {
+    return { border: "border-secondary", text: "text-secondary", badge: "bg-secondary" };
+  }
+  if (lower.includes("paint")) {
+    return { border: "border-[hsl(38_95%_52%)]", text: "text-[hsl(38_95%_52%)]", badge: "bg-[hsl(38_95%_52%)]" };
+  }
+  if (lower.includes("vr") || lower.includes("virtual")) {
+    return { border: "border-[hsl(270_80%_55%)]", text: "text-[hsl(270_80%_55%)]", badge: "bg-[hsl(270_80%_55%)]" };
+  }
+  return { border: "border-primary", text: "text-primary", badge: "bg-primary" };
+}
+
 export function ActivityCard({ activity }: { activity: ActivityProps }) {
   const { title, slug, price, image, duration, capacity, isFullyBooked } = activity;
+  const accent = getAccent(title);
 
   return (
-    <Card className="bg-background-secondary border-border/10 overflow-hidden group hover:glow-primary-sm hover:border-primary/60 transition-all duration-300 cursor-pointer flex flex-col h-full rounded-xl">
-      <Link href={`/activities/${slug}`} className="block relative aspect-video overflow-hidden">
+    <div className={cn(
+      "group bg-white rounded-2xl overflow-hidden border border-border/60 shadow-sm transition-all duration-300 flex flex-col h-full",
+      !isFullyBooked && "hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
+    )}>
+      {/* Image */}
+      <Link href={`/activities/${slug}`} className="block relative aspect-video overflow-hidden flex-shrink-0">
         <Image
           src={image}
           alt={title}
           fill
           unoptimized
           className={cn(
-            "object-cover transition-transform duration-700 group-hover:scale-105",
+            "object-cover transition-transform duration-600 group-hover:scale-105",
             isFullyBooked && "opacity-50 grayscale"
           )}
         />
-        {isFullyBooked && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[2px]">
-            <Badge variant="cancelled" className="scale-110">FULLY BOOKED</Badge>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        
+        {isFullyBooked ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
+            <span className="badge-sport bg-white/90 text-foreground px-4 py-1.5">FULLY BOOKED</span>
+          </div>
+        ) : (
+          <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full font-stat text-sm font-bold text-foreground shadow-sm">
+            From {price}
           </div>
         )}
-        {!isFullyBooked && (
-          <Badge variant="secondary" className="absolute top-3 right-3 font-mono border-border/20">
-            From {price}
-          </Badge>
-        )}
       </Link>
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-display font-black text-2xl uppercase tracking-tight text-foreground group-hover:text-primary transition-colors">
+
+      {/* Content */}
+      <div className={`flex-1 p-5 flex flex-col border-t-[3px] ${accent.border}`}>
+        <h3 className={cn(
+          "font-display text-2xl text-foreground transition-colors tracking-wide",
+          !isFullyBooked && `group-hover:${accent.text}`
+        )}>
           {title}
         </h3>
-        <div className="flex items-center gap-4 mt-3 mb-5 text-sm font-body text-muted-foreground">
+
+        <div className="flex items-center gap-4 mt-2 mb-4 text-sm font-body text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-primary" />
+            <Clock className={cn("w-3.5 h-3.5", accent.text)} />
             <span>{duration}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-primary" />
+            <Users className={cn("w-3.5 h-3.5", accent.text)} />
             <span>{capacity}</span>
           </div>
         </div>
+
         <div className="mt-auto">
-          <Button
-            variant={isFullyBooked ? "outline" : "cta"}
-            className="w-full justify-between"
-            disabled={isFullyBooked}
-            asChild={!isFullyBooked}
-          >
-            {isFullyBooked ? (
-              <span>UNAVAILABLE</span>
-            ) : (
-              <Link href={`/activities/${slug}`}>
-                <span>VIEW DETAILS</span>
-                <span className="text-xl leading-none">&rarr;</span>
-              </Link>
-            )}
-          </Button>
+          {isFullyBooked ? (
+            <div className="w-full h-10 rounded-xl bg-muted flex items-center justify-center font-display text-sm tracking-wider text-muted-foreground">
+              UNAVAILABLE
+            </div>
+          ) : (
+            <Link
+              href={`/activities/${slug}`}
+              className={cn(
+                "flex items-center justify-between w-full h-10 px-4 rounded-xl font-display tracking-wider text-sm text-white transition-all",
+                accent.badge,
+                "hover:opacity-90 hover:shadow-md"
+              )}
+            >
+              <span>VIEW DETAILS</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

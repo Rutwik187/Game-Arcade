@@ -1,68 +1,122 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, Flame, Instagram, Facebook, Twitter } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-background-secondary border-t-0 relative">
-      <div className="speed-divider w-full absolute top-0 left-0" />
-      <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div className="space-y-4">
-          <Link href="/" className="flex items-center gap-2 group w-fit">
-            <span className="font-display text-2xl font-black text-foreground uppercase tracking-tight">
+    <footer className="bg-foreground relative overflow-hidden">
+      {/* Speed divider top */}
+      <div className="speed-divider w-full" />
+      
+      {/* Decorative diagonal */}
+      <div
+        className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 pointer-events-none"
+        style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
+      />
+
+      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10 relative z-10">
+        {/* Brand */}
+        <div className="space-y-4 md:col-span-1">
+          <Link href="/" className="flex items-center gap-2 w-fit group">
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Flame className="w-5 h-5 text-white fill-white" />
+            </div>
+            <span className="font-display text-2xl text-white tracking-wide">
               High Octane
             </span>
           </Link>
-          <p className="font-body text-sm text-muted-foreground pr-4">
-            Premium Arcade & Adventure activity booking platform offering Go-Karting, Bowling, and Paintball.
+          <p className="font-body text-sm text-white/50 leading-relaxed pr-4">
+            Premium Arcade & Adventure booking platform. Go-Karting, Bowling, Paintball & VR Gaming in Raipur.
           </p>
+          <div className="flex gap-3 pt-1">
+            {[Instagram, Facebook, Twitter].map((Icon, i) => (
+              <a
+                key={i}
+                href="#"
+                className="w-8 h-8 rounded-lg bg-white/8 hover:bg-primary/20 flex items-center justify-center text-white/50 hover:text-primary transition-all"
+              >
+                <Icon className="w-4 h-4" />
+              </a>
+            ))}
+          </div>
         </div>
 
+        {/* Activities */}
         <div className="space-y-4">
-          <h4 className="font-display text-sm uppercase tracking-widest text-foreground">Activities</h4>
-          <ul className="space-y-2">
-            <li><Link href="/activities/pro-go-karting" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Go-Karting</Link></li>
-            <li><Link href="/activities/cosmic-bowling" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Bowling</Link></li>
-            <li><Link href="/activities/tactical-paintball" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Paintball</Link></li>
+          <h4 className="font-display text-sm tracking-widest text-white/40 uppercase">Activities</h4>
+          <ul className="space-y-2.5">
+            {[
+              { label: "Go-Karting", href: "/activities/pro-go-karting" },
+              { label: "Bowling", href: "/activities/cosmic-bowling" },
+              { label: "Paintball", href: "/activities/tactical-paintball" },
+              { label: "VR Gaming", href: "/activities/vr-multiplayer" },
+            ].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-white/60 hover:text-primary transition-colors text-sm font-body flex items-center gap-1.5 group"
+                >
+                  <span className="w-1 h-1 rounded-full bg-white/20 group-hover:bg-primary transition-colors" />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
+        {/* Company */}
         <div className="space-y-4">
-          <h4 className="font-display text-sm uppercase tracking-widest text-foreground">Company</h4>
-          <ul className="space-y-2">
-            <li><Link href="/about" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">About Us</Link></li>
-            <li><Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Blog</Link></li>
-            <li><Link href="/gift-cards" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Gift Cards</Link></li>
-            <li><Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors text-sm font-body">Contact</Link></li>
+          <h4 className="font-display text-sm tracking-widest text-white/40 uppercase">Company</h4>
+          <ul className="space-y-2.5">
+            {[
+              { label: "About Us", href: "/about" },
+              { label: "Blog", href: "/blog" },
+              { label: "Gift Cards", href: "/gift-cards" },
+              { label: "Contact", href: "/contact" },
+            ].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-white/60 hover:text-primary transition-colors text-sm font-body flex items-center gap-1.5 group"
+                >
+                  <span className="w-1 h-1 rounded-full bg-white/20 group-hover:bg-primary transition-colors" />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
+        {/* Contact */}
         <div className="space-y-4">
-          <h4 className="font-display text-sm uppercase tracking-widest text-foreground">Contact</h4>
-          <ul className="space-y-3">
-            <li className="flex items-start gap-3 text-muted-foreground text-sm font-body">
+          <h4 className="font-display text-sm tracking-widest text-white/40 uppercase">Contact</h4>
+          <ul className="space-y-3.5">
+            <li className="flex items-start gap-3 text-white/60 text-sm font-body">
               <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <span>123 Racing Circuit Rd, Sector 4<br />Mumbai, Maharashtra 400001</span>
+              <span>123 Racing Circuit Rd, Sector 4<br />Raipur, Chhattisgarh 492001</span>
             </li>
-            <li className="flex items-center gap-3 text-muted-foreground text-sm font-body">
+            <li className="flex items-center gap-3 text-white/60 text-sm font-body">
               <Phone className="w-4 h-4 text-primary shrink-0" />
-              <span>+91 98765 43210</span>
+              <a href="tel:+919876543210" className="hover:text-primary transition-colors">+91 98765 43210</a>
             </li>
-            <li className="flex items-center gap-3 text-muted-foreground text-sm font-body">
+            <li className="flex items-center gap-3 text-white/60 text-sm font-body">
               <Mail className="w-4 h-4 text-primary shrink-0" />
-              <span>contact@highoctane.in</span>
+              <a href="mailto:contact@highoctane.in" className="hover:text-primary transition-colors">contact@highoctane.in</a>
             </li>
           </ul>
         </div>
       </div>
-      
-      <div className="border-t border-border/10 py-6 px-6 relative overflow-hidden text-center md:text-left flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto">
-        <p className="text-xs font-body text-muted-foreground">
-          &copy; {new Date().getFullYear()} High Octane. All rights reserved.
-        </p>
-        <div className="flex gap-4 mt-4 md:mt-0">
-          <Link href="/policies/privacy" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
-          <Link href="/policies/terms" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Terms & Conditions</Link>
-          <Link href="/policies/cancellation" className="text-xs font-body text-muted-foreground hover:text-primary transition-colors">Cancellation Policy</Link>
+
+      {/* Bottom bar */}
+      <div className="border-t border-white/8 py-5 px-6 relative z-10">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
+          <p className="text-xs font-body text-white/30">
+            © {new Date().getFullYear()} High Octane. All rights reserved.
+          </p>
+          <div className="flex gap-5">
+            <Link href="/policies/privacy" className="text-xs font-body text-white/30 hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link href="/policies/terms" className="text-xs font-body text-white/30 hover:text-primary transition-colors">Terms & Conditions</Link>
+            <Link href="/policies/cancellation" className="text-xs font-body text-white/30 hover:text-primary transition-colors">Cancellation</Link>
+          </div>
         </div>
       </div>
     </footer>

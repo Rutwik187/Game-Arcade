@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, LogOut, User as UserIcon, CalendarDays, Shield } from "lucide-react";
+import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname } from "next/navigation";
 
@@ -45,19 +45,28 @@ export function Navbar() {
 
   return (
     <motion.header
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 bg-background/85 backdrop-blur-xl border-b border-border/8"
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 transition-shadow duration-300",
+        scrolled
+          ? "bg-white/95 backdrop-blur-xl border-b border-border/80 shadow-sm"
+          : "bg-white/80 backdrop-blur-lg border-b border-border/40"
+      )}
       initial={false}
-      animate={{ height: scrolled ? 56 : 72 }}
+      animate={{ height: scrolled ? 60 : 76 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
-      <Link href="/" className="flex items-center gap-2 group">
-        <span className="font-display text-2xl font-black text-foreground uppercase tracking-tight">
+      {/* Logo */}
+      <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
+        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+          <Flame className="w-5 h-5 text-white fill-white" />
+        </div>
+        <span className="font-display text-2xl text-foreground tracking-wide leading-none">
           High Octane
         </span>
       </Link>
 
       {/* Desktop Nav */}
-      <nav className="hidden md:flex items-center gap-8">
+      <nav className="hidden md:flex items-center gap-6">
         {NAV_LINKS.map((link) => {
           const isActive = pathname === link.href;
           return (
@@ -65,13 +74,19 @@ export function Navbar() {
               key={link.href}
               href={link.href}
               className={cn(
-                "text-sm font-body font-semibold uppercase tracking-widest transition-colors py-2 border-b-2",
+                "font-body text-[13px] font-600 uppercase tracking-wider transition-all py-1 relative",
                 isActive
-                  ? "text-foreground border-primary"
-                  : "text-muted-foreground border-transparent hover:text-foreground hover:border-border/10"
+                  ? "text-primary font-bold"
+                  : "text-foreground-muted hover:text-foreground"
               )}
             >
               {link.name}
+              {isActive && (
+                <motion.div
+                  layoutId="nav-indicator"
+                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                />
+              )}
             </Link>
           );
         })}
@@ -80,16 +95,16 @@ export function Navbar() {
         {!isPending && session?.user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="w-9 h-9 rounded-full bg-primary/20 border border-primary/40 text-primary flex items-center justify-center font-display font-bold text-sm hover:bg-primary/30 transition-colors outline-none">
+              <button className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-primary/90 transition-colors outline-none shadow-sm">
                 {initials}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-background-secondary border-border/20 text-foreground">
+            <DropdownMenuContent align="end" className="w-56 bg-white border-border/60 shadow-lg text-foreground">
               <div className="px-3 py-2">
-                <p className="font-body text-sm font-medium text-foreground truncate">{session.user.name}</p>
+                <p className="font-body text-sm font-semibold text-foreground truncate">{session.user.name}</p>
                 <p className="font-body text-xs text-muted-foreground truncate">{session.user.email}</p>
               </div>
-              <DropdownMenuSeparator className="bg-border/10" />
+              <DropdownMenuSeparator className="bg-border/40" />
               <DropdownMenuItem asChild className="cursor-pointer">
                 <Link href="/bookings" className="flex items-center gap-2 font-body">
                   <CalendarDays className="w-4 h-4" /> My Bookings
@@ -102,20 +117,23 @@ export function Navbar() {
                   </Link>
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator className="bg-border/10" />
+              <DropdownMenuSeparator className="bg-border/40" />
               <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive font-body">
                 <LogOut className="w-4 h-4 mr-2" /> Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : !isPending ? (
-          <Button variant="outline" size="sm" asChild className="border-border/20">
-            <Link href="/login">LOGIN</Link>
+          <Button variant="outline" size="sm" asChild className="border-border/60 font-body font-semibold text-xs uppercase tracking-wider">
+            <Link href="/login">Login</Link>
           </Button>
         ) : null}
 
-        <Button variant="cta" size="default" asChild>
-          <Link href="/book">BOOK NOW &rarr;</Link>
+        <Button
+          asChild
+          className="bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-sm px-6 h-9 rounded-lg shadow-sm hover:shadow-[0_4px_14px_hsl(12_92%_50%_/_0.4)] transition-all"
+        >
+          <Link href="/book">Book Now →</Link>
         </Button>
       </nav>
 
@@ -123,13 +141,13 @@ export function Navbar() {
       <div className="md:hidden">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="text-foreground">
               <Menu className="w-6 h-6" />
               <span className="sr-only">Toggle Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="bg-background-secondary border-border text-foreground pt-12">
-            <nav className="flex flex-col gap-6">
+          <SheetContent side="right" className="bg-white border-border/40 pt-12">
+            <nav className="flex flex-col gap-5">
               {NAV_LINKS.map((link, i) => {
                 const isActive = pathname === link.href;
                 return (
@@ -137,15 +155,15 @@ export function Navbar() {
                     key={link.href}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
+                    transition={{ delay: i * 0.08 }}
                   >
                     <Link
                       href={link.href}
                       className={cn(
-                        "text-xl font-display font-black uppercase tracking-widest border-l-4 pl-4 block py-1",
+                        "text-2xl font-display tracking-wider border-l-4 pl-4 block py-1",
                         isActive
-                          ? "border-primary text-foreground"
-                          : "border-transparent text-muted-foreground hover:text-foreground"
+                          ? "border-primary text-primary"
+                          : "border-transparent text-foreground hover:text-primary hover:border-primary/40"
                       )}
                     >
                       {link.name}
@@ -157,27 +175,27 @@ export function Navbar() {
               {/* Mobile Auth Links */}
               {session?.user ? (
                 <>
-                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.1 }}>
-                    <Link href="/bookings" className="text-xl font-display font-black uppercase tracking-widest border-l-4 border-transparent pl-4 block py-1 text-muted-foreground hover:text-foreground">
+                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.08 }}>
+                    <Link href="/bookings" className="text-2xl font-display tracking-wider border-l-4 border-transparent pl-4 block py-1 text-foreground hover:text-primary">
                       My Bookings
                     </Link>
                   </motion.div>
                   {isAdmin && (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + 1) * 0.1 }}>
-                      <Link href="/admin/dashboard" className="text-xl font-display font-black uppercase tracking-widest border-l-4 border-secondary pl-4 block py-1 text-secondary">
+                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + 1) * 0.08 }}>
+                      <Link href="/admin/dashboard" className="text-2xl font-display tracking-wider border-l-4 border-secondary pl-4 block py-1 text-secondary">
                         Admin Panel
                       </Link>
                     </motion.div>
                   )}
-                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + 2) * 0.1 }}>
-                    <button onClick={logout} className="text-xl font-display font-black uppercase tracking-widest border-l-4 border-destructive pl-4 block py-1 text-destructive text-left w-full">
+                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + 2) * 0.08 }}>
+                    <button onClick={logout} className="text-2xl font-display tracking-wider border-l-4 border-destructive pl-4 block py-1 text-destructive text-left w-full">
                       Logout
                     </button>
                   </motion.div>
                 </>
               ) : (
-                <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.1 }}>
-                  <Link href="/login" className="text-xl font-display font-black uppercase tracking-widest border-l-4 border-primary pl-4 block py-1 text-primary">
+                <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.08 }}>
+                  <Link href="/login" className="text-2xl font-display tracking-wider border-l-4 border-primary pl-4 block py-1 text-primary">
                     Login
                   </Link>
                 </motion.div>
@@ -186,11 +204,11 @@ export function Navbar() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: (NAV_LINKS.length + 3) * 0.1 }}
+                transition={{ delay: (NAV_LINKS.length + 3) * 0.08 }}
                 className="mt-4"
               >
-                <Button variant="cta" size="lg" className="w-full" asChild>
-                  <Link href="/book">BOOK NOW &rarr;</Link>
+                <Button className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-lg h-12" asChild>
+                  <Link href="/book">Book Now →</Link>
                 </Button>
               </motion.div>
             </nav>
