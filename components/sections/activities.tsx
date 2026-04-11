@@ -9,6 +9,7 @@ const siteActivities = [
   { name: "Go-Karting", price: "499", image: "/images/go-karting.jpg", href: "/activities/pro-go-karting", desc: "Experience the thrill of high-speed racing on our pro circuit." },
   { name: "Bowling", price: "349", image: "/images/bowling.jpg", href: "/activities/cosmic-bowling", desc: "Neon lights, pumping music, and perfect strikes." },
   { name: "Paintball", price: "599", image: "/images/paintball.jpg", href: "/activities/tactical-paintball", desc: "Tactical team combat across varied urban and jungle zones." },
+  { name: "VR Gaming", price: "499", image: "/images/vr-gaming.jpeg", href: "/activities/vr-multiplayer", desc: "Step into entirely new worlds with our state-of-the-art virtual reality experiences." },
 ]
 
 const container: Variants = {
@@ -44,7 +45,7 @@ export function ActivitiesSection() {
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-100px" }}
-        className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10"
+        className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10"
       >
         {siteActivities.map((activity, i) => (
           <motion.div key={i} variants={fadeUp}>

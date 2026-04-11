@@ -45,7 +45,13 @@ export default function ActivityPage() {
             {/* Gallery */}
             <div>
               <div className="aspect-video rounded-xl overflow-hidden relative border border-border/10 shadow-xl">
-                <Image src={act.image || ""} alt={act.name} fill unoptimized className="object-cover" />
+                {act.image ? (
+                  <Image src={act.image} alt={act.name} fill unoptimized className="object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-background-elevated flex items-center justify-center">
+                    <span className="text-muted-foreground font-display uppercase tracking-widest text-sm">No Image</span>
+                  </div>
+                )}
               </div>
               <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
                 {[act.image, act.image, act.image].filter(Boolean).map((src, idx) => (
