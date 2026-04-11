@@ -39,8 +39,16 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
 
   const handleBook = () => {
     if (!date || !selectedOptionId || !selectedOption) return;
-    setActivityDetails(activity.id, date, selectedOptionId, selectedOption.label, players);
-    router.push("/book");
+    
+    // Construct search params
+    const params = new URLSearchParams({
+      activityId: activity.id,
+      date: format(date, "yyyy-MM-dd"),
+      packageId: selectedOptionId,
+      players: players.toString()
+    });
+
+    router.push(`/book?${params.toString()}`);
   };
 
   return (

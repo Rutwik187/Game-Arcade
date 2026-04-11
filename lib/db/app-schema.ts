@@ -45,6 +45,7 @@ export const activities = pgTable("activities", {
   minAge:      integer("min_age").default(0).notNull(),
   durationMin: integer("duration_min").notNull(),
   difficulty:  text("difficulty").notNull(),
+  image:       text("image"),
   rules:       text("rules").notNull(),   // JSON: string[]
   isActive:    boolean("is_active").default(true).notNull(),
   sortOrder:   integer("sort_order").default(0),
