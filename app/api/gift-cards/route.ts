@@ -21,24 +21,26 @@ export async function POST(req: Request) {
       code,
       originalAmount: data.amount.toString(),
       remainingAmount: data.amount.toString(),
+      purchasePrice: data.amount.toString(),
+      bonusAmount: "0",
       purchasedByEmail: data.purchasedByEmail,
       purchasedByName: data.purchasedByName,
       recipientEmail: data.recipientEmail,
       recipientName: data.recipientName,
       personalMessage: data.personalMessage,
-      status: "active",
+      status: "active" as any,
       expiresAt: expiresAt,
-      paymentStatus: "paid", // Mocked as paid for now
-    }).returning()
+      paymentStatus: "paid",
+    } as any).returning()
 
     // Send email
     sendEmail({
-      to: data.recipientEmail,
+      to: data.recipientEmail || data.purchasedByEmail,
       subject: `High Octane Gift Card from ${data.purchasedByName}`,
       react: GiftCardDeliveryEmail({
-        recipientName: data.recipientName,
+        recipientName: data.recipientName || data.purchasedByName,
         senderName: data.purchasedByName,
-        personalMessage: data.personalMessage,
+        personalMessage: data.personalMessage || "",
         code: code,
         amount: `₹${data.amount}`,
         expiresAt: format(expiresAt, "PPP"),

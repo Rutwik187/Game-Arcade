@@ -10,10 +10,16 @@ export const api = axios.create({
 // Unwrap the { success, data } envelope automatically
 api.interceptors.response.use(
   (response) => {
-    // Better Auth responses might not have the { success, data } envelope
+    // 1. If it's a paginated response, return the whole thing so components access .pagination
+    if (response.data && response.data.pagination !== undefined) {
+      return response.data
+    }
+    
+    // 2. Standard unwrapping for { success, data } envelopes
     if (response.data && response.data.data !== undefined) {
       return response.data.data
     }
+    
     return response.data
   },
   (error) => {

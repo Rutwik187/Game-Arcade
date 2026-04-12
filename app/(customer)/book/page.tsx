@@ -20,11 +20,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StepIndicator } from "@/components/booking/step-indicator";
+import { useSession } from "@/lib/auth-client";
 
 import { useBookingStore } from "@/lib/store/useBookingStore";
 import { useActivities } from "@/lib/hooks/use-activities";
 import { useActivityPricing } from "@/lib/hooks/use-pricing";
 import { useCreateBooking } from "@/lib/hooks/use-bookings";
+import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
 
 const STEPS = ["Booking Summary", "Guest Details & Payment"];
 
@@ -52,6 +54,27 @@ function BookingForm() {
   const [players, setPlayers] = React.useState(storePlayers);
   const [guest, setGuest] = React.useState(guestInitials);
   const [agreed, setAgreed] = React.useState(false);
+  const [isProcessing, setIsProcessing] = React.useState(false);
+
+  // Gift Card State
+  const [giftCardCode, setGiftCardCode] = React.useState("");
+  const [appliedGiftCard, setAppliedGiftCard] = React.useState<{ code: string; balance: number } | null>(null);
+  const [isValidatingGC, setIsValidatingGC] = React.useState(false);
+
+  const { data: session } = useSession();
+
+  // Pre-fill from session
+  React.useEffect(() => {
+    if (session?.user && !guest.email) {
+      const names = session.user.name?.split(" ") || [];
+      setGuest(prev => ({
+        ...prev,
+        firstName: prev.firstName || names[0] || "",
+        lastName: prev.lastName || names.slice(1).join(" ") || "",
+        email: prev.email || session.user.email || "",
+      }));
+    }
+  }, [session, guest.email]);
 
   // Parse URL Params on Initial Load
   React.useEffect(() => {
@@ -84,6 +107,33 @@ function BookingForm() {
   const selectedPricingOption = pricingOptions.find((p: any) => p.id === selectedOptionId);
 
   const isReady = !!(activityId && date && selectedOptionId && selectedPricingOption);
+
+  const total = selectedPricingOption 
+    ? (selectedPricingOption.pricingType === "per_person" ? Number(selectedPricingOption.price) * players : Number(selectedPricingOption.price))
+    : 0;
+
+  const validateGCMutation = useValidateGiftCard();
+
+  const handleApplyGiftCard = async () => {
+    if (!giftCardCode) return;
+    setIsValidatingGC(true);
+    try {
+      const res: any = await validateGCMutation.mutateAsync({ code: giftCardCode, amount: total });
+      if (res.valid) {
+        setAppliedGiftCard({ code: giftCardCode, balance: Number(res.remainingAmount) });
+        toast.success(`Gift card applied! Balance: ₹${res.remainingAmount}`);
+      } else {
+        toast.error(res.message || "Invalid gift card");
+      }
+    } catch (e: any) {
+      toast.error(e.response?.data?.error || "Failed to validate gift card");
+    } finally {
+      setIsValidatingGC(false);
+    }
+  };
+
+  const discountAmount = appliedGiftCard ? Math.min(appliedGiftCard.balance, total) : 0;
+  const finalTotal = total - discountAmount;
 
   const nextStep = () => {
     if (currentStep === 1) {
@@ -118,8 +168,9 @@ function BookingForm() {
 
     setGuestDetails(guest);
 
+    setIsProcessing(true);
     try {
-      const bookingRes: any = await createBooking.mutateAsync({
+      const bookingRes = await createBooking.mutateAsync({
         activityId: activityId as string,
         bookingDate: format(date as Date, "yyyy-MM-dd"),
         pricingOptionId: selectedOptionId as string,
@@ -127,10 +178,35 @@ function BookingForm() {
         customerName: `${guest.firstName} ${guest.lastName}`,
         customerEmail: guest.email,
         customerPhone: guest.phone,
+        giftCardCode: appliedGiftCard?.code,
+        discountAmount: discountAmount,
       });
 
       const bookingId = bookingRes.bookingId || bookingRes.id;
       if (!bookingId) throw new Error("Failed to create booking");
+
+      // If fully covered by gift card (or very small amount < ₹10)
+      if (finalTotal < 10) {
+        // Call verification directly for ₹0 payment
+        const verifyRes = await fetch("/api/payments/verify", {
+          method: "POST",
+          body: JSON.stringify({
+            bookingId,
+            razorpayOrderId: "GIFT_CARD_FULL",
+            razorpayPaymentId: "GIFT_CARD_FULL",
+            razorpaySignature: "GIFT_CARD_FULL",
+            isFullGiftCard: true
+          }),
+        }).then(r => r.json());
+
+        if (verifyRes.success) {
+          toast.success("Booking confirmed via Gift Card!");
+          router.push(`/booking/confirmation?id=${bookingId}`);
+        } else {
+          toast.error("Verification failed.");
+        }
+        return;
+      }
 
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
@@ -186,6 +262,8 @@ function BookingForm() {
     } catch (e: any) {
       console.error(e);
       toast.error(e.message || "An error occurred");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -194,10 +272,6 @@ function BookingForm() {
     center: { zIndex: 1, x: 0, opacity: 1 },
     exit: (direction: number) => ({ zIndex: 0, x: direction < 0 ? 50 : -50, opacity: 0 }),
   };
-
-  const total = selectedPricingOption 
-    ? (selectedPricingOption.pricingType === "per_person" ? Number(selectedPricingOption.price) * players : Number(selectedPricingOption.price))
-    : 0;
 
   return (
     <div className="min-h-screen bg-background relative py-12 px-6">
@@ -276,7 +350,7 @@ function BookingForm() {
                   className="w-40"
                 >
                   {createBooking.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                  PAY ₹{total} &rarr;
+                  {finalTotal <= 0 ? "CONFIRM BOOKING" : `PAY ₹${finalTotal}`} &rarr;
                 </Button>
               )}
             </div>
@@ -307,16 +381,59 @@ function BookingForm() {
                       </div>
                     </div>
                     
-                    <div className="border-t border-border/10 pt-4 mt-2">
+                    <div className="border-t border-border/10 pt-4 mt-2 space-y-3">
                       <div className="flex justify-between items-end">
-                        <span className="font-display text-xs uppercase text-muted-foreground font-bold">Total Price</span>
-                        <span className="font-stat text-3xl font-black text-foreground">₹{total}</span>
+                        <span className="font-display text-xs uppercase text-muted-foreground font-bold">Subtotal</span>
+                        <span className="font-stat text-xl font-bold text-foreground">₹{total}</span>
                       </div>
+
+                      {appliedGiftCard && (
+                        <div className="flex justify-between items-end text-success">
+                          <span className="font-display text-xs uppercase font-bold">Gift Card Applied</span>
+                          <span className="font-stat text-xl font-bold">-₹{discountAmount}</span>
+                        </div>
+                      )}
+                      
+                      <div className="flex justify-between items-end border-t border-border/5 pt-2">
+                        <span className="font-display text-xs uppercase text-primary font-black">Final Total</span>
+                        <span className="font-stat text-3xl font-black text-foreground">₹{finalTotal}</span>
+                      </div>
+
                       {selectedPricingOption?.pricingType === "per_person" && (
-                        <p className="text-right text-[10px] text-muted-foreground uppercase tracking-widest mt-1">
+                        <p className="text-right text-[10px] text-muted-foreground uppercase tracking-widest">
                           {players} Players × ₹{selectedPricingOption.price}
                         </p>
                       )}
+                    </div>
+
+                    {/* Gift Card Input */}
+                    <div className="border-t border-border/10 pt-4 mt-2">
+                         <Collapsible>
+                            <CollapsibleTrigger asChild>
+                                <Button variant="link" size="sm" className="p-0 h-auto text-[10px] uppercase tracking-widest text-primary font-bold">
+                                    {appliedGiftCard ? "Change Gift Card?" : "Have a Gift Card?"}
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="space-y-2 pt-2">
+                                <div className="flex gap-2">
+                                    <Input 
+                                        placeholder="GIFT-XXXX" 
+                                        className="h-8 text-xs font-mono uppercase bg-background/50 border-border/10" 
+                                        value={giftCardCode}
+                                        onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
+                                    />
+                                    <Button 
+                                        size="sm" 
+                                        variant="secondary" 
+                                        className="h-8 text-[10px] uppercase px-3"
+                                        onClick={handleApplyGiftCard}
+                                        disabled={isValidatingGC || !giftCardCode}
+                                    >
+                                        {isValidatingGC ? <Loader2 className="w-3 h-3 animate-spin" /> : "APPLY"}
+                                    </Button>
+                                </div>
+                            </CollapsibleContent>
+                         </Collapsible>
                     </div>
                  </div>
                ) : (

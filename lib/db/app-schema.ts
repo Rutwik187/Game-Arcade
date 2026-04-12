@@ -28,7 +28,7 @@ export const paymentStatusEnum = pgEnum("payment_status", [
 ])
 
 export const giftCardStatusEnum = pgEnum("gift_card_status", [
-  "active", "redeemed", "expired",
+  "active", "depleted", "expired", "cancelled",
 ])
 
 // ─── ACTIVITIES ───────────────────────────────────────────────────────────────
@@ -150,9 +150,12 @@ export const payments = pgTable("payments", {
 export const giftCards = pgTable("gift_cards", {
   id:                  uuid("id").primaryKey().defaultRandom(),
   code:                text("code").notNull().unique(),   // "HO-GIFT-XXXXXXXX"
+  purchaseOrderId:     text("purchase_order_id"),         // Razorpay order ID
 
-  originalAmount:      decimal("original_amount",  { precision: 10, scale: 2 }).notNull(),
+  originalAmount:      decimal("original_amount",  { precision: 10, scale: 2 }).notNull(), // Total (Paid + Bonus)
   remainingAmount:     decimal("remaining_amount", { precision: 10, scale: 2 }).notNull(),
+  purchasePrice:       decimal("purchase_price",   { precision: 10, scale: 2 }), // Actual paid
+  bonusAmount:         decimal("bonus_amount",     { precision: 10, scale: 2 }).default("0"),
 
   purchasedByUserId:   text("purchased_by_user_id"),     
   purchasedByEmail:    text("purchased_by_email").notNull(),
@@ -164,14 +167,43 @@ export const giftCards = pgTable("gift_cards", {
 
   status:              giftCardStatusEnum("status").default("active").notNull(),
 
-  redeemedByBookingId: uuid("redeemed_by_booking_id")
-    .references(() => bookings.id),
-  redeemedAt:          timestamp("redeemed_at"),
-
   expiresAt:           timestamp("expires_at").notNull(),     // 1 year from purchase
   paymentStatus:       paymentStatusEnum("payment_status").default("pending").notNull(),
 
   createdAt:           timestamp("created_at").defaultNow().notNull(),
+})
+
+// ─── GIFT CARD BONUS CONFIGS ───────────────────────────────────────────────────
+
+export const giftCardBonusConfigs = pgTable("gift_card_bonus_configs", {
+  id:              uuid("id").primaryKey().defaultRandom(),
+  payAmount:       decimal("pay_amount",   { precision: 10, scale: 2 }).notNull(),
+  bonusAmount:     decimal("bonus_amount", { precision: 10, scale: 2 }).notNull(),
+  label:           text("label").notNull(), // e.g., "Starter", "Pro"
+  gradient:        text("gradient"),        // CSS gradient string
+  isActive:        boolean("is_active").default(true).notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
+})
+
+// ─── GIFT CARD TRANSACTIONS ───────────────────────────────────────────────────
+
+export const giftCardTransactions = pgTable("gift_card_transactions", {
+  id:              uuid("id").primaryKey().defaultRandom(),
+  giftCardId:      uuid("gift_card_id").notNull()
+    .references(() => giftCards.id, { onDelete: "cascade" }),
+  bookingId:       uuid("booking_id")
+    .references(() => bookings.id, { onDelete: "set null" }),
+
+  type:            text("type").notNull(), // "redemption", "refund", "adjustment"
+  amount:          decimal("amount", { precision: 10, scale: 2 }).notNull(), // Positive amount
+  balanceBefore:   decimal("balance_before", { precision: 10, scale: 2 }).notNull(),
+  balanceAfter:    decimal("balance_after", { precision: 10, scale: 2 }).notNull(),
+  
+  description:     text("description"),
+  performedBy:     text("performed_by"), // user ID or "system"
+
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
 })
 
 // ─── COMBOS / OFFERS ─────────────────────────────────────────────────────────
@@ -217,8 +249,18 @@ export const gamePricingRelations = relations(gamePricing, ({ one }) => ({
   activity: one(activities, { fields: [gamePricing.activityId], references: [activities.id] }),
 }))
 
-export const bookingsRelations = relations(bookings, ({ one }) => ({
+export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   activity:      one(activities, { fields: [bookings.activityId], references: [activities.id] }),
   pricingOption: one(gamePricing,  { fields: [bookings.pricingOptionId], references: [gamePricing.id] }),
   payment:       one(payments,   { fields: [bookings.id],         references: [payments.bookingId] }),
+  giftCardTransactions: many(giftCardTransactions),
+}))
+
+export const giftCardsRelations = relations(giftCards, ({ many }) => ({
+  transactions: many(giftCardTransactions),
+}))
+
+export const giftCardTransactionsRelations = relations(giftCardTransactions, ({ one }) => ({
+  giftCard: one(giftCards, { fields: [giftCardTransactions.giftCardId], references: [giftCards.id] }),
+  booking:  one(bookings, { fields: [giftCardTransactions.bookingId], references: [bookings.id] }),
 }))

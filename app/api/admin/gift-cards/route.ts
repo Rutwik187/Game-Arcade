@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const offset = (page - 1) * limit
 
   try {
-    const filters = []
+    const filters: any[] = [eq(giftCards.paymentStatus, "paid")]
     if (status) filters.push(eq(giftCards.status, status as any))
     if (search) {
       filters.push(
@@ -29,13 +29,16 @@ export async function GET(req: Request) {
       )
     }
 
-    const whereClause = filters.length > 0 ? and(...filters) : undefined
+    const whereClause = and(...filters)
 
     const data = await db.query.giftCards.findMany({
       where: whereClause,
       limit,
       offset,
       orderBy: [desc(giftCards.createdAt)],
+      with: {
+        transactions: true
+      }
     })
 
     const totalRes = await db

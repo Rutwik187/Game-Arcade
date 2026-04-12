@@ -24,7 +24,8 @@ interface BookingItem {
 export function useCreateBooking() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateBookingInput) => api.post("/api/bookings", data),
+    mutationFn: async (data: CreateBookingInput): Promise<{ id?: string; bookingId?: string } & Record<string, any>> => 
+      api.post("/api/bookings", data) as any,
     onSuccess: () => {
       // Invalidate pricing options if needed (optional, or just invalidate activities)
       queryClient.invalidateQueries({ queryKey: queryKeys.activities() })
@@ -39,7 +40,7 @@ export function useCreateBooking() {
 export function useBooking(id: string) {
   return useQuery({
     queryKey: queryKeys.booking(id),
-    queryFn:  () => api.get(`/api/bookings/${id}`),
+    queryFn:  () => api.get<BookingItem>(`/api/bookings/${id}`),
     enabled:  !!id,
   })
 }
@@ -48,7 +49,7 @@ export function useBooking(id: string) {
 export function useUserBookings() {
   return useQuery({
     queryKey: queryKeys.userBookings(),
-    queryFn:  () => api.get("/api/bookings"),
+    queryFn:  () => api.get<BookingItem[]>("/api/bookings"),
   })
 }
 

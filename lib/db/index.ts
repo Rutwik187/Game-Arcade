@@ -1,23 +1,18 @@
-import { neon } from "@neondatabase/serverless"
-import { drizzle } from "drizzle-orm/neon-http"
+import { Pool } from "@neondatabase/serverless"
+import { drizzle } from "drizzle-orm/neon-serverless"
 import { env } from "@/lib/env"
 import * as authSchema from "./auth-schema"
 import * as appSchema  from "./app-schema"
 
-const sql = neon(env.DATABASE_URL)
-
-export const dbStatus = {
-    auth: authSchema,
-    app:  appSchema
-}
-
-// Merge schemas for the client
 const schema = {
     ...authSchema,
     ...appSchema
 }
 
-export const db = drizzle(sql, { schema })
+// Neon Serverless Pool (Required for Transaction Support over WebSockets)
+const pool = new Pool({ connectionString: env.DATABASE_URL })
+
+export const db = drizzle(pool, { schema })
 
 export type DB = typeof db
 export type Schema = typeof schema

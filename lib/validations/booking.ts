@@ -11,6 +11,7 @@ export const createBookingSchema = z.object({
   specialRequests: z.string().max(500).optional(),
   giftCardCode:    z.string().optional(),
   couponCode:      z.string().optional(),
+  discountAmount:  z.number().optional(),
 })
 
 export const updateBookingStatusSchema = z.object({

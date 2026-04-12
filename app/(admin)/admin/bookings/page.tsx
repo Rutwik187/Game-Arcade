@@ -24,13 +24,14 @@ export default function BookingsPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
 
-  const { data: bookingsData, isLoading } = useAdminBookings({
+  const { data: bookingsRes, isLoading } = useAdminBookings({
     search: searchTerm,
     status: statusFilter === "all" ? undefined : statusFilter,
   });
 
   const updateStatus = useUpdateBookingStatus();
-  const bookings = (Array.isArray(bookingsData) ? bookingsData : []) as any[];
+  const bookings = bookingsRes?.data || [];
+  const totalInDb = bookingsRes?.pagination?.total || 0;
 
   const handleStatusUpdate = (id: string, status: string) => {
     updateStatus.mutate({ id, status });
@@ -169,7 +170,7 @@ export default function BookingsPage() {
           </Table>
         </div>
         <div className="p-4 bg-background-elevated border-t border-border/10 text-xs text-muted-foreground font-body text-right">
-          Showing {bookings.length} bookings
+          Showing {bookings.length} of {totalInDb} bookings
         </div>
       </div>
     </div>

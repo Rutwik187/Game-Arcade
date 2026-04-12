@@ -81,10 +81,8 @@ export async function POST(req: Request) {
         })
         if (gc) {
           discountAmount = Math.min(Number(gc.remainingAmount), subtotal)
-          await tx.update(giftCards).set({
-            remainingAmount: sql`${giftCards.remainingAmount} - ${discountAmount}`,
-            status: sql`CASE WHEN ${giftCards.remainingAmount} - ${discountAmount} <= 0 THEN 'redeemed' ELSE 'active' END`
-          }).where(eq(giftCards.id, gc.id))
+          // We DO NOT update the gift card balance here. 
+          // Deduction happens in /api/payments/verify after payment is confirmed.
         }
       }
 

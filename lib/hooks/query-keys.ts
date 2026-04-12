@@ -8,6 +8,7 @@ export const queryKeys = {
   pricing:          (activityId: string)                  => ["admin", "pricing", activityId]   as const,
   activityPricing:  (slug: string)                        => ["pricing", slug]                  as const,
   adminGiftCards:   (filters: Record<string, unknown>)    => ["admin", "gift-cards", filters]   as const,
+  userGiftCards:    ()                                    => ["userGiftCards"]                  as const,
   reports:          (params: Record<string, unknown>)     => ["admin", "reports", params]       as const,
   combos:           ()                                    => ["combos"]                         as const,
 }

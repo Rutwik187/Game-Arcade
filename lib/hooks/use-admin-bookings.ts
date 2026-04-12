@@ -4,6 +4,17 @@ import { queryKeys } from "./query-keys"
 import { toast } from "sonner"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
+interface PaginatedResponse<T> {
+  success: boolean
+  data: T[]
+  pagination: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
+
 export type AdminBookingsFilters = {
   status?: string
   date?: string
@@ -36,7 +47,8 @@ interface AdminBookingItem {
 export function useAdminBookings(filters: AdminBookingsFilters = {}) {
   return useQuery({
     queryKey:  queryKeys.adminBookings(filters as Record<string, unknown>),
-    queryFn:   () => api.get("/api/admin/bookings", { params: filters }),
+    queryFn:   async (): Promise<PaginatedResponse<AdminBookingItem>> => 
+      api.get("/api/admin/bookings", { params: filters }) as any,
     staleTime: 30 * 1000,
   })
 }

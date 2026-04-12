@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame } from "lucide-react";
+import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame, Gift } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname } from "next/navigation";
 
@@ -110,6 +110,11 @@ export function Navbar() {
                   <CalendarDays className="w-4 h-4" /> My Bookings
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link href="/gift-cards/my-cards" className="flex items-center gap-2 font-body">
+                  <Gift className="w-4 h-4" /> My Gift Cards
+                </Link>
+              </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href="/admin/dashboard" className="flex items-center gap-2 font-body">
@@ -178,6 +183,11 @@ export function Navbar() {
                   <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.08 }}>
                     <Link href="/bookings" className="text-2xl font-display tracking-wider border-l-4 border-transparent pl-4 block py-1 text-foreground hover:text-primary">
                       My Bookings
+                    </Link>
+                  </motion.div>
+                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + 0.5) * 0.08 }}>
+                    <Link href="/gift-cards/my-cards" className="text-2xl font-display tracking-wider border-l-4 border-transparent pl-4 block py-1 text-foreground hover:text-primary">
+                      My Gift Cards
                     </Link>
                   </motion.div>
                   {isAdmin && (
