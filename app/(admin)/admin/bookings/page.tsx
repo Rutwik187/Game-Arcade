@@ -138,15 +138,23 @@ export default function BookingsPage() {
                               <CheckCircle2 className="w-4 h-4 mr-2" /> Confirm
                             </DropdownMenuItem>
                           )}
-                          {booking.status === "confirmed" || booking.status === "paid" && (
+                          {(booking.status === "confirmed" || booking.paymentStatus === "paid") && booking.status !== "used" && (
                             <DropdownMenuItem 
-                              className="font-body text-sm cursor-pointer hover:bg-background-elevated text-success"
+                              className="font-body text-sm cursor-pointer hover:bg-background-elevated text-secondary"
                               onClick={() => handleStatusUpdate(booking.id, "used")}
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" /> Mark Used
                             </DropdownMenuItem>
                           )}
-                          {["pending", "confirmed", "paid"].includes(booking.status) && (
+                          {booking.status === "used" && (
+                            <DropdownMenuItem 
+                              className="font-body text-sm cursor-pointer hover:bg-background-elevated text-warning"
+                              onClick={() => handleStatusUpdate(booking.id, "confirmed")}
+                            >
+                              <MoreHorizontal className="w-4 h-4 mr-2" /> Revert to Confirmed
+                            </DropdownMenuItem>
+                          )}
+                          {["pending", "confirmed"].includes(booking.status) && (
                             <DropdownMenuItem 
                               className="text-destructive font-body text-sm cursor-pointer hover:bg-destructive/10 group"
                               onClick={() => handleStatusUpdate(booking.id, "cancelled")}

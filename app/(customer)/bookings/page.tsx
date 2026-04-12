@@ -115,7 +115,21 @@ export default function UserBookingsPage() {
                     </div>
 
                     <div className="bg-background-elevated md:w-48 lg:w-64 border-t md:border-t-0 md:border-l border-border/10 p-6 md:p-8 flex flex-col justify-center items-center gap-4">
-                        {booking.status === "confirmed" || booking.paymentStatus === "paid" ? (
+                        {booking.status === "used" ? (
+                           <div className="text-center space-y-4 w-full">
+                              <div className="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center mx-auto border border-secondary/20">
+                                 <Ticket className="w-6 h-6 text-secondary" />
+                              </div>
+                              <div>
+                                 <p className="font-display font-black text-secondary uppercase tracking-wider text-sm">Pass Used</p>
+                                 {booking.usedAt && (
+                                   <p className="text-[10px] text-muted-foreground uppercase mt-1">
+                                     {format(new Date(booking.usedAt), "MMM dd, p")}
+                                   </p>
+                                 )}
+                              </div>
+                           </div>
+                        ) : booking.status === "confirmed" || (booking.paymentStatus === "paid" && booking.status !== "cancelled") ? (
                            <div className="text-center space-y-4 w-full">
                               <Button asChild variant="outline" className="w-full border-primary/20 hover:bg-primary/10">
                                  <Link href={`/booking/confirmation?id=${booking.id}`}>

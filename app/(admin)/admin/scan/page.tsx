@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle, Camera } from "lucide-react";
+import { Loader2, CheckCircle2, Ticket, XCircle, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -141,7 +141,7 @@ export default function AdminScanPage() {
              <div className="pt-4 border-t border-border/10">
                 <div className="flex items-center justify-between mb-6">
                    <span className="text-sm text-muted-foreground">Status:</span>
-                   <Badge className="uppercase text-[10px]">{scanResult.status}</Badge>
+                   <Badge variant={scanResult.status} className="uppercase text-[10px]">{scanResult.status}</Badge>
                 </div>
 
                 <div className="flex gap-3">
@@ -150,7 +150,7 @@ export default function AdminScanPage() {
                     className="flex-1"
                     onClick={() => { setScanResult(null); window.location.reload(); }}
                   >
-                    CANCEL
+                    RESCAN
                   </Button>
                   <Button 
                     variant="cta" 
@@ -158,14 +158,27 @@ export default function AdminScanPage() {
                     onClick={handleCheckIn}
                     disabled={loading || scanResult.status === "used" || scanResult.status === "cancelled"}
                   >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "CHECK IN"}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : scanResult.status === "used" ? "ALREADY USED" : "USE PASS"}
                   </Button>
                 </div>
                 
                 {scanResult.status === "used" && (
-                   <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md flex items-center gap-2 text-destructive">
-                      <XCircle className="w-4 h-4" />
-                      <span className="text-xs font-bold uppercase">Already Used</span>
+                   <div className="mt-4 p-4 bg-secondary/10 border border-secondary/20 rounded-xl flex flex-col items-center gap-2 text-secondary animate-in zoom-in-95 duration-300">
+                      <CheckCircle2 className="w-8 h-8" />
+                      <div className="text-center">
+                         <p className="text-sm font-black uppercase tracking-widest">Pass Already Used</p>
+                         {scanResult.usedAt && (
+                           <p className="text-[10px] opacity-70 mt-1">
+                             Redeemed on {new Date(scanResult.usedAt).toLocaleString()}
+                           </p>
+                         )}
+                      </div>
+                   </div>
+                )}
+                {scanResult.status === "cancelled" && (
+                   <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex flex-col items-center gap-2 text-destructive animate-in shake-in duration-300">
+                      <XCircle className="w-8 h-8" />
+                      <p className="text-sm font-black uppercase tracking-widest">Booking Cancelled</p>
                    </div>
                 )}
              </div>

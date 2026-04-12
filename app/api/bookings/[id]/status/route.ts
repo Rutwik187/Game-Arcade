@@ -31,6 +31,7 @@ export async function PATCH(
     if (result.data.status === "confirmed") {
       updateData.confirmedBy = session!.user.id
       updateData.confirmedAt = new Date()
+      updateData.usedAt = null // Clear usedAt if reverting from Used
     } else if (result.data.status === "cancelled") {
       updateData.cancelledAt = new Date()
       updateData.cancelReason = result.data.cancelReason
