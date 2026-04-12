@@ -43,7 +43,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
         <Card className="bg-background-secondary border-border/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Today's Revenue</CardTitle>
@@ -52,7 +52,20 @@ export default function DashboardPage() {
           <CardContent>
             <div className="font-stat text-4xl text-foreground font-bold">₹{(today.revenue || 0).toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              From {today.bookings || 0} bookings today
+              From {today.bookings || 0} bookings
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background-secondary border-border/10 border-l-4 border-l-secondary/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Gift Card Sales</CardTitle>
+            <Users className="h-4 w-4 text-secondary" />
+          </CardHeader>
+          <CardContent>
+            <div className="font-stat text-4xl text-foreground font-bold">₹{(today.giftCardRevenue || 0).toLocaleString("en-IN")}</div>
+            <p className="text-xs text-muted-foreground font-body mt-1">
+              {today.giftCardCount || 0} cards sold today
             </p>
           </CardContent>
         </Card>
@@ -60,12 +73,12 @@ export default function DashboardPage() {
         <Card className="bg-background-secondary border-border/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground font-semibold">Today's Bookings</CardTitle>
-            <Activity className="h-4 w-4 text-secondary" />
+            <Activity className="h-4 w-4 text-success" />
           </CardHeader>
           <CardContent>
             <div className="font-stat text-4xl text-foreground font-bold">{today.bookings || 0}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              Total bookings for today
+              Confirmed bookings today
             </p>
           </CardContent>
         </Card>
@@ -78,7 +91,7 @@ export default function DashboardPage() {
           <CardContent>
             <div className="font-stat text-4xl text-foreground font-bold">{today.pending || 0}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              Awaiting admin confirmation
+              Awaiting admin scan
             </p>
           </CardContent>
         </Card>
@@ -91,7 +104,7 @@ export default function DashboardPage() {
           <CardContent>
             <div className="font-stat text-4xl text-foreground font-bold">{activityBreakdown.length}</div>
             <p className="text-xs text-muted-foreground font-body mt-1">
-              Active activities
+              Active game types
             </p>
           </CardContent>
         </Card>

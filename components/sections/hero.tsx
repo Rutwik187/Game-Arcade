@@ -182,8 +182,8 @@ export function CombinedHeroSection() {
                       </p>
                     </div>
                     
-                    <div className="pt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <span className="inline-flex items-center gap-1.5 bg-primary text-white font-display uppercase tracking-widest text-xs px-4 py-2 rounded-lg font-bold shadow-md hover:bg-primary/90 transition-colors">
+                    <div className="pt-2 transition-all duration-300">
+                      <span className="inline-flex items-center gap-1.5 bg-primary text-white font-display uppercase tracking-widest text-[10px] px-3 py-1.5 rounded-lg font-bold shadow-md hover:bg-primary/90 transition-colors">
                         Book Now
                         <ArrowRight className="w-3 h-3" />
                       </span>

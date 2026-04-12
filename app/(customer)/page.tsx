@@ -4,15 +4,165 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Star, Target, ShieldCheck, Flag, ArrowRight } from "lucide-react";
+import { Star, Target, ShieldCheck, Flag, ArrowRight, Gift, Sparkles, ChevronRight, Loader2, CreditCard, CheckCircle2, Copy } from "lucide-react";
+import Script from "next/script";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { HeroSection } from "@/components/sections/hero";
 import { TimelineContent } from "@/components/ui/timeline-animation";
+import { usePurchaseGiftCard, useVerifyGiftCardPayment, useGiftCardBonusConfigs } from "@/lib/hooks/use-gift-cards";
+import { env } from "@/lib/env";
+import { useSession } from "@/lib/auth-client";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { useMotionValue, useTransform, AnimatePresence } from "framer-motion";
+
+const DEFAULT_PRESETS = [
+  { payAmount: 1000, bonusAmount: 0, label: "Starter", gradient: "from-coral-500 to-amber-500" },
+  { payAmount: 1600, bonusAmount: 300, label: "Pro", gradient: "from-blue-500 to-cyan-500" },
+  { payAmount: 2100, bonusAmount: 400, label: "Elite", gradient: "from-purple-500 to-pink-500" },
+  { payAmount: 5000, bonusAmount: 3000, label: "Legend", gradient: "from-amber-400 to-yellow-600" },
+];
 
 export default function HomePage() {
   const [timeLeft, setTimeLeft] = React.useState(3600);
   const timelineRef = React.useRef<HTMLDivElement>(null);
+
+  // ─── GIFT CARD STATE ───
+  const [payAmount, setPayAmount] = React.useState<number>(5000);
+  const [bonusAmount, setBonusAmount] = React.useState<number>(0);
+  const [form, setForm] = React.useState({
+    purchasedByName: "",
+    purchasedByEmail: "",
+    recipientName: "",
+    recipientEmail: "",
+    personalMessage: "",
+  });
+  const [isGifting, setIsGifting] = React.useState(false);
+  const [purchasedCode, setPurchasedCode] = React.useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = React.useState(false);
+
+  const { data: session } = useSession();
+  const purchaseMutation = usePurchaseGiftCard();
+  const verifyMutation = useVerifyGiftCardPayment();
+  const { data: configsData } = useGiftCardBonusConfigs();
+
+  const configs = (configsData as any)?.data || DEFAULT_PRESETS;
+
+  // Pre-fill form from session
+  React.useEffect(() => {
+    if (session?.user) {
+      setForm(prev => ({
+        ...prev,
+        purchasedByName: prev.purchasedByName || session.user.name || "",
+        purchasedByEmail: prev.purchasedByEmail || session.user.email || "",
+      }));
+    }
+  }, [session]);
+
+  const handlePresetSelect = (p: any) => {
+    setPayAmount(Number(p.payAmount));
+    setBonusAmount(Number(p.bonusAmount));
+  };
+
+  const totalBalance = payAmount + bonusAmount;
+
+  // 3D Tilt Effect
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useTransform(y, [-0.5, 0.5], [15, -15]);
+  const rotateY = useTransform(x, [-0.5, 0.5], [-15, 15]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    x.set(nx);
+    y.set(ny);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handlePurchase = async () => {
+    if (!form.purchasedByName || !form.purchasedByEmail) {
+      toast.error("Please fill in your details.");
+      return;
+    }
+    if (isGifting && (!form.recipientName || !form.recipientEmail)) {
+      toast.error("Please fill in recipient details.");
+      return;
+    }
+    if (payAmount < 100) {
+      toast.error("Minimum gift card amount is ₹100.");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const { order, giftCard } = await purchaseMutation.mutateAsync({
+        amount: payAmount,
+        ...form,
+      });
+
+      const options = {
+        key: env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: env.NEXT_PUBLIC_APP_NAME,
+        description: `Gift Card for ${form.recipientName || form.purchasedByName} (Balance: ₹${totalBalance})`,
+        order_id: order.id,
+        handler: async (response: any) => {
+          setIsProcessing(true);
+          try {
+            const verifyRes = await verifyMutation.mutateAsync({
+              giftCardId: giftCard.id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+
+            if (verifyRes.verified) {
+                setPurchasedCode(giftCard.code);
+                toast.success("Gift card purchased successfully!");
+            } else {
+                toast.error("Payment verification failed. Please contact support.");
+            }
+          } catch (e: any) {
+            console.error(e);
+            toast.error(e.message || "Verification failed.");
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+        prefill: {
+          name: form.purchasedByName,
+          email: form.purchasedByEmail,
+        },
+        theme: { color: "#F03A1A" },
+        modal: {
+          ondismiss: () => setIsProcessing(false)
+        }
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      console.error(err);
+      setIsProcessing(false);
+    }
+  };
+
+  const currentPreset = configs.find((p: any) => Number(p.payAmount) === payAmount) || { gradient: "from-blue-600 to-indigo-600", label: "Custom" };
 
   React.useEffect(() => {
     const timer = setInterval(() => {
@@ -47,80 +197,215 @@ export default function HomePage() {
     >
       <HeroSection />
 
-      {/* ── COMBO OFFER ── (Moved Above Features) */}
+      {/* ── GIFT CARD CTA SECTION ── */}
       <section className="py-24 max-w-7xl mx-auto px-6 w-full relative z-10">
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <TimelineContent
           as="div"
           animationNum={1}
           timelineRef={timelineRef}
           customVariants={revealVariants}
-          className="rounded-[2.5rem] overflow-hidden relative shadow-2xl"
+          className="rounded-[3rem] overflow-hidden relative shadow-2xl border border-white/5"
           style={{
-            background: "linear-gradient(135deg, #141A2E 0%, #1A2854 60%, #541A1A 100%)"
+            background: "linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 60%, #301010 100%)"
           }}
         >
           {/* Pattern overlay */}
-          <div className="absolute inset-0 sport-texture opacity-20" />
+          <div className="absolute inset-0 sport-texture opacity-30 pointer-events-none" />
 
-          {/* Red diagonal accent */}
+          {/* Red glow accent */}
           <div
-            className="absolute right-0 top-0 bottom-0 w-1/2 bg-primary/20 backdrop-blur-3xl"
-            style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
+            className="absolute -right-20 -top-20 w-[600px] h-[600px] bg-primary/10 blur-[120px] rounded-full pointer-events-none"
           />
 
-          <div className="relative z-10 p-10 md:p-16 flex flex-col lg:flex-row gap-12 items-center">
-            {/* Left: text */}
-            <div className="flex-1 space-y-6">
-              <span className="bg-white/10 text-white backdrop-blur border border-white/20 text-xs px-4 py-1.5 rounded-full font-bold uppercase tracking-wider inline-flex">
-                🔥 Weekend Pass • Save 20%
-              </span>
-              <h2 className="font-display text-5xl md:text-[5.5rem] text-white tracking-tight leading-[0.85] uppercase">
-                ALL-ACCESS<br />THRILL PASS
-              </h2>
-              <p className="font-body text-white/80 max-w-lg text-lg leading-relaxed">
-                Get access to Go-Karting, Bowling, and Paintball for an entire day. Limited time offer ending soon.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-6 pt-4">
-                <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/20 shadow-inner">
-                  <span className="font-body text-xs uppercase tracking-widest text-white/70">Ends In</span>
-                  <span className="font-display text-primary text-4xl leading-none">{formatTime(timeLeft)}</span>
-                </div>
-                <Button
-                  className="bg-primary hover:bg-primary/90 text-white font-display tracking-widest text-lg px-8 h-16 rounded-2xl shadow-xl hover:shadow-[0_8px_30px_hsl(12_92%_50%_/_0.5)] hover:-translate-y-1 transition-all"
-                >
-                  CLAIM OFFER →
-                </Button>
+          <div className="relative z-10 p-10 md:p-20 flex flex-col lg:flex-row gap-16 items-center">
+            {/* Left Col: Info & Form */}
+            <div className="flex-1 space-y-8">
+              <div className="space-y-4">
+                <span className="bg-primary/20 text-primary border border-primary/30 text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-widest inline-flex items-center gap-2">
+                  <Sparkles className="w-3 h-3" /> Limited Time Bonus Credits
+                </span>
+                <h2 className="font-display text-5xl md:text-[6rem] text-white tracking-tighter leading-[0.85] uppercase">
+                  GIFT THE <br /><span className="text-primary italic">THRILL</span>
+                </h2>
+                <p className="font-body text-white/60 max-w-lg text-lg leading-relaxed">
+                  Fuel their adrenaline with an Octane Gift Pass. Valid for Go-Karting, Bowling, and Paintball. Instant delivery, infinite excitement.
+                </p>
               </div>
+
+              {purchasedCode ? (
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-white/5 border border-white/10 rounded-3xl p-8 space-y-4 text-center"
+                >
+                  <div className="w-16 h-16 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="w-8 h-8 text-success" />
+                  </div>
+                  <h3 className="font-display text-2xl text-white uppercase">Pass Purchased!</h3>
+                  <p className="text-white/60 text-sm">Code: <span className="text-primary font-mono font-bold tracking-wider">{purchasedCode}</span></p>
+                  <Button 
+                    onClick={() => setPurchasedCode(null)}
+                    variant="outline" 
+                    className="border-white/10 text-white hover:bg-white/5 rounded-xl"
+                  >
+                    BUY ANOTHER
+                  </Button>
+                </motion.div>
+              ) : (
+                <div className="space-y-6 max-w-md">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Your Name</Label>
+                      <Input 
+                        placeholder="Sender Name" 
+                        value={form.purchasedByName}
+                        onChange={(e) => handleChange("purchasedByName", e.target.value)}
+                        className="bg-white/5 border-white/10 h-12 text-white placeholder:text-white/20" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Your Email</Label>
+                      <Input 
+                        type="email"
+                        placeholder="sender@email.com" 
+                        value={form.purchasedByEmail}
+                        onChange={(e) => handleChange("purchasedByEmail", e.target.value)}
+                        className="bg-white/5 border-white/10 h-12 text-white placeholder:text-white/20" 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-2 py-1">
+                    <Checkbox 
+                      id="home-gifting" 
+                      checked={isGifting}
+                      onCheckedChange={(checked) => setIsGifting(!!checked)}
+                      className="border-white/20 data-[state=checked]:bg-primary"
+                    />
+                    <Label htmlFor="home-gifting" className="text-xs uppercase font-bold tracking-widest text-white/60 cursor-pointer">
+                      Send as a gift to someone else
+                    </Label>
+                  </div>
+
+                  <AnimatePresence>
+                    {isGifting && (
+                      <motion.div 
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="grid grid-cols-2 gap-4 overflow-hidden"
+                      >
+                         <div className="space-y-2 pt-2">
+                          <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Recipient Email</Label>
+                          <Input 
+                            type="email"
+                            placeholder="recipient@email.com" 
+                            value={form.recipientEmail}
+                            onChange={(e) => handleChange("recipientEmail", e.target.value)}
+                            className="bg-primary/5 border-primary/20 h-12 text-white placeholder:text-white/20" 
+                          />
+                        </div>
+                        <div className="space-y-2 pt-2">
+                          <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Recipient Name</Label>
+                          <Input 
+                            placeholder="Recipient Name" 
+                            value={form.recipientName}
+                            onChange={(e) => handleChange("recipientName", e.target.value)}
+                            className="bg-primary/5 border-primary/20 h-12 text-white placeholder:text-white/20" 
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <Button
+                    onClick={handlePurchase}
+                    disabled={isProcessing}
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-widest text-xl h-16 rounded-2xl shadow-xl transition-all group overflow-hidden relative"
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    ) : (
+                      <>
+                        <span className="relative z-10 flex items-center gap-3">GET THIS PASS <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
+                        <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
 
-            {/* Right: price card */}
-            <div className="w-full lg:max-w-[340px]">
-              <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50">
-                <div className="flex items-end justify-between mb-6">
-                  <div>
-                    <p className="font-body text-xs font-bold uppercase tracking-widest text-primary mb-1">Limited Offer</p>
-                    <p className="font-display text-muted-foreground line-through text-3xl">₹2499</p>
+            {/* Right Col: 3D Preview & Selector */}
+            <div className="w-full lg:max-w-[420px] space-y-8">
+              {/* 3D Card Preview */}
+              <div 
+                className="perspective-1000 flex justify-center items-center h-[280px]"
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+              >
+                <motion.div
+                  style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+                  className={cn(
+                    "w-full aspect-[1.58/1] rounded-3xl shadow-2xl relative p-8 flex flex-col justify-between overflow-hidden border border-white/20 transition-all duration-700 bg-gradient-to-br",
+                    currentPreset.gradient
+                  )}
+                >
+                  <div className="absolute inset-0 bg-white/10 mix-blend-overlay rounded-3xl" />
+                  <div className="absolute top-0 right-0 w-32 h-full bg-white/20 skew-x-12 translate-x-16 blur-xl pointer-events-none" />
+                  
+                  <div className="flex justify-between items-start relative z-10" style={{ transform: "translateZ(30px)" }}>
+                    <span className="font-display text-2xl font-black text-white uppercase tracking-tighter">OCTANE</span>
+                    <Gift className="w-8 h-8 text-white/80" />
                   </div>
-                  <p className="font-display text-6xl text-foreground leading-none">₹1999</p>
-                </div>
-                <div className="h-px bg-border/80 w-full mb-6" />
-                <ul className="space-y-4 font-body text-base text-foreground font-medium">
-                  {[
-                    "2 Go-Karting Sessions",
-                    "1 Game of Bowling",
-                    "100 Paintballs",
-                    "Free Energy Drink"
-                  ].map((item, i) => (
-                    <li key={i} className="flex items-center gap-3">
-                      <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-black flex-shrink-0">✓</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <Button className="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white hover:shadow-[0_8px_30px_hsl(220_90%_50%_/_0.4)] font-display text-xl tracking-wider h-14 rounded-2xl transition-all">
-                  GET THIS DEAL
-                </Button>
+
+                  <div className="relative z-10" style={{ transform: "translateZ(50px)" }}>
+                    <p className="font-display text-[10px] uppercase tracking-[0.3em] text-white/60 mb-1 font-black">
+                      {currentPreset.label} PASS
+                    </p>
+                    <h2 className="font-stat text-6xl font-black text-white drop-shadow-2xl">
+                      ₹{totalBalance.toLocaleString("en-IN")}
+                    </h2>
+                  </div>
+
+                  <div className="flex justify-between items-end relative z-10" style={{ transform: "translateZ(20px)" }}>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-white/50 font-black uppercase tracking-widest">Valid for 1 Year</span>
+                      <span className="text-[12px] text-white font-bold">PAID: ₹{payAmount}</span>
+                    </div>
+                    {bonusAmount > 0 && (
+                      <div className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-lg border border-white/20">
+                         <span className="text-[10px] text-white font-black">+₹{bonusAmount} BONUS</span>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Tier Selector */}
+              <div className="grid grid-cols-2 gap-3">
+                {configs.map((p: any) => (
+                  <button
+                    key={p.id || p.payAmount}
+                    onClick={() => handlePresetSelect(p)}
+                    className={cn(
+                      "h-20 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group",
+                      payAmount === Number(p.payAmount)
+                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                        : "border-white/10 bg-white/5 hover:border-white/30"
+                    )}
+                  >
+                    <div className={cn("absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-gradient-to-br", p.gradient)} />
+                    <span className="text-[10px] uppercase font-black text-white/40 mb-1 relative z-10">{p.label}</span>
+                    <div className="flex items-center gap-2 relative z-10">
+                      <span className="text-lg font-mono font-black text-white">₹{p.payAmount}</span>
+                      {Number(p.bonusAmount) > 0 && (
+                        <span className="text-[10px] text-success font-black">+₹{p.bonusAmount}</span>
+                      )}
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -227,62 +512,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section className="py-24 bg-background-secondary relative overflow-hidden">
-        <div className="absolute inset-0 sport-texture opacity-[0.03]" />
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="mb-20 flex flex-col md:flex-row justify-between items-end gap-6">
-            <div className="space-y-4">
-              <TimelineContent as="div" animationNum={5} timelineRef={timelineRef} customVariants={revealVariants} className="flex items-center gap-3">
-                <div className="h-px w-8 bg-primary" />
-                <span className="text-primary font-display tracking-[0.2em] uppercase text-xs font-bold">What our racers say</span>
-              </TimelineContent>
-              <TimelineContent as="h2" animationNum={6} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-7xl text-foreground tracking-tight uppercase leading-none">
-                WALL OF <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-secondary/40">FAME</span>
-              </TimelineContent>
-            </div>
-            <TimelineContent as="p" animationNum={7} timelineRef={timelineRef} customVariants={revealVariants} className="font-body text-muted-foreground text-lg max-w-sm">
-              Real feedback from real adrenaline junkies. Join the ranks of our satisfied thrill-seekers.
-            </TimelineContent>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { name: "Arjun S.", role: "Go-Karting Fan", text: "Absolutely insane experience! The karts are incredibly fast and the track is challenging. Perfect weekend spot!", avatar: "A" },
-              { name: "Priya M.", role: "Bowling Champion", text: "Best bowling alley in Raipur hands down. The cosmic lighting and music make it so much more fun!", avatar: "P" },
-              { name: "Rahul K.", role: "Paintball Warrior", text: "Tactical paintball was epic. Well-organized team, great gear, and the zone layouts are strategically brilliant.", avatar: "R" },
-              { name: "Sneha T.", role: "VR Enthusiast", text: "VR gaming blew my mind! State-of-the-art headsets and the multiplayer modes are addictive. 10/10!", avatar: "S" },
-            ].map((review, i) => (
-              <TimelineContent
-                key={i}
-                as="div"
-                animationNum={i + 8}
-                timelineRef={timelineRef}
-                customVariants={revealVariants}
-                className="p-8 rounded-3xl border border-border/60 bg-white shadow-xl flex flex-col gap-6 hover:-translate-y-1 transition-transform"
-              >
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} className="w-5 h-5 fill-[hsl(38_95%_52%)] text-[hsl(38_95%_52%)] drop-shadow-sm" />
-                  ))}
-                </div>
-                <p className="font-body text-base text-foreground italic leading-relaxed flex-1">
-                  &ldquo;{review.text}&rdquo;
-                </p>
-                <div className="flex items-center gap-4 pt-4 border-t border-border/80">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center font-display text-primary text-xl border border-primary/20">
-                    {review.avatar}
-                  </div>
-                  <div>
-                    <p className="font-body font-bold text-base text-foreground">{review.name}</p>
-                    <p className="font-body text-xs font-semibold uppercase tracking-wider text-muted-foreground">{review.role}</p>
-                  </div>
-                </div>
-              </TimelineContent>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── CTA BANNER ── */}
       <section className="py-24 bg-white">

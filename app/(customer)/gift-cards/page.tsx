@@ -274,28 +274,36 @@ export default function GiftCardsPage() {
             </motion.div>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 w-full max-w-sm">
-                {configs.map((p: any) => (
-                    <button
-                        key={p.id || p.payAmount}
-                        onClick={() => handlePresetSelect(p)}
-                        className={cn(
-                            "h-16 rounded-xl flex flex-col items-center justify-center gap-0.5 border transition-all relative overflow-hidden group",
-                            payAmount === Number(p.payAmount)
-                                ? "border-white/50 ring-2 ring-primary ring-offset-2 ring-offset-background"
-                                : "border-border/20 bg-background-elevated hover:border-white/20"
-                        )}
-                    >
-                        <div className={cn("absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity bg-gradient-to-br", p.gradient)} />
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground relative z-10">{p.label}</span>
-                        <div className="flex flex-col items-center leading-none relative z-10">
-                            <span className="text-xs font-mono font-black text-foreground">₹{p.payAmount}</span>
-                            {Number(p.bonusAmount) > 0 && (
-                                <span className="text-[8px] text-success font-bold tracking-tighter">+{p.bonusAmount} BONUS</span>
+            <div className="flex flex-col gap-4 w-full max-w-sm">
+                <Label className="font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold text-center mb-2">Select Your Pass Tier</Label>
+                <div className="grid grid-cols-2 gap-4">
+                    {configs.map((p: any) => (
+                        <button
+                            key={p.id || p.payAmount}
+                            onClick={() => handlePresetSelect(p)}
+                            className={cn(
+                                "h-24 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group",
+                                payAmount === Number(p.payAmount)
+                                    ? "border-primary/50 ring-2 ring-primary/20 bg-background-elevated"
+                                    : "border-border/10 bg-background-elevated/50 hover:border-primary/30"
                             )}
-                        </div>
-                    </button>
-                ))}
+                        >
+                            {Number(p.bonusAmount) >= 3000 && (
+                                <div className="absolute top-0 right-0 bg-primary text-[8px] font-black px-2 py-0.5 rounded-bl-lg uppercase tracking-wider text-white z-20">Best Value</div>
+                            )}
+                            <div className={cn("absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity bg-gradient-to-br", p.gradient)} />
+                            <span className="text-[10px] uppercase font-black text-muted-foreground mb-1 relative z-10">{p.label} Pass</span>
+                            <div className="flex flex-col items-start leading-none relative z-10">
+                                <span className="text-xl font-mono font-black text-foreground">₹{p.payAmount}</span>
+                                {Number(p.bonusAmount) > 0 && (
+                                    <span className="text-[10px] text-success font-bold mt-1 inline-flex items-center gap-1">
+                                        <Sparkles className="w-2.5 h-2.5" /> +₹{p.bonusAmount} BONUS
+                                    </span>
+                                )}
+                            </div>
+                        </button>
+                    ))}
+                </div>
             </div>
         </div>
 
@@ -315,25 +323,31 @@ export default function GiftCardsPage() {
           </div>
 
           <div className="space-y-6 max-w-md">
-            <div className="space-y-3">
-              <Label className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground font-bold">Custom Amount</Label>
-              <div className="relative group">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-mono font-bold text-xl">₹</span>
-                <Input
-                  type="number"
-                  value={payAmount}
-                  onChange={(e) => {
-                    const val = Math.max(0, parseInt(e.target.value) || 0);
-                    setPayAmount(val);
-                    setBonusAmount(0); // Reset bonus for custom amounts
-                  }}
-                  className="pl-10 h-14 font-mono text-2xl font-black bg-background-elevated border-border/10 focus:border-primary/50 transition-all rounded-xl shadow-inner"
-                />
-              </div>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-2">
-                Actual Balance: <span className="text-foreground">₹{totalBalance}</span>
-                {bonusAmount > 0 && <span className="text-success ml-1">(₹{bonusAmount} Bonus Included)</span>}
-              </p>
+            <div className="bg-background-elevated/50 border border-border/10 rounded-2xl p-6 relative overflow-hidden group">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+                <h3 className="font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-black mb-4">Order Summary</h3>
+                
+                <div className="space-y-3">
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground font-body">Amount to Pay</span>
+                        <span className="text-foreground font-mono font-bold">₹{payAmount.toLocaleString("en-IN")}</span>
+                    </div>
+                    {bonusAmount > 0 && (
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-success font-body flex items-center gap-2">
+                                <Sparkles className="w-3.5 h-3.5" /> Bonus Value
+                            </span>
+                            <span className="text-success font-mono font-bold">+₹{bonusAmount.toLocaleString("en-IN")}</span>
+                        </div>
+                    )}
+                    <div className="pt-3 border-t border-border/10 flex justify-between items-end">
+                        <div className="flex flex-col">
+                            <span className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Total Value</span>
+                            <span className="text-xs text-muted-foreground italic">(Usable Credits)</span>
+                        </div>
+                        <span className="text-3xl font-stat font-black text-primary">₹{totalBalance.toLocaleString("en-IN")}</span>
+                    </div>
+                </div>
             </div>
 
             <div className="space-y-5 pt-6 border-t border-border/10">
