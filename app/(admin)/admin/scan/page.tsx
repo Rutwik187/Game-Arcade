@@ -1,51 +1,75 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import React, { useEffect, useState, useRef } from "react";
+import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, Ticket, XCircle, Camera } from "lucide-react";
+import { Loader2, CheckCircle2, Ticket, XCircle, Camera, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+
+// Sub-component to manage the scanner lifecycle safely
+function LiveScanner({ onScan, onError }: { 
+  onScan: (text: string) => void, 
+  onError: (err: string) => void 
+}) {
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+
+  useEffect(() => {
+    // This effect runs once when the component mounts
+    // Because this component is conditionally rendered, 
+    // we know the '#reader' div exists in the DOM now.
+    const html5QrCode = new Html5Qrcode("reader");
+    scannerRef.current = html5QrCode;
+
+    const startScanner = async () => {
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { 
+            fps: 10, 
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0
+          },
+          (text) => onScan(text),
+          () => { /* quiet fail for frames without QRs */ }
+        );
+      } catch (err) {
+        console.error("Error starting scanner:", err);
+        onError("Could not access camera. Please check permissions.");
+      }
+    };
+
+    startScanner();
+
+    return () => {
+      // Cleanup: stop scanner when this components unmounts
+      if (scannerRef.current && scannerRef.current.isScanning) {
+        scannerRef.current.stop().catch(console.error);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="relative aspect-square md:aspect-video bg-black flex items-center justify-center">
+      <div id="reader" className="w-full h-full" />
+      <div className="absolute inset-0 pointer-events-none border-[40px] border-black/40">
+        <div className="w-full h-full border-2 border-primary/50 rounded-lg relative">
+          <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary" />
+          <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary" />
+          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary" />
+          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminScanPage() {
   const [scanResult, setScanResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
-
-  useEffect(() => {
-    const scanner = new Html5QrcodeScanner(
-      "reader",
-      { fps: 10, qrbox: { width: 250, height: 250 } },
-      /* verbose= */ false
-    );
-
-    scanner.render(onScanSuccess, onScanFailure);
-
-    function onScanSuccess(decodedText: string) {
-      try {
-        const data = JSON.parse(decodedText);
-        if (data.code) {
-           handleVerify(data.code);
-           scanner.clear();
-        } else {
-           toast.error("Invalid QR format");
-        }
-      } catch (e) {
-        // Might be just the code string
-        handleVerify(decodedText);
-        scanner.clear();
-      }
-    }
-
-    function onScanFailure(error: any) {
-      // Intentionally empty - silent failure for every frame that doesn't have a QR
-    }
-
-    return () => {
-      scanner.clear().catch(console.error);
-    };
-  }, []);
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   const handleVerify = async (code: string) => {
     setVerifying(true);
@@ -55,11 +79,9 @@ export default function AdminScanPage() {
         setScanResult(res.data[0]);
       } else {
         toast.error("Booking not found");
-        window.location.reload(); // Restart scanner
       }
     } catch (e) {
       toast.error("Error verifying code");
-      window.location.reload();
     } finally {
       setVerifying(false);
     }
@@ -75,8 +97,8 @@ export default function AdminScanPage() {
 
       if (res.success) {
         toast.success("Customer checked in successfully!");
-        setScanResult(null);
-        window.location.reload(); // Restart scanner
+        // Simple delay to let the user see the success state
+        setTimeout(() => setScanResult(null), 2000);
       } else {
         toast.error(res.error || "Failed to check in");
       }
@@ -87,54 +109,105 @@ export default function AdminScanPage() {
     }
   };
 
+  const onScanSuccess = (text: string) => {
+    try {
+      const data = JSON.parse(text);
+      handleVerify(data.code || text);
+    } catch {
+      handleVerify(text);
+    }
+  };
+
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-display font-black uppercase tracking-tight">QR Scanner</h1>
-        <Badge variant="outline" className="font-mono">HO-SCAN-V1</Badge>
+        <Badge variant="outline" className="font-mono">HO-SCAN-V2.1</Badge>
       </div>
 
       {!scanResult ? (
-        <Card className="border-2 border-dashed border-border/20 bg-background-elevated">
+        <Card className="border-2 border-dashed border-border/20 bg-background-elevated overflow-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Camera className="w-5 h-5 text-primary" />
-              Scan Customer Pass
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Camera className="w-5 h-5 text-primary" />
+                Live Scanner
+              </div>
+              {cameraError && (
+                <Button variant="ghost" size="sm" onClick={() => window.location.reload()} className="h-8 gap-2 text-xs">
+                  <RefreshCw className="w-3 h-3" /> Retry
+                </Button>
+              )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div id="reader" className="overflow-hidden rounded-xl border border-border/10 bg-black/20" />
-            <p className="mt-4 text-sm text-center text-muted-foreground">
-              Position the QR code within the frame to scan.
-            </p>
+          <CardContent className="p-0">
+            {cameraError ? (
+              <div className="p-12 flex flex-col items-center justify-center text-center space-y-4">
+                <XCircle className="w-12 h-12 text-destructive" />
+                <div className="space-y-1">
+                  <p className="font-bold text-foreground">{cameraError}</p>
+                  <p className="text-sm text-muted-foreground">Make sure you have granted camera permissions in your browser settings.</p>
+                </div>
+                <Button onClick={() => window.location.reload()} variant="outline">Try Again</Button>
+              </div>
+            ) : (
+              <LiveScanner 
+                onScan={onScanSuccess} 
+                onError={(err) => {
+                  setCameraError(err);
+                  toast.error(err);
+                }} 
+              />
+            )}
+            <div className="p-6">
+              <p className="text-sm text-center text-muted-foreground flex items-center justify-center gap-2">
+                <Ticket className="w-4 h-4" />
+                Position the QR code within the frame to scan.
+              </p>
+            </div>
           </CardContent>
         </Card>
       ) : (
         <Card className="border-primary/50 bg-background-elevated overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-           <div className="bg-primary/10 p-4 border-b border-primary/20 flex items-center justify-between">
+           <div className={`p-4 border-b flex items-center justify-between ${
+             scanResult.status === 'used' ? 'bg-secondary/10 border-secondary/20' : 
+             scanResult.status === 'cancelled' ? 'bg-destructive/10 border-destructive/20' : 
+             'bg-primary/10 border-primary/20'
+           }`}>
              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-primary" />
-                <span className="font-display font-bold uppercase tracking-wider text-sm">Booking Found</span>
+                {scanResult.status === 'confirmed' ? (
+                  <CheckCircle2 className="w-5 h-5 text-primary" />
+                ) : scanResult.status === 'used' ? (
+                  <Ticket className="w-5 h-5 text-secondary" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-destructive" />
+                )}
+                <span className="font-display font-bold uppercase tracking-wider text-sm">
+                  {scanResult.status === 'confirmed' ? 'Booking Found' : 
+                   scanResult.status === 'used' ? 'Pass Used' : 'Booking Cancelled'}
+                </span>
              </div>
              <span className="font-mono text-xs">{scanResult.bookingCode}</span>
            </div>
            <CardContent className="p-6 space-y-6">
              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Customer</p>
-                  <p className="font-bold text-lg">{scanResult.customerName}</p>
+                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Customer</p>
+                   <p className="font-bold text-lg">{scanResult.customerName}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Activity</p>
-                  <p className="font-bold text-lg">{scanResult.activity?.name || "Activity"}</p>
+                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Activity</p>
+                   <p className="font-bold text-lg truncate">{scanResult.activity?.name || "Activity"}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Date & Time</p>
-                  <p className="font-body text-sm font-medium">{scanResult.bookingDate} • {scanResult.pricingOption?.label}</p>
+                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Date & Time</p>
+                   <p className="font-body text-sm font-medium">
+                     {scanResult.bookingDate} • {scanResult.pricingOption?.label}
+                   </p>
                 </div>
                 <div className="space-y-1">
-                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Players</p>
-                   <p className="font-body text-sm font-medium">{scanResult.playerCount} Pax</p>
+                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Players</p>
+                    <p className="font-body text-sm font-medium">{scanResult.playerCount} Pax</p>
                 </div>
              </div>
 
@@ -148,7 +221,7 @@ export default function AdminScanPage() {
                   <Button 
                     variant="outline" 
                     className="flex-1"
-                    onClick={() => { setScanResult(null); window.location.reload(); }}
+                    onClick={() => setScanResult(null)}
                   >
                     RESCAN
                   </Button>
@@ -163,7 +236,7 @@ export default function AdminScanPage() {
                 </div>
                 
                 {scanResult.status === "used" && (
-                   <div className="mt-4 p-4 bg-secondary/10 border border-secondary/20 rounded-xl flex flex-col items-center gap-2 text-secondary animate-in zoom-in-95 duration-300">
+                   <div className="mt-4 p-4 bg-secondary/10 border border-secondary/20 rounded-xl flex flex-col items-center gap-2 text-secondary">
                       <CheckCircle2 className="w-8 h-8" />
                       <div className="text-center">
                          <p className="text-sm font-black uppercase tracking-widest">Pass Already Used</p>
@@ -176,7 +249,7 @@ export default function AdminScanPage() {
                    </div>
                 )}
                 {scanResult.status === "cancelled" && (
-                   <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex flex-col items-center gap-2 text-destructive animate-in shake-in duration-300">
+                   <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex flex-col items-center gap-2 text-destructive">
                       <XCircle className="w-8 h-8" />
                       <p className="text-sm font-black uppercase tracking-widest">Booking Cancelled</p>
                    </div>
