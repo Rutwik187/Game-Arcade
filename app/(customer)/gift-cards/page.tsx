@@ -54,7 +54,7 @@ export default function GiftCardsPage() {
   const verifyMutation = useVerifyGiftCardPayment();
   const { data: configsData } = useGiftCardBonusConfigs();
 
-  const configs = (configsData as any)?.data || DEFAULT_PRESETS;
+  const configs = (configsData as any) || DEFAULT_PRESETS;
 
   // Handle preset selection
   const handlePresetSelect = (p: any) => {

@@ -27,7 +27,7 @@ export default function GiftCardSettingsPage() {
   const saveMutation = useSaveGiftCardConfig();
   const deleteMutation = useDeleteGiftCardConfig();
 
-  const configs = (configsData as any)?.data || [];
+  const configs = (configsData as any) || [];
 
   const [localConfigs, setLocalConfigs] = React.useState<any[]>([]);
 

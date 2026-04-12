@@ -49,7 +49,7 @@ export interface PaginatedResponse<T> {
 export function useUserGiftCards() {
   return useQuery({
     queryKey: queryKeys.userGiftCards(),
-    queryFn:  () => api.get<GiftCard[]>("/api/user/gift-cards"),
+    queryFn:  () => api.get("/api/user/gift-cards") as Promise<GiftCard[]>,
   })
 }
 
@@ -116,7 +116,7 @@ export function useRedeemGiftCard() {
 export function useGiftCardBonusConfigs() {
   return useQuery({
     queryKey: ['public-gc-configs'], // Use public key
-    queryFn: () => api.get("/api/gift-cards/configs"),
+    queryFn: () => api.get("/api/gift-cards/configs") as Promise<any[]>,
   })
 }
 
