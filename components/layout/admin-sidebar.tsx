@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -13,9 +14,15 @@ import {
   FileText,
   BarChart3,
   Banknote,
+  Users,
+  LogOut,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -25,59 +32,108 @@ const NAV_ITEMS = [
   { name: "Gift Cards", href: "/admin/gift-cards", icon: Ticket },
   { name: "Payments", href: "/admin/payments", icon: Banknote },
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },
+  { name: "Users", href: "/admin/users", icon: Users },
   { name: "Blog Posts", href: "/studio", icon: FileText },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
-export function AdminSidebar({ className }: { className?: string }) {
+export function AdminSidebar({ className, onItemClick }: { className?: string; onItemClick?: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+
+  const handleLogout = async () => {
+    try {
+      await authClient.signOut();
+      toast.success("Logged out successfully");
+      router.push("/");
+    } catch (error) {
+      toast.error("Failed to log out");
+    }
+  };
 
   return (
-    <div className={cn("w-[240px] bg-background-secondary border-r border-border/10 h-full flex flex-col", className)}>
+    <div className={cn("w-full bg-background-secondary/80 backdrop-blur-xl border-r border-border/10 h-full flex flex-col transition-all duration-300", className)}>
       <div className="h-[72px] flex items-center px-6 border-b border-border/10">
-        <Link href="/admin/dashboard" className="flex items-center gap-2 group">
-          <span className="font-display text-xl font-black text-foreground uppercase tracking-tight">
-            High Octane
+        <Link href="/admin/dashboard" className="flex items-center gap-3 group">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-black shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
+            O
+          </div>
+          <span className="font-display text-lg font-black text-foreground uppercase tracking-tighter">
+            High <span className="text-primary italic">Octane</span>
           </span>
         </Link>
       </div>
       
-      <div className="flex-1 overflow-y-auto py-6 px-4 space-y-2">
-        <div className="text-xs font-display text-muted-foreground uppercase tracking-widest pl-2 mb-4">
-          Management Console
+      <div className="flex-1 overflow-y-auto py-8 px-4 space-y-6">
+        <div>
+          <div className="text-[10px] font-display font-bold text-muted-foreground uppercase tracking-[0.2em] pl-4 mb-4 opacity-50">
+            System Management
+          </div>
+          
+          <nav className="space-y-1.5 relative">
+            {NAV_ITEMS.map((item) => {
+              const isActive = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onItemClick}
+                  className={cn(
+                    "group relative flex items-center gap-3 px-4 py-2.5 rounded-xl font-body text-sm transition-all duration-200 outline-none overflow-hidden",
+                    isActive
+                      ? "text-primary font-bold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.03]"
+                  )}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-pill"
+                      className="absolute inset-0 bg-primary/10 border-r-4 border-primary"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    />
+                  )}
+                  
+                  <item.icon className={cn(
+                    "w-5 h-5 transition-transform duration-200 group-hover:scale-110 z-10",
+                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  )} />
+                  <span className="relative z-10">{item.name}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-        
-        <nav className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-2.5 rounded-md font-body text-sm transition-all outline-none",
-                  isActive
-                    ? "text-primary bg-primary/10 border-l-2 border-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-background-elevated border-l-2 border-transparent"
-                )}
-              >
-                <item.icon className="w-5 h-5" />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
       </div>
 
-      <div className="p-4 border-t border-border/10">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary text-primary flex items-center justify-center font-display font-bold">
-            A
+      <div className="p-4 mt-auto">
+        <div className="bg-background-elevated/40 backdrop-blur-sm rounded-2xl border border-border/5 p-4 space-y-4 shadow-xl">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Avatar className="h-11 w-11 border-2 border-primary/20 p-0.5">
+                <AvatarImage src={user?.image || ""} className="rounded-full" />
+                <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">
+                  {user?.name?.charAt(0).toUpperCase() || "A"}
+                </AvatarFallback>
+              </Avatar>
+              <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-background-elevated rounded-full" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-body text-sm font-bold text-foreground truncate">{user?.name || "Administrator"}</p>
+              <p className="font-body text-[10px] text-muted-foreground truncate uppercase tracking-widest">{user?.role || "Console Manager"}</p>
+            </div>
           </div>
-          <div>
-            <p className="font-body text-sm text-foreground">Admin User</p>
-            <p className="font-body text-xs text-muted-foreground">Manager</p>
-          </div>
+          
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={handleLogout}
+            className="w-full justify-start gap-3 h-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
+          >
+            <LogOut className="w-4 h-4" />
+            <span className="text-xs font-semibold uppercase tracking-wider">Sign Out</span>
+          </Button>
         </div>
       </div>
     </div>

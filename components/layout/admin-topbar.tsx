@@ -1,28 +1,47 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Menu, Search, Bell } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdminSidebar } from "./admin-sidebar";
 
 export function AdminTopbar() {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <header className="h-[72px] flex items-center justify-between px-6 bg-background-secondary border-b border-border/10 sticky top-0 z-40">
       <div className="flex items-center gap-4">
         {/* Mobile Sidebar Toggle */}
         <div className="lg:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-foreground -ml-2">
-                <Menu className="w-6 h-6" />
-                <span className="sr-only">Toggle Sidebar</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-[240px] bg-background-secondary border-r border-border/10 text-foreground">
-              <AdminSidebar />
-            </SheetContent>
-          </Sheet>
+          {mounted ? (
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-foreground -ml-2">
+                  <Menu className="w-6 h-6" />
+                  <span className="sr-only">Toggle Sidebar</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 w-[85vw] max-w-[300px] bg-background-secondary text-foreground border-r-0">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Navigation Menu</SheetTitle>
+                  <SheetDescription>Access administrative pages and tools.</SheetDescription>
+                </SheetHeader>
+                <AdminSidebar onItemClick={() => setOpen(false)} />
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Button variant="ghost" size="icon" className="text-foreground -ml-2">
+              <Menu className="w-6 h-6" />
+              <span className="sr-only">Toggle Sidebar</span>
+            </Button>
+          )}
         </div>
         
         {/* Search */}
