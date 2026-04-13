@@ -15,14 +15,14 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
   const progressPercent = ((currentStep - 1) / (steps.length - 1)) * 100;
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto mb-12 mt-8">
-      {/* Background Progress Bar */}
-      <div className="absolute top-4 left-0 w-full h-[2px] bg-border/20 -z-10" />
+    <div className="relative w-full max-w-xl mx-auto mb-16 mt-8">
+      {/* Background Track - aligned with circle centers (left/right 16px) */}
+      <div className="absolute top-4 left-4 right-4 h-[1px] bg-border/40 -z-10" />
       
-      {/* Active Progress Bar */}
+      {/* Active Track */}
       <div 
-        className="absolute top-4 left-0 h-[2px] bg-primary -z-10 transition-all duration-500 ease-in-out" 
-        style={{ width: `${progressPercent}%` }} 
+        className="absolute top-4 left-4 h-[1px] bg-primary -z-10 transition-all duration-500 ease-in-out" 
+        style={{ width: `calc((100% - 32px) * ${progressPercent / 100})` }} 
       />
 
       <div className="flex justify-between">
@@ -30,27 +30,26 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
           const stepNumber = index + 1;
           const isCompleted = currentStep > stepNumber;
           const isActive = currentStep === stepNumber;
-          const isUpcoming = currentStep < stepNumber;
 
           return (
-            <div key={step} className="flex flex-col items-center gap-2">
+            <div key={step} className="flex flex-col items-center gap-3">
               <motion.div
                 initial={false}
                 animate={{
-                  backgroundColor: isCompleted ? "hsl(var(--primary))" : isActive ? "transparent" : "hsl(var(--background-secondary))",
-                  borderColor: isCompleted || isActive ? "hsl(var(--primary))" : "hsl(var(--border) / 0.2)",
-                  color: isCompleted ? "hsl(var(--primary-foreground))" : isActive ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+                  backgroundColor: isCompleted ? "hsl(var(--primary))" : isActive ? "hsl(var(--background))" : "hsl(var(--background))",
+                  borderColor: isCompleted || isActive ? "hsl(var(--primary))" : "hsl(var(--border) / 0.4)",
+                  color: isCompleted ? "hsl(var(--primary-foreground))" : isActive ? "hsl(var(--primary))" : "hsl(var(--muted-foreground)/60)",
                 }}
                 className={cn(
-                  "w-8 h-8 rounded-full border-2 flex items-center justify-center font-stat text-sm font-bold z-10 transition-colors duration-300 bg-background"
+                  "w-8 h-8 rounded-full border flex items-center justify-center font-display text-xs font-bold z-10 transition-colors duration-300"
                 )}
               >
                 {isCompleted ? <Check className="w-4 h-4" /> : stepNumber}
               </motion.div>
               <span 
                 className={cn(
-                  "font-display text-xs uppercase tracking-widest whitespace-nowrap hidden sm:block",
-                  isActive ? "text-primary" : isCompleted ? "text-foreground" : "text-muted-foreground"
+                  "font-display text-[10px] uppercase tracking-[0.15em] font-bold hidden sm:block",
+                  isActive ? "text-primary" : "text-muted-foreground/60"
                 )}
               >
                 {step}

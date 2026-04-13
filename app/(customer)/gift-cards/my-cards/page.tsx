@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { CreditCard, History, Loader2, Gift, ChevronRight, Copy, ArrowUpRight, ArrowDownRight, Clock } from "lucide-react";
-import { motion } from "framer-motion";
+import { CreditCard, History, Loader2, Gift, ChevronRight, Copy, Check, ArrowUpRight, ArrowDownRight, Clock } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -95,9 +95,13 @@ export default function MyGiftCardsPage() {
 }
 
 function GiftCardVisual({ card, index }: { card: any, index: number }) {
+    const [copied, setCopied] = React.useState(false);
+    
     const handleCopy = () => {
         navigator.clipboard.writeText(card.code);
+        setCopied(true);
         toast.success("Code copied to clipboard!");
+        setTimeout(() => setCopied(false), 2000);
     };
 
     const isExpired = new Date(card.expiresAt) < new Date();
@@ -119,8 +123,37 @@ function GiftCardVisual({ card, index }: { card: any, index: number }) {
                 <Badge variant={card.status as any} className="uppercase text-[9px] tracking-widest">{card.status}</Badge>
                 <div className="flex items-center gap-2">
                     <span className="font-mono text-xs text-muted-foreground">{card.code}</span>
-                    <button onClick={handleCopy} className="text-muted-foreground hover:text-primary transition-colors">
-                        <Copy className="w-3.5 h-3.5" />
+                    <button 
+                        onClick={handleCopy} 
+                        className={cn(
+                            "relative flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300",
+                            copied ? "bg-success/10 text-success" : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                        )}
+                        aria-label="Copy gift card code"
+                    >
+                        <AnimatePresence mode="wait">
+                            {copied ? (
+                                <motion.div
+                                    key="check"
+                                    initial={{ scale: 0, rotate: -45 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    exit={{ scale: 0, rotate: 45 }}
+                                    transition={{ duration: 0.2 }}
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="copy"
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    exit={{ scale: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                >
+                                    <Copy className="w-3.5 h-3.5" />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </button>
                 </div>
             </div>

@@ -2,7 +2,24 @@
 
 import * as React from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarIcon, Minus, Plus, Loader2, CheckCircle2, ShoppingCart, User, CreditCard } from "lucide-react";
+import {
+  CalendarIcon,
+  Minus,
+  Plus,
+  Loader2,
+  CheckCircle2,
+  ShoppingCart,
+  User,
+  CreditCard,
+  Rocket,
+  ArrowRight,
+  ArrowLeft,
+  ChevronRight,
+  Ticket,
+  ShieldCheck,
+  Tag,
+  X,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -14,13 +31,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StepIndicator } from "@/components/booking/step-indicator";
 import { useSession } from "@/lib/auth-client";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 
 import { useBookingStore } from "@/lib/store/useBookingStore";
 import { useActivities } from "@/lib/hooks/use-activities";
@@ -28,7 +42,28 @@ import { useActivityPricing } from "@/lib/hooks/use-pricing";
 import { useCreateBooking } from "@/lib/hooks/use-bookings";
 import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
 
-const STEPS = ["Booking Summary", "Guest Details & Payment"];
+const STEPS = ["Booking Details", "Guest & Payment"];
+
+/* ─────────────────────────────── helpers ─────────────────────────────── */
+
+function SectionLabel({ number, label }: { number: string; label: string }) {
+  return (
+    <div className="flex items-center gap-3 mb-6">
+      <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary text-primary-foreground font-display font-black text-[11px] shrink-0">
+        {number}
+      </span>
+      <h2 className="font-display text-[14px] uppercase font-black tracking-widest text-foreground">
+        {label}
+      </h2>
+    </div>
+  );
+}
+
+function Divider() {
+  return <div className="border-t border-border/8 my-10" />;
+}
+
+/* ─────────────────────────────── main form ─────────────────────────────── */
 
 function BookingForm() {
   const router = useRouter();
@@ -36,7 +71,6 @@ function BookingForm() {
   const [currentStep, setCurrentStep] = React.useState(1);
   const [direction, setDirection] = React.useState(0);
 
-  // Global Store
   const {
     activityId: storeActivityId,
     date: storeDate,
@@ -44,16 +78,14 @@ function BookingForm() {
     players: storePlayers,
     guestInitials,
     setActivityDetails,
-    setGuestDetails
+    setGuestDetails,
   } = useBookingStore();
 
-  // Local Form State
   const [activityId, setActivityId] = React.useState<string | null>(storeActivityId);
   const [date, setDate] = React.useState<Date | undefined>(storeDate || new Date());
   const [selectedOptionId, setSelectedOptionId] = React.useState<string | null>(storePricingOptionId);
   const [players, setPlayers] = React.useState(storePlayers);
   const [guest, setGuest] = React.useState(guestInitials);
-  const [agreed, setAgreed] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
 
   // Gift Card State
@@ -63,11 +95,10 @@ function BookingForm() {
 
   const { data: session } = useSession();
 
-  // Pre-fill from session
   React.useEffect(() => {
     if (session?.user && !guest.email) {
       const names = session.user.name?.split(" ") || [];
-      setGuest(prev => ({
+      setGuest((prev) => ({
         ...prev,
         firstName: prev.firstName || names[0] || "",
         lastName: prev.lastName || names.slice(1).join(" ") || "",
@@ -76,7 +107,6 @@ function BookingForm() {
     }
   }, [session, guest.email]);
 
-  // Parse URL Params on Initial Load
   React.useEffect(() => {
     const urlActivityId = searchParams.get("activityId");
     const urlDateString = searchParams.get("date");
@@ -86,21 +116,17 @@ function BookingForm() {
     if (urlActivityId) setActivityId(urlActivityId);
     if (urlDateString) {
       try {
-        const parsedDate = parseISO(urlDateString);
-        setDate(parsedDate);
-      } catch (e) {}
+        setDate(parseISO(urlDateString));
+      } catch (e) { }
     }
     if (urlPackageId) setSelectedOptionId(urlPackageId);
     if (urlPlayers) setPlayers(parseInt(urlPlayers) || 1);
   }, [searchParams]);
 
-  // Mutations
   const createBooking = useCreateBooking();
-
-  // Data fetching
   const { data: activitiesRaw, isLoading: loadingActivities } = useActivities();
   const activitiesData = (activitiesRaw as unknown as any[]) || [];
-  
+
   const selectedActivity = activitiesData.find((a: any) => a.id === activityId);
   const { data: pricingRaw, isLoading: loadingPricing } = useActivityPricing(selectedActivity?.slug || "");
   const pricingOptions = (pricingRaw as any) || [];
@@ -108,8 +134,10 @@ function BookingForm() {
 
   const isReady = !!(activityId && date && selectedOptionId && selectedPricingOption);
 
-  const total = selectedPricingOption 
-    ? (selectedPricingOption.pricingType === "per_person" ? Number(selectedPricingOption.price) * players : Number(selectedPricingOption.price))
+  const total = selectedPricingOption
+    ? selectedPricingOption.pricingType === "per_person"
+      ? Number(selectedPricingOption.price) * players
+      : Number(selectedPricingOption.price)
     : 0;
 
   const validateGCMutation = useValidateGiftCard();
@@ -138,37 +166,32 @@ function BookingForm() {
   const nextStep = () => {
     if (currentStep === 1) {
       if (!isReady) {
-        toast.error("Please ensure an activity, date and package are selected.");
+        toast.error("Please select an activity, date and package.");
         return;
       }
       setActivityDetails(activityId as string, date as Date, selectedOptionId as string, selectedPricingOption.label, players);
     }
     setDirection(1);
     setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const prevStep = () => {
     setDirection(-1);
     setCurrentStep((prev) => Math.max(prev - 1, 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleComplete = async () => {
-    if (!isReady) {
-      toast.error("Booking information is incomplete.");
-      return;
-    }
+    if (!isReady) { toast.error("Booking information is incomplete."); return; }
     if (!guest.firstName || !guest.email || !guest.phone) {
       toast.error("Please provide name, email, and phone number.");
       return;
     }
-    if (!agreed) {
-      toast.error("Please agree to the terms and safety rules.");
-      return;
-    }
 
     setGuestDetails(guest);
-
     setIsProcessing(true);
+
     try {
       const bookingRes = await createBooking.mutateAsync({
         activityId: activityId as string,
@@ -185,9 +208,7 @@ function BookingForm() {
       const bookingId = bookingRes.bookingId || bookingRes.id;
       if (!bookingId) throw new Error("Failed to create booking");
 
-      // If fully covered by gift card (or very small amount < ₹10)
       if (finalTotal < 10) {
-        // Call verification directly for ₹0 payment
         const verifyRes = await fetch("/api/payments/verify", {
           method: "POST",
           body: JSON.stringify({
@@ -195,9 +216,9 @@ function BookingForm() {
             razorpayOrderId: "GIFT_CARD_FULL",
             razorpayPaymentId: "GIFT_CARD_FULL",
             razorpaySignature: "GIFT_CARD_FULL",
-            isFullGiftCard: true
+            isFullGiftCard: true,
           }),
-        }).then(r => r.json());
+        }).then((r) => r.json());
 
         if (verifyRes.success) {
           toast.success("Booking confirmed via Gift Card!");
@@ -211,7 +232,7 @@ function BookingForm() {
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         body: JSON.stringify({ bookingId }),
-      }).then(r => r.json());
+      }).then((r) => r.json());
 
       if (!orderRes.success) throw new Error(orderRes.error || "Failed to create order");
       const order = orderRes.data;
@@ -226,20 +247,20 @@ function BookingForm() {
         handler: async (response: any) => {
           try {
             const verifyRes = await fetch("/api/payments/verify", {
-               method: "POST",
-               body: JSON.stringify({
-                 bookingId,
-                 razorpayOrderId: response.razorpay_order_id,
-                 razorpayPaymentId: response.razorpay_payment_id,
-                 razorpaySignature: response.razorpay_signature,
-               }),
-            }).then(r => r.json());
+              method: "POST",
+              body: JSON.stringify({
+                bookingId,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            }).then((r) => r.json());
 
             if (verifyRes.success) {
               toast.success("Payment successful!");
               router.push(`/booking/confirmation?id=${bookingId}`);
             } else {
-               toast.error("Verification failed. Please contact support.");
+              toast.error("Verification failed. Please contact support.");
             }
           } catch (e) {
             toast.error("Verification error");
@@ -258,7 +279,6 @@ function BookingForm() {
         toast.error(`Payment failed: ${response.error.description}`);
       });
       rzp.open();
-
     } catch (e: any) {
       console.error(e);
       toast.error(e.message || "An error occurred");
@@ -267,38 +287,43 @@ function BookingForm() {
     }
   };
 
-  const variants = {
-    enter: (direction: number) => ({ x: direction > 0 ? 50 : -50, opacity: 0 }),
-    center: { zIndex: 1, x: 0, opacity: 1 },
-    exit: (direction: number) => ({ zIndex: 0, x: direction < 0 ? 50 : -50, opacity: 0 }),
-  };
-
   return (
-    <div className="min-h-screen bg-background relative py-12 px-6">
+    <div className="min-h-screen bg-background relative">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <div className="max-w-4xl mx-auto w-full">
-        <div className="mb-8 text-center">
-          <h1 className="font-display font-black text-4xl uppercase text-foreground">Secure Your Spot</h1>
-          <p className="font-body text-muted-foreground mt-2">Finish your booking in seconds.</p>
+
+      <div className="relative z-10 max-w-6xl mx-auto w-full px-5 md:px-8 py-10 md:py-16">
+
+        {/* ── Page Header ── */}
+        <header className="mb-14">
+          <h1 className="font-display font-black text-4xl md:text-5xl uppercase tracking-tighter text-foreground">
+            Secure Your <span className="text-primary">Session</span>
+          </h1>
+          <p className="font-body text-muted-foreground mt-3 max-w-md text-sm">
+            Ready for your next adventure? Follow the steps to confirm.
+          </p>
+        </header>
+
+        {/* ── Step Indicator ── */}
+        <div className="mb-12">
+          <StepIndicator currentStep={currentStep} steps={STEPS} />
         </div>
 
-        <StepIndicator currentStep={currentStep} steps={STEPS} />
+        {/* ── Layout ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 items-start">
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 mt-8">
-          <Card className="bg-background-secondary border-border/10 overflow-hidden min-h-[500px] flex flex-col">
+          {/* ── Main Content ── */}
+          <main>
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={currentStep}
-                className="flex-1 p-6 md:p-8 flex flex-col"
                 custom={direction}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.2 } }}
+                initial={{ opacity: 0, x: direction * 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -40 }}
+                transition={{ type: "spring", stiffness: 340, damping: 32 }}
               >
                 {currentStep === 1 && (
-                  <Step1Summary
+                  <Step1Details
                     activityId={activityId}
                     setActivityId={setActivityId}
                     date={date}
@@ -311,200 +336,176 @@ function BookingForm() {
                     loadingActivities={loadingActivities}
                     pricingOptions={pricingOptions}
                     loadingPricing={loadingPricing}
-                    selectedPricingOption={selectedPricingOption}
+                    // gift card props
+                    giftCardCode={giftCardCode}
+                    setGiftCardCode={setGiftCardCode}
+                    appliedGiftCard={appliedGiftCard}
+                    setAppliedGiftCard={setAppliedGiftCard}
+                    isValidatingGC={isValidatingGC}
+                    handleApplyGiftCard={handleApplyGiftCard}
+                    total={total}
                   />
                 )}
                 {currentStep === 2 && (
-                   <Step2Guest 
-                    guest={guest} 
-                    setGuest={setGuest} 
-                    agreed={agreed} 
-                    setAgreed={setAgreed}
-                   />
+                  <Step2Guest guest={guest} setGuest={setGuest} />
                 )}
               </motion.div>
             </AnimatePresence>
 
-            {/* Footer Actions */}
-            <div className="p-6 bg-background-elevated border-t border-border/10 flex justify-between items-center mt-auto">
-              {currentStep > 1 ? (
-                <Button variant="ghost" onClick={prevStep} disabled={createBooking.isPending}>
-                  &larr; BACK
-                </Button>
-              ) : <div />}
+            {/* ── Navigation ── */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-10 pt-8 border-t border-border/10">
+              <Button
+                variant="ghost"
+                onClick={prevStep}
+                disabled={currentStep === 1 || createBooking.isPending}
+                className={cn(
+                  "uppercase tracking-widest font-bold text-[10px] h-11 px-6 text-muted-foreground hover:text-foreground",
+                  currentStep === 1 && "opacity-0 pointer-events-none"
+                )}
+              >
+                <ArrowLeft className="w-3.5 h-3.5 mr-2" />
+                Back
+              </Button>
 
               {currentStep < 2 ? (
                 <Button
                   variant="cta"
                   onClick={nextStep}
                   disabled={!isReady}
-                  className="w-40"
+                  className="h-13 px-12 text-xs font-black uppercase tracking-[0.22em] w-full sm:w-auto glow-primary"
                 >
-                  CONFIRM DETAILS &rarr;
+                  Confirm Details
+                  <ArrowRight className="w-3.5 h-3.5 ml-2" />
                 </Button>
               ) : (
-                <Button 
-                  variant="glow" 
-                  onClick={handleComplete} 
-                  disabled={createBooking.isPending || !agreed}
-                  className="w-40"
-                >
-                  {createBooking.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                  {finalTotal <= 0 ? "CONFIRM BOOKING" : `PAY ₹${finalTotal}`} &rarr;
-                </Button>
+                <div className="flex flex-col items-center gap-3 w-full sm:w-auto">
+                  <Button
+                    variant="glow"
+                    onClick={handleComplete}
+                    disabled={createBooking.isPending}
+                    className="h-13 px-14 text-xs font-black uppercase tracking-[0.22em] w-full sm:w-auto"
+                  >
+                    {createBooking.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />}
+                    {finalTotal <= 0 ? "Confirm Booking" : `Finish & Pay ₹${finalTotal}`}
+                  </Button>
+                  <p className="text-[9px] uppercase tracking-widest text-muted-foreground/50 font-medium text-center">
+                    By proceeding you agree to our Terms & Safety Rules
+                  </p>
+                </div>
               )}
             </div>
-          </Card>
+          </main>
 
-          {/* Right Column: Mini Summary (Always visible) */}
-          <div className="space-y-6">
-            <Card className="bg-background-elevated border-border/10 p-6 space-y-4 shadow-xl border-t-4 border-t-primary">
-               <h3 className="font-display text-sm uppercase font-black text-foreground tracking-widest flex items-center gap-2">
-                 <ShoppingCart className="w-4 h-4 text-primary" />
-                 Your Selection
-               </h3>
+          {/* ── Sidebar ── */}
+          <aside className="sticky top-8 space-y-4">
+            <OrderSummaryCard
+              isReady={isReady}
+              selectedActivity={selectedActivity}
+              date={date}
+              selectedPricingOption={selectedPricingOption}
+              players={players}
+              total={total}
+              appliedGiftCard={appliedGiftCard}
+              discountAmount={discountAmount}
+              finalTotal={finalTotal}
+            />
 
-               {isReady ? (
-                 <div className="space-y-4">
-                    <div className="space-y-1">
-                      <p className="font-display text-xs uppercase text-muted-foreground tracking-tighter transition-all">Activity</p>
-                      <p className="font-display text-lg font-bold leading-none">{selectedActivity?.name}</p>
-                    </div>
-                    <div className="grid grid-cols-1 gap-3 border-t border-border/5 pt-3">
-                      <div>
-                        <p className="font-display text-xs uppercase text-muted-foreground tracking-tighter">Date</p>
-                        <p className="font-body text-sm text-foreground">{format(date!, "EEE, MMM dd")}</p>
-                      </div>
-                      <div>
-                        <p className="font-display text-xs uppercase text-muted-foreground tracking-tighter">Package</p>
-                        <p className="font-display text-xs uppercase font-bold text-primary">{selectedPricingOption?.label}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="border-t border-border/10 pt-4 mt-2 space-y-3">
-                      <div className="flex justify-between items-end">
-                        <span className="font-display text-xs uppercase text-muted-foreground font-bold">Subtotal</span>
-                        <span className="font-stat text-xl font-bold text-foreground">₹{total}</span>
-                      </div>
-
-                      {appliedGiftCard && (
-                        <div className="flex justify-between items-end text-success">
-                          <span className="font-display text-xs uppercase font-bold">Gift Card Applied</span>
-                          <span className="font-stat text-xl font-bold">-₹{discountAmount}</span>
-                        </div>
-                      )}
-                      
-                      <div className="flex justify-between items-end border-t border-border/5 pt-2">
-                        <span className="font-display text-xs uppercase text-primary font-black">Final Total</span>
-                        <span className="font-stat text-3xl font-black text-foreground">₹{finalTotal}</span>
-                      </div>
-
-                      {selectedPricingOption?.pricingType === "per_person" && (
-                        <p className="text-right text-[10px] text-muted-foreground uppercase tracking-widest">
-                          {players} Players × ₹{selectedPricingOption.price}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Gift Card Input */}
-                    <div className="border-t border-border/10 pt-4 mt-2">
-                         <Collapsible>
-                            <CollapsibleTrigger asChild>
-                                <Button variant="link" size="sm" className="p-0 h-auto text-[10px] uppercase tracking-widest text-primary font-bold">
-                                    {appliedGiftCard ? "Change Gift Card?" : "Have a Gift Card?"}
-                                </Button>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="space-y-2 pt-2">
-                                <div className="flex gap-2">
-                                    <Input 
-                                        placeholder="GIFT-XXXX" 
-                                        className="h-8 text-xs font-mono uppercase bg-background/50 border-border/10" 
-                                        value={giftCardCode}
-                                        onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
-                                    />
-                                    <Button 
-                                        size="sm" 
-                                        variant="secondary" 
-                                        className="h-8 text-[10px] uppercase px-3"
-                                        onClick={handleApplyGiftCard}
-                                        disabled={isValidatingGC || !giftCardCode}
-                                    >
-                                        {isValidatingGC ? <Loader2 className="w-3 h-3 animate-spin" /> : "APPLY"}
-                                    </Button>
-                                </div>
-                            </CollapsibleContent>
-                         </Collapsible>
-                    </div>
-                 </div>
-               ) : (
-                 <p className="text-sm text-muted-foreground italic font-body">Please select your activity and package to see details.</p>
-               )}
-            </Card>
-
-            <div className="p-4 bg-background-elevated/50 rounded-lg border border-border/10 text-center space-y-2 opacity-50 grayscale hover:grayscale-0 transition-all cursor-default hidden lg:block">
-              <CreditCard className="w-6 h-6 mx-auto text-primary/60" />
-              <p className="font-display uppercase tracking-widest text-[10px] text-foreground">Verified & Secure</p>
+            {/* Secure payment badge */}
+            <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-background-elevated/20 border border-border/8">
+              <div className="w-9 h-9 rounded-xl bg-background flex items-center justify-center border border-border/10 shrink-0">
+                <CreditCard className="w-4 h-4 text-primary/70" />
+              </div>
+              <div>
+                <p className="font-display text-[9px] uppercase tracking-[0.18em] font-black text-foreground">
+                  Secure Payments
+                </p>
+                <p className="font-body text-[10px] text-muted-foreground mt-0.5">
+                  Powered by Razorpay encryption
+                </p>
+              </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
   );
 }
 
-export default function BookPage() {
-  return (
-    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-12 h-12 text-primary animate-spin" /></div>}>
-      <BookingForm />
-    </React.Suspense>
-  );
-}
+/* ─────────────────────────────── Step 1 ─────────────────────────────── */
 
-function Step1Summary({ activityId, setActivityId, date, setDate, selectedOptionId, setSelectedOptionId, players, setPlayers, activitiesData, loadingActivities, pricingOptions, loadingPricing, selectedPricingOption }: any) {
-  
-  const isPerPerson = selectedPricingOption?.pricingType === "per_person";
+function Step1Details({
+  activityId,
+  setActivityId,
+  date,
+  setDate,
+  selectedOptionId,
+  setSelectedOptionId,
+  players,
+  setPlayers,
+  activitiesData,
+  loadingActivities,
+  pricingOptions,
+  loadingPricing,
+  giftCardCode,
+  setGiftCardCode,
+  appliedGiftCard,
+  setAppliedGiftCard,
+  isValidatingGC,
+  handleApplyGiftCard,
+  total,
+}: any) {
+  const selectedPricingOption = pricingOptions.find((p: any) => p.id === selectedOptionId);
+  const isPerPerson = selectedPricingOption?.pricingType === "per_person" || (!selectedOptionId && activityId);
 
   return (
-    <div className="space-y-8 h-full">
-      <div className="space-y-4">
-        <Label className="font-display text-sm uppercase tracking-widest text-muted-foreground">1. Select Activity</Label>
+    <div className="space-y-0">
+
+      {/* ── 01 · Activity ── */}
+      <section>
+        <SectionLabel number="01" label="Select Activity" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {loadingActivities ? (
-            <div className="col-span-2 py-8 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-          ) : activitiesData.map((a: any) => (
-            <button
-              key={a.id}
-              onClick={() => { setActivityId(a.id); setSelectedOptionId(null); }}
-              className={cn(
-                "p-4 rounded-lg text-left transition-all border flex flex-col items-start gap-1 cursor-pointer",
-                activityId === a.id
-                  ? "border-primary bg-primary/10 ring-1 ring-primary"
-                  : "border-border/10 bg-background-elevated hover:border-primary/50"
-              )}
-            >
-              <h3 className="font-display text-sm font-bold uppercase">{a.name}</h3>
-            </button>
-          ))}
+            <div className="col-span-full py-16 flex justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-primary/40" />
+            </div>
+          ) : (
+            activitiesData.map((a: any) => (
+              <ActivityCard
+                key={a.id}
+                activity={a}
+                isSelected={activityId === a.id}
+                onSelect={() => { setActivityId(a.id); setSelectedOptionId(null); }}
+              />
+            ))
+          )}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="space-y-4">
-          <Label className="font-display text-sm uppercase tracking-widest text-muted-foreground">2. Select Date</Label>
+      <Divider />
+
+      {/* ── 02 · Date & Players ── */}
+      <section className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-8">
+        {/* Date */}
+        <div>
+          <SectionLabel number="02" label="Pick a Date" />
           <Popover>
             <PopoverTrigger asChild>
               <Button
-                variant={"outline"}
+                variant="outline"
                 className={cn(
-                  "w-full justify-start text-left font-body h-12 bg-background-elevated border-border/20",
+                  "w-full justify-start font-display font-bold uppercase tracking-wider text-[11px] h-13 bg-background-elevated/40 border-border/12 hover:border-primary/40 rounded-xl shadow-none",
                   !date && "text-muted-foreground"
                 )}
               >
-                <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
-                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                <CalendarIcon className="mr-3 h-3.5 w-3.5 text-primary shrink-0" />
+                {date ? format(date, "PPPP") : "Pick a date"}
+                <ChevronRight className="ml-auto w-3.5 h-3.5 text-muted-foreground/30" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 bg-background-secondary border-border/20" align="start">
+            <PopoverContent
+              className="w-auto p-0 bg-background-elevated border-border/20 shadow-2xl rounded-2xl overflow-hidden"
+              align="start"
+            >
               <Calendar
                 mode="single"
                 selected={date}
@@ -512,125 +513,460 @@ function Step1Summary({ activityId, setActivityId, date, setDate, selectedOption
                 disabled={(date: any) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 initialFocus
                 classNames={{
-                  day_selected: "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary",
-                  day_today: "border border-primary text-primary",
+                  day_selected: "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary font-bold",
+                  day_today: "border border-primary text-primary font-bold",
                   day_outside: "text-muted-foreground opacity-30",
                   nav_button: "text-foreground hover:text-primary transition-colors",
-                  caption: "font-display uppercase tracking-widest",
+                  caption: "font-display uppercase tracking-widest font-black text-primary p-2",
                 }}
               />
             </PopoverContent>
           </Popover>
         </div>
 
+        {/* Players */}
         {isPerPerson && (
-          <div className="space-y-4">
-            <Label className="font-display text-sm uppercase tracking-widest text-muted-foreground">Number of Players</Label>
-            <div className="flex items-center justify-between bg-background-elevated border border-border/20 rounded-md p-1 h-12">
-              <Button variant="ghost" size="icon" onClick={() => setPlayers(Math.max(1, players - 1))} disabled={players <= 1} className="text-foreground hover:text-primary rounded"><Minus className="w-4 h-4" /></Button>
-              <span className="font-stat text-2xl font-bold w-12 text-center">{players}</span>
-              <Button variant="ghost" size="icon" onClick={() => setPlayers(Math.min(20, players + 1))} className="text-foreground hover:text-primary rounded"><Plus className="w-4 h-4" /></Button>
+          <div>
+            <SectionLabel number="" label="Players" />
+            <div className="flex items-center justify-between bg-background-elevated/40 border border-border/12 rounded-xl px-3 h-13">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPlayers(Math.max(1, players - 1))}
+                disabled={players <= 1}
+                className="w-9 h-9 rounded-lg hover:bg-primary/10 hover:text-primary"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </Button>
+              <div className="flex flex-col items-center">
+                <span className="font-stat text-2xl font-black tabular-nums leading-none">{players}</span>
+                <span className="text-[8px] uppercase font-black text-muted-foreground/50 tracking-wider mt-0.5">
+                  {players === 1 ? "Player" : "Players"}
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPlayers(Math.min(20, players + 1))}
+                className="w-9 h-9 rounded-lg hover:bg-primary/10 hover:text-primary"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </Button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      {activityId && (
-        <div className="space-y-4">
-          <Label className="font-display text-sm uppercase tracking-widest text-muted-foreground">3. Choose Package</Label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {loadingPricing ? (
-              <div className="col-span-2 py-4 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-            ) : pricingOptions.length > 0 ? (
-              pricingOptions.map((p: any) => (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedOptionId(p.id)}
-                  className={cn(
-                    "p-4 rounded-lg flex flex-col gap-2 transition-all text-left group border relative cursor-pointer",
-                    selectedOptionId === p.id 
-                      ? "border-primary bg-primary/10" 
-                      : "border-border/10 bg-background-elevated hover:bg-background hover:border-border/40"
-                  )}
+      {/* ── 03 · Package ── */}
+      <AnimatePresence>
+        {activityId && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+          >
+            <Divider />
+            <section>
+              <SectionLabel number="03" label="Choose Package" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {loadingPricing ? (
+                  <div className="col-span-full py-10 flex justify-center">
+                    <Loader2 className="w-7 h-7 animate-spin text-primary/40" />
+                  </div>
+                ) : pricingOptions.length > 0 ? (
+                  pricingOptions.map((p: any) => (
+                    <PackageCard
+                      key={p.id}
+                      pkg={p}
+                      isSelected={selectedOptionId === p.id}
+                      onSelect={() => setSelectedOptionId(p.id)}
+                    />
+                  ))
+                ) : (
+                  <div className="col-span-full py-8 text-center rounded-xl border border-dashed border-border/15">
+                    <p className="text-xs text-muted-foreground italic">
+                      No packages available for this activity.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ── 04 · Gift Card / Promo ── */}
+            <AnimatePresence>
+              {selectedOptionId && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
                 >
-                  <div className="flex justify-between items-start w-full">
-                     <span className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60 font-bold">{p.label}</span>
-                     {selectedOptionId === p.id && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                  </div>
-                  <div className="flex align-baseline gap-2 mt-auto">
-                    <span className={cn("font-stat text-2xl font-black", selectedOptionId === p.id ? "text-primary" : "text-foreground group-hover:text-primary")}>
-                       ₹{Math.round(p.price)}
-                    </span>
-                    {p.pricingType === "per_person" && <span className="text-[10px] text-muted-foreground uppercase self-end mb-1 tracking-widest">/player</span>}
-                  </div>
-                </button>
-              ))
-            ) : (
-              <p className="col-span-2 text-sm text-muted-foreground py-2 italic font-body">No pricing packages available.</p>
-            )}
-          </div>
-        </div>
-      )}
+                  <Divider />
+                  <section>
+                    <SectionLabel number="04" label="Gift Card or Promo" />
+                    <GiftCardInput
+                      giftCardCode={giftCardCode}
+                      setGiftCardCode={setGiftCardCode}
+                      appliedGiftCard={appliedGiftCard}
+                      setAppliedGiftCard={setAppliedGiftCard}
+                      isValidatingGC={isValidatingGC}
+                      handleApplyGiftCard={handleApplyGiftCard}
+                    />
+                  </section>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function Step2Guest({ guest, setGuest, agreed, setAgreed }: any) {
-  const handleChange = (field: string, value: string) => {
+/* ─────────────────────────────── Step 2 ─────────────────────────────── */
+
+function Step2Guest({ guest, setGuest }: any) {
+  const handleChange = (field: string, value: string) =>
     setGuest((prev: any) => ({ ...prev, [field]: value }));
-  };
+
+  const fields = [
+    { id: "firstName", label: "First Name", placeholder: "John", type: "text" },
+    { id: "lastName", label: "Last Name", placeholder: "Doe", type: "text" },
+    { id: "email", label: "Email Address", placeholder: "john@example.com", type: "email" },
+    { id: "phone", label: "WhatsApp Number", placeholder: "+91 98765 43210", type: "tel" },
+  ];
 
   return (
-    <div className="space-y-8 h-full">
-      <div className="space-y-6">
-        <h2 className="font-display text-xl uppercase font-bold flex items-center gap-3 border-b border-border/10 pb-4">
-          <User className="w-5 h-5 text-primary" />
-          Customer Information
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">First Name</Label>
-            <Input placeholder="John" className="h-12 bg-background/50" value={guest.firstName} onChange={(e: any) => handleChange("firstName", e.target.value)} />
+    <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-400">
+
+      <section>
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <User className="w-4.5 h-4.5 text-primary" />
           </div>
-          <div className="space-y-2">
-            <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">Last Name</Label>
-            <Input placeholder="Doe" className="h-12 bg-background/50" value={guest.lastName} onChange={(e: any) => handleChange("lastName", e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">Email Address</Label>
-            <Input type="email" placeholder="john@example.com" className="h-12 bg-background/50" value={guest.email} onChange={(e: any) => handleChange("email", e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">Phone Number</Label>
-            <Input type="tel" placeholder="+91 98765 43210" className="h-12 bg-background/50" value={guest.phone} onChange={(e: any) => handleChange("phone", e.target.value)} />
+          <div>
+            <h2 className="font-display text-lg uppercase font-black tracking-[0.14em] text-foreground leading-none">
+              Who's Joining?
+            </h2>
+            <p className="font-body text-[11px] text-muted-foreground mt-1">
+              We'll use these details to send your ticket and confirmation.
+            </p>
           </div>
         </div>
 
-        <div className="space-y-4 pt-4">
-          <div className="flex items-start space-x-3 p-4 bg-background-elevated rounded-lg border border-border/10">
-            <Checkbox 
-              id="terms" 
-              checked={agreed} 
-              onCheckedChange={(checked) => setAgreed(!!checked)}
-              className="mt-1 border-border/50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" 
-            />
-            <label
-              htmlFor="terms"
-              className="text-xs font-body leading-relaxed text-muted-foreground cursor-pointer"
-            >
-              I confirm that all participants meet the age requirements and agree to follow the safety guidelines and rules as specified for this activity. I accept the <span className="text-primary hover:underline">Terms & Conditions</span>.
-            </label>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {fields.map((f) => (
+            <div key={f.id} className="space-y-2">
+              <Label className="font-display text-[9px] uppercase tracking-[0.2em] font-black text-muted-foreground/70 ml-0.5">
+                {f.label}
+              </Label>
+              <Input
+                type={f.type}
+                placeholder={f.placeholder}
+                className="h-12 bg-background-elevated/40 border-border/12 rounded-xl font-body text-sm font-medium focus:ring-primary/20 focus:border-primary/40 transition-colors placeholder:text-muted-foreground/30"
+                value={(guest as any)[f.id]}
+                onChange={(e: any) => handleChange(f.id, e.target.value)}
+              />
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      <div className="p-4 bg-primary/5 rounded-lg border border-primary/20 flex items-center gap-4">
-        <CreditCard className="w-8 h-8 text-primary" />
-        <div>
-          <p className="font-display text-xs uppercase font-bold text-foreground">Next: Secure Checkout</p>
-          <p className="font-body text-[10px] text-muted-foreground">You will be redirected to our secure payment gateway powered by Razorpay.</p>
+      {/* Safety notice */}
+      <section className="rounded-2xl bg-primary/[0.04] border border-primary/10 p-7">
+        <div className="flex items-center gap-2.5 mb-4">
+          <ShieldCheck className="w-4.5 h-4.5 text-primary shrink-0" />
+          <h3 className="font-display text-[10px] uppercase font-black tracking-[0.2em] text-foreground">
+            Safety Acknowledgement
+          </h3>
         </div>
-      </div>
+        <p className="font-body text-[11px] text-muted-foreground leading-relaxed">
+          By completing this booking, you confirm all participants meet the age and physical requirements
+          for the selected activity. Safety instructions must be followed at all times. Failure to comply
+          may result in removal without refund.
+        </p>
+      </section>
     </div>
+  );
+}
+
+/* ─────────────────────────────── sub-components ─────────────────────────────── */
+
+function ActivityCard({
+  activity,
+  isSelected,
+  onSelect,
+}: {
+  activity: any;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className={cn(
+        "group relative p-5 rounded-xl text-left transition-all border",
+        isSelected
+          ? "border-primary bg-primary/[0.03] shadow-sm"
+          : "border-border/10 bg-background-elevated/20 hover:border-border/30"
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-display text-sm font-black uppercase tracking-tight text-foreground">
+            {activity.name}
+          </h3>
+          <p className="text-[9px] uppercase font-bold text-muted-foreground/40 tracking-widest mt-0.5">
+            Activity
+          </p>
+        </div>
+        <div
+          className={cn(
+            "w-5 h-5 rounded-full border flex items-center justify-center transition-all",
+            isSelected ? "border-primary bg-primary" : "border-border/30 bg-transparent"
+          )}
+        >
+          {isSelected && <CheckCircle2 className="w-3 h-3 text-primary-foreground" />}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function PackageCard({
+  pkg,
+  isSelected,
+  onSelect,
+}: {
+  pkg: any;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className={cn(
+        "group relative p-6 rounded-xl flex flex-col gap-3 transition-all text-left border",
+        isSelected
+          ? "border-primary bg-primary/[0.03] shadow-sm"
+          : "border-border/10 bg-background-elevated/20 hover:border-border/30"
+      )}
+    >
+      <div className="flex items-start justify-between">
+        <div className="space-y-1">
+          <span className="font-display text-[10px] uppercase tracking-widest text-muted-foreground/50 font-black">
+            {pkg.label}
+          </span>
+          <div className="flex items-baseline gap-1">
+            <span
+              className={cn(
+                "font-stat text-3xl font-black tabular-nums transition-colors",
+                isSelected ? "text-primary" : "text-foreground"
+              )}
+            >
+              ₹{Math.round(pkg.price)}
+            </span>
+            {pkg.pricingType === "per_person" && (
+              <span className="text-[10px] text-muted-foreground/40 uppercase font-black">
+                / player
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            "w-5 h-5 rounded-full border flex items-center justify-center transition-all",
+            isSelected ? "border-primary bg-primary shadow-sm shadow-primary/20" : "border-border/30 bg-transparent"
+          )}
+        >
+          {isSelected && <CheckCircle2 className="w-3 h-3 text-primary-foreground" />}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function GiftCardInput({
+  giftCardCode,
+  setGiftCardCode,
+  appliedGiftCard,
+  setAppliedGiftCard,
+  isValidatingGC,
+  handleApplyGiftCard,
+}: any) {
+  return (
+    <div className="space-y-3">
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-xl p-3 border transition-colors",
+          appliedGiftCard
+            ? "bg-emerald-500/[0.02] border-emerald-500/20"
+            : "bg-background-elevated/20 border-border/10 focus-within:border-primary/40 focus-within:bg-background/40"
+        )}
+      >
+        <Tag className={cn("w-4 h-4 shrink-0", appliedGiftCard ? "text-emerald-500" : "text-muted-foreground/40")} />
+
+        <Input
+          placeholder="GIFT CARD OR PROMO CODE"
+          className={cn(
+            "h-10 text-[11px] font-mono font-bold uppercase bg-transparent border-none shadow-none focus-visible:ring-0 px-0 tracking-widest",
+            appliedGiftCard && "opacity-50 cursor-not-allowed"
+          )}
+          value={giftCardCode}
+          onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
+          disabled={!!appliedGiftCard}
+        />
+
+        {appliedGiftCard ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setAppliedGiftCard(null)}
+            className="flex items-center gap-2 h-9 px-3 text-[10px] uppercase font-black tracking-widest text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+            Remove
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            className={cn(
+              "h-9 px-5 text-[10px] uppercase font-black tracking-widest shrink-0 transition-opacity",
+              !giftCardCode && "opacity-30"
+            )}
+            onClick={handleApplyGiftCard}
+            disabled={isValidatingGC || !giftCardCode}
+          >
+            {isValidatingGC ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Apply"}
+          </Button>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {appliedGiftCard && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+          >
+            <span className="font-mono text-[10px] font-black text-emerald-600 uppercase tracking-widest">
+              {appliedGiftCard.code}
+            </span>
+            <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">
+              Applied · ₹{appliedGiftCard.balance}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ─────────────────────────────── Sidebar Summary ─────────────────────────────── */
+
+function OrderSummaryCard({
+  isReady,
+  selectedActivity,
+  date,
+  selectedPricingOption,
+  players,
+  total,
+  appliedGiftCard,
+  discountAmount,
+  finalTotal,
+}: any) {
+  return (
+    <Card className="overflow-hidden border-border/10 bg-background-elevated/20 shadow-none rounded-xl">
+      <div className="p-6 space-y-6">
+        <h3 className="font-display text-[11px] uppercase font-black text-foreground tracking-widest flex items-center gap-2">
+          <ShoppingCart className="w-3.5 h-3.5 text-primary" />
+          Order Summary
+        </h3>
+
+        {isReady ? (
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <div className="p-4 rounded-xl bg-background/40 border border-border/5">
+                <p className="text-[8px] uppercase text-muted-foreground/50 tracking-widest mb-1.5 flex items-center gap-2">
+                  Activity
+                </p>
+                <p className="font-display text-sm font-black uppercase tracking-tight">
+                  {selectedActivity?.name}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-3 rounded-xl bg-background/40 border border-border/5 text-center">
+                  <p className="text-[8px] uppercase text-muted-foreground/40 tracking-widest mb-1">
+                    Date
+                  </p>
+                  <p className="text-[11px] font-bold">{format(date!, "MMM d")}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-background/40 border border-border/5 text-center">
+                  <p className="text-[8px] uppercase text-muted-foreground/40 tracking-widest mb-1">
+                    Package
+                  </p>
+                  <p className="text-[10px] font-black text-primary uppercase truncate px-1">
+                    {selectedPricingOption?.label}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-border/5 space-y-3">
+              <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-widest text-muted-foreground/60">
+                <span>Subtotal</span>
+                <span className="font-stat text-foreground">₹{total}</span>
+              </div>
+
+              {appliedGiftCard && (
+                <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-widest text-emerald-600">
+                  <span className="flex items-center gap-1.5"><Tag className="w-2.5 h-2.5" /> Gift Card</span>
+                  <span className="font-stat">−₹{discountAmount}</span>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-border/10 flex justify-between items-end">
+                <div className="space-y-0.5">
+                  <span className="text-[9px] uppercase text-muted-foreground/50 font-black tracking-widest block">Total Due</span>
+                  {selectedPricingOption?.pricingType === "per_person" && (
+                    <span className="text-[8px] text-muted-foreground/30 uppercase font-bold block">
+                      {players} × ₹{selectedPricingOption.price}
+                    </span>
+                  )}
+                </div>
+                <span className="font-stat text-3xl font-black text-foreground tabular-nums">
+                  ₹{finalTotal}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="py-10 text-center opacity-40">
+            <ShoppingCart className="w-8 h-8 text-muted-foreground/40 mx-auto mb-3" />
+            <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+              Cart is Empty
+            </p>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/* ─────────────────────────────── page export ─────────────────────────────── */
+
+export default function BookPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        </div>
+      }
+    >
+      <BookingForm />
+    </React.Suspense>
   );
 }

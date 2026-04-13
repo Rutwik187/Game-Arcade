@@ -64,7 +64,9 @@ export function UsersTable() {
     try {
       console.log("Fetching users with authClient.admin.listUsers...");
       const response = await authClient.admin.listUsers({
-        limit: 100,
+        query: {
+          limit: 100,
+        },
       });
       
       console.log("Better Auth Response:", response);
@@ -90,7 +92,7 @@ export function UsersTable() {
     fetchUsers();
   }, []);
 
-  const handleRoleChange = async (userId: string, newRole: string) => {
+  const handleRoleChange = async (userId: string, newRole: "user" | "admin") => {
     setIsActionLoading(userId);
     try {
       const { error } = await authClient.admin.setRole({
@@ -216,7 +218,7 @@ export function UsersTable() {
                   <TableCell>
                     <div className="flex flex-col gap-1">
                       {user.banned ? (
-                        <Badge variant="destructive" className="flex items-center gap-1 w-fit">
+                        <Badge variant="cancelled" className="flex items-center gap-1 w-fit">
                           <Ban className="w-3 h-3" />
                           Banned
                         </Badge>
