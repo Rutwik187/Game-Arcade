@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame, Gift } from "lucide-react";
+import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame, Gift, ShoppingCart } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname } from "next/navigation";
 
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSession } from "@/lib/auth-client";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { useCartStore } from "@/lib/store/useCartStore";
 
 const NAV_LINKS = [
   { name: "Home", href: "/" },
@@ -33,6 +34,8 @@ export function Navbar() {
   const pathname = usePathname();
   const { data: session, isPending } = useSession();
   const { logout } = useAuth();
+  const cartItems = useCartStore(state => state.items);
+  const cartCount = cartItems.length;
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 20);
@@ -134,11 +137,28 @@ export function Navbar() {
           </Button>
         ) : null}
 
+        {/* Cart Icon */}
+        <Link href="/checkout" className="relative group">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-secondary/10 transition-colors">
+            <ShoppingCart className="w-5 h-5 text-foreground/70 group-hover:text-secondary transition-colors" />
+            {cartCount > 0 && (
+              <motion.span
+                key={cartCount}
+                initial={{ scale: 0.5 }}
+                animate={{ scale: 1 }}
+                className="absolute -top-1 -right-1 w-4.5 h-4.5 min-w-[1.1rem] text-[9px] font-black bg-primary text-white rounded-full flex items-center justify-center leading-none px-0.5"
+              >
+                {cartCount > 9 ? "9+" : cartCount}
+              </motion.span>
+            )}
+          </div>
+        </Link>
+
         <Button
           asChild
           className="bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-sm px-6 h-9 rounded-lg shadow-sm hover:shadow-[0_4px_14px_hsl(12_92%_50%_/_0.4)] transition-all"
         >
-          <Link href="/book">Book Now →</Link>
+          <Link href="/activities">Book Now →</Link>
         </Button>
       </nav>
 
@@ -218,7 +238,7 @@ export function Navbar() {
                 className="mt-4"
               >
                 <Button className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-lg h-12" asChild>
-                  <Link href="/book">Book Now</Link>
+                  <Link href="/activities">Book Now</Link>
                 </Button>
               </motion.div>
             </nav>

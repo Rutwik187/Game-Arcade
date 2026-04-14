@@ -71,6 +71,29 @@ export const gamePricing = pgTable("game_pricing", {
   updatedAt:       timestamp("updated_at").defaultNow().notNull(),
 })
 
+// ─── ORDERS (groups bookings from a single checkout) ──────────────────────
+
+export const orders = pgTable("orders", {
+  id:              uuid("id").primaryKey().defaultRandom(),
+  orderCode:       text("order_code").notNull().unique(),  // "HO-ORD-XXXXXXXX"
+
+  userId:          text("user_id"),
+  customerName:    text("customer_name").notNull(),
+  customerEmail:   text("customer_email").notNull(),
+  customerPhone:   text("customer_phone").notNull(),
+
+  subtotal:        decimal("subtotal",        { precision: 10, scale: 2 }).notNull(),
+  couponCode:      text("coupon_code"),
+  couponDiscount:  decimal("coupon_discount", { precision: 10, scale: 2 }).default("0"),
+  giftCardCode:    text("gift_card_code"),
+  giftCardDiscount:decimal("gift_card_discount",{ precision: 10, scale: 2 }).default("0"),
+  totalAmount:     decimal("total_amount",    { precision: 10, scale: 2 }).notNull(),
+
+  status:          text("status").default("pending").notNull(), // pending | paid | failed
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
+})
+
 // ─── BOOKINGS ─────────────────────────────────────────────────────────────────
 
 export const bookings = pgTable("bookings", {
@@ -82,6 +105,7 @@ export const bookings = pgTable("bookings", {
     .references(() => activities.id),
   pricingOptionId: uuid("pricing_option_id").notNull()
     .references(() => gamePricing.id),
+  orderId:        uuid("order_id").references(() => orders.id),
   selectedOption: text("selected_option").notNull(),        // Snapshot string
   bookingDate:    text("booking_date").notNull(),           // "YYYY-MM-DD"
 
@@ -123,8 +147,10 @@ export const bookings = pgTable("bookings", {
 
 export const payments = pgTable("payments", {
   id:                  uuid("id").primaryKey().defaultRandom(),
-  bookingId:           uuid("booking_id").notNull()
+  bookingId:           uuid("booking_id")
     .references(() => bookings.id, { onDelete: "cascade" }),
+  orderId:             uuid("order_id")
+    .references(() => orders.id, { onDelete: "cascade" }),
 
   razorpayOrderId:     text("razorpay_order_id"),
   razorpayPaymentId:   text("razorpay_payment_id"),
@@ -252,8 +278,19 @@ export const gamePricingRelations = relations(gamePricing, ({ one }) => ({
 export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   activity:      one(activities, { fields: [bookings.activityId], references: [activities.id] }),
   pricingOption: one(gamePricing,  { fields: [bookings.pricingOptionId], references: [gamePricing.id] }),
+  order:         one(orders,      { fields: [bookings.orderId], references: [orders.id] }),
   payment:       one(payments,   { fields: [bookings.id],         references: [payments.bookingId] }),
   giftCardTransactions: many(giftCardTransactions),
+}))
+
+export const ordersRelations = relations(orders, ({ many }) => ({
+  bookings: many(bookings),
+  payments: many(payments),
+}))
+
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  booking: one(bookings, { fields: [payments.bookingId], references: [bookings.id] }),
+  order:   one(orders,   { fields: [payments.orderId], references: [orders.id] }),
 }))
 
 export const giftCardsRelations = relations(giftCards, ({ many }) => ({

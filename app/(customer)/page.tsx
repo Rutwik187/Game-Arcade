@@ -542,7 +542,7 @@ export default function HomePage() {
                   asChild
                   className="bg-primary text-white hover:bg-primary/90 font-display tracking-widest text-xl px-14 h-20 rounded-2xl shadow-[0_12px_40px_hsl(12_92%_50%_/_0.4)] hover:-translate-y-1.5 transition-all duration-300"
                 >
-                  <Link href="/book" className="flex items-center gap-3">BOOK NOW <ArrowRight className="w-6 h-6" /></Link>
+                  <Link href="/activities" className="flex items-center gap-3">BOOK NOW <ArrowRight className="w-6 h-6" /></Link>
                 </Button>
                 <Button
                   asChild

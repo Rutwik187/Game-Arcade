@@ -38,18 +38,18 @@ export function useCreateBooking() {
 
 // ─── GET SINGLE BOOKING ──────────────────────────────────────────────────────
 export function useBooking(id: string) {
-  return useQuery({
+  return useQuery<BookingItem>({
     queryKey: queryKeys.booking(id),
-    queryFn:  () => api.get<BookingItem>(`/api/bookings/${id}`),
+    queryFn:  () => api.get(`/api/bookings/${id}`) as Promise<any>,
     enabled:  !!id,
   })
 }
 
 // ─── GET USER BOOKINGS LIST ──────────────────────────────────────────────────
 export function useUserBookings() {
-  return useQuery({
+  return useQuery<BookingItem[]>({
     queryKey: queryKeys.userBookings(),
-    queryFn:  () => api.get<BookingItem[]>("/api/bookings"),
+    queryFn:  () => api.get("/api/bookings") as Promise<any>,
   })
 }
 

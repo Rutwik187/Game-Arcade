@@ -11,7 +11,9 @@ import { useActivity } from "@/lib/hooks/use-activities";
 
 export default function ActivityPage() {
   const { slug } = useParams();
-  const { data: activity, isLoading } = useActivity(slug as string);
+  const { data: activityRaw, isLoading } = useActivity(slug as string);
+  // useActivity returns the full activity object with gamePricing nested
+  const activity = activityRaw as any;
 
   if (isLoading) {
     return (
@@ -106,7 +108,7 @@ export default function ActivityPage() {
             </div>
 
             {/* Pricing Table */}
-            {act.pricing && act.pricing.length > 0 && (
+            {act.gamePricing && act.gamePricing.length > 0 && (
               <div className="space-y-4">
                 <h3 className="font-display text-3xl uppercase flex items-center gap-2 text-foreground">
                   <FileText className="w-6 h-6 text-secondary" />
@@ -116,15 +118,15 @@ export default function ActivityPage() {
                   <Table>
                     <TableHeader className="bg-background-secondary">
                       <TableRow className="border-border/60 hover:bg-transparent">
-                        <TableHead className="text-foreground font-body uppercase text-xs tracking-widest py-4 font-bold">Timing</TableHead>
+                        <TableHead className="text-foreground font-body uppercase text-xs tracking-widest py-4 font-bold">Package</TableHead>
                         <TableHead className="text-foreground font-body uppercase text-xs tracking-widest py-4 text-center font-bold">Day Type</TableHead>
                         <TableHead className="text-foreground font-body uppercase text-xs tracking-widest py-4 text-right font-bold">Price</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {act.pricing.map((p: any) => (
+                      {act.gamePricing.map((p: any) => (
                         <TableRow key={p.id} className="border-border/40 hover:bg-secondary/5 transition-colors">
-                          <TableCell className="font-body text-foreground py-4 font-semibold">{p.label} <span className="text-foreground-muted font-normal ml-1">({p.startTime}-{p.endTime})</span></TableCell>
+                          <TableCell className="font-body text-foreground py-4 font-semibold">{p.label}</TableCell>
                           <TableCell className="font-body text-foreground-muted py-4 text-center uppercase text-xs tracking-widest">
                             <span className="bg-background-secondary px-2 py-1 rounded border border-border/40">{p.dayType}</span>
                           </TableCell>

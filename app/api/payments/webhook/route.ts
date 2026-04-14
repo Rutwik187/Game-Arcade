@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { payments, bookings } from "@/lib/db/app-schema"
+import { payments, bookings, orders } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { eq } from "drizzle-orm"
 import crypto from "crypto"
@@ -28,23 +28,46 @@ export async function POST(req: Request) {
     const event = JSON.parse(rawBody)
     const payload = event.payload.payment.entity
     const bookingId = payload.notes.bookingId
+    const orderId = payload.notes.orderId
 
     if (event.event === "payment.captured") {
-      console.log(`Payment captured for booking: ${bookingId}`)
+      console.log(`Payment captured for ${orderId ? `order: ${orderId}` : `booking: ${bookingId}`}`)
 
-      // Update payment record
-      await db.update(payments).set({
-        status: "paid",
-        razorpayPaymentId: payload.id,
-        updatedAt: new Date(),
-      }).where(eq(payments.razorpayOrderId, payload.order_id))
+      if (orderId) {
+        // Update payment record for order
+        await db.update(payments).set({
+          status: "paid",
+          razorpayPaymentId: payload.id,
+          updatedAt: new Date(),
+        }).where(eq(payments.razorpayOrderId, payload.order_id))
 
-      // Update booking to confirmed if payment is successful
-      await db.update(bookings).set({
-        paymentStatus: "paid",
-        status: "confirmed", // Auto-confirm on payment
-        updatedAt: new Date(),
-      }).where(eq(bookings.id, bookingId))
+        // Update Order status
+        await db.update(orders).set({
+          status: "paid",
+          updatedAt: new Date(),
+        }).where(eq(orders.id, orderId))
+
+        // Update all bookings in order
+        await db.update(bookings).set({
+          paymentStatus: "paid",
+          status: "confirmed",
+          updatedAt: new Date(),
+        }).where(eq(bookings.orderId, orderId))
+      } else if (bookingId) {
+        // Update payment record for individual booking
+        await db.update(payments).set({
+          status: "paid",
+          razorpayPaymentId: payload.id,
+          updatedAt: new Date(),
+        }).where(eq(payments.razorpayOrderId, payload.order_id))
+
+        // Update booking status
+        await db.update(bookings).set({
+          paymentStatus: "paid",
+          status: "confirmed",
+          updatedAt: new Date(),
+        }).where(eq(bookings.id, bookingId))
+      }
     }
 
     return apiSuccess({ received: true })

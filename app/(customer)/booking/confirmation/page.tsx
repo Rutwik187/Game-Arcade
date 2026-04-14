@@ -14,17 +14,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { QRDisplay } from "@/components/common/qr-display";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useBooking } from "@/lib/hooks/use-bookings";
+import { useOrder } from "@/lib/hooks/use-orders";
 
 function ConfirmationContent() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  const { data: booking, isLoading, error } = useBooking(id || "");
+  const orderId = searchParams.get("orderId");
+  
+  const { data: booking, isLoading: isLoadingBooking, error: errorBooking } = useBooking(id || "");
+  const { data: order, isLoading: isLoadingOrder, error: errorOrder } = useOrder(orderId || "");
 
-  const handleCopy = () => {
-    if (id) {
-      navigator.clipboard.writeText(id);
-      toast.success("Booking ID copied to clipboard");
-    }
+  const isLoading = isLoadingBooking || isLoadingOrder;
+  const error = id ? errorBooking : orderId ? errorOrder : new Error("No ID provided");
+
+  const handleCopy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success("ID copied to clipboard");
   };
 
   if (isLoading) {
@@ -35,13 +40,13 @@ function ConfirmationContent() {
     );
   }
 
-  if (error || !booking) {
+  if (error || (!booking && !order)) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-hero px-6 text-center">
         <AlertCircle className="w-16 h-16 text-destructive mb-4" />
-        <h1 className="font-display font-black text-3xl uppercase text-foreground mb-2">Booking Not Found</h1>
+        <h1 className="font-display font-black text-3xl uppercase text-foreground mb-2">Order Not Found</h1>
         <p className="font-body text-muted-foreground max-w-sm mb-8">
-          We couldn't retrieve your booking details. Please check your email or contact support.
+          We couldn't retrieve your details. Please check your email or contact support.
         </p>
         <Button asChild variant="cta">
           <Link href="/">RETURN HOME</Link>
@@ -50,11 +55,12 @@ function ConfirmationContent() {
     );
   }
 
-  const b = booking as any;
+  const items = order ? order.bookings : [booking as any];
+  const displayId = orderId || id || "";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-hero py-12 px-6">
-      <div className="max-w-xl w-full">
+      <div className="max-w-2xl w-full">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -74,62 +80,71 @@ function ConfirmationContent() {
 
           <h1 className="font-display font-black text-4xl uppercase text-foreground">You're All Set!</h1>
           <p className="font-body text-muted-foreground mt-2 max-w-sm mx-auto">
-            Check your inbox — your pass is waiting. See you on the track.
+            Check your inbox — your passes are waiting. See you on the track.
           </p>
 
-          <div className="my-10">
-            <QRDisplay value={b.id} size={220} />
-          </div>
-
-          <Card className="w-full bg-background-elevated border-border/10 mb-8">
-            <CardContent className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <span className="font-display text-sm uppercase tracking-widest text-muted-foreground">Booking ID</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg text-foreground font-bold bg-background px-3 py-1 rounded border border-border/20 tracking-wider">
-                    {b.id}
-                  </span>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" onClick={handleCopy} className="text-muted-foreground hover:text-primary shrink-0">
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent className="bg-background border-border font-body text-xs">Copy</TooltipContent>
-                  </Tooltip>
-                </div>
+          <div className="my-8 w-full">
+            <div className="flex justify-between items-center mb-6 bg-background-elevated p-4 rounded-xl border border-border/10">
+              <span className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Order Reference</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-base text-foreground font-bold tracking-wider">
+                  {order?.orderCode || booking?.bookingCode || displayId}
+                </span>
+                <Button variant="ghost" size="icon" onClick={() => handleCopy(order?.orderCode || booking?.bookingCode || displayId)} className="text-muted-foreground hover:text-primary shrink-0">
+                  <Copy className="w-4 h-4" />
+                </Button>
               </div>
+            </div>
 
-              <div className="space-y-3 pt-4 border-t border-border/10 text-left">
-                <div className="flex justify-between font-body text-sm text-foreground">
-                  <span className="text-muted-foreground">Activity</span>
-                  <span className="font-bold">{b.activity?.name}</span>
-                </div>
-                <div className="flex justify-between font-body text-sm text-foreground">
-                  <span className="text-muted-foreground">Date & Time</span>
-                  <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")} • {b.pricingOption?.label}</span>
-                </div>
-                <div className="flex justify-between font-body text-sm text-foreground">
-                  <span className="text-muted-foreground">Players</span>
-                  <span className="font-bold">{b.playerCount} Guests</span>
-                </div>
-                <div className="flex justify-between font-body text-sm text-foreground">
-                  <span className="text-muted-foreground">Status</span>
-                  <Badge variant={b.status === "confirmed" ? "confirmed" : "pending"} className="uppercase text-[10px]">{b.status}</Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            <div className="space-y-6">
+              {items.map((b: any, index: number) => (
+                <Card key={b.id} className="w-full bg-background-elevated border-border/10 overflow-hidden text-left">
+                  <div className="flex flex-col md:flex-row">
+                    <div className="p-6 md:p-8 flex-1">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <Badge variant={b.status === "confirmed" ? "confirmed" : "pending"} className="uppercase text-[10px] mb-2">
+                            {b.status}
+                          </Badge>
+                          <h3 className="font-display font-black text-xl uppercase text-foreground">{b.activity?.name}</h3>
+                        </div>
+                        <span className="font-mono text-xs text-muted-foreground bg-background px-2 py-1 rounded">
+                          #{b.bookingCode}
+                        </span>
+                      </div>
+                      
+                      <div className="space-y-2 mb-6">
+                        <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Date</span>
+                          <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
+                        </div>
+                        <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Package</span>
+                          <span className="font-bold">{b.pricingOption?.label}</span>
+                        </div>
+                        <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Guests</span>
+                          <span className="font-bold">{b.playerCount}</span>
+                        </div>
+                      </div>
 
-          <div className="grid grid-cols-2 gap-4 w-full">
-            <Button variant="outline" size="lg" className="w-full">
-              <Download className="w-4 h-4 mr-2" />
-              DOWNLOAD
-            </Button>
-            <Button variant="outline" size="lg" className="w-full">
-              <Share2 className="w-4 h-4 mr-2" />
-              SHARE
-            </Button>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" className="h-8 text-[10px] tracking-widest uppercase">
+                          <Download className="w-3 h-3 mr-1" /> PDF
+                        </Button>
+                        <Button variant="outline" size="sm" className="h-8 text-[10px] tracking-widest uppercase">
+                          <Share2 className="w-3 h-3 mr-1" /> Share
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white p-6 flex items-center justify-center border-t md:border-t-0 md:border-l border-border/10 shrink-0">
+                      <QRDisplay value={b.id} size={140} />
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
           </div>
 
           <Button variant="ghost" size="lg" className="mt-8 text-muted-foreground hover:text-foreground hover:bg-transparent" asChild>

@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Minus, Plus } from "lucide-react";
+import { Calendar as CalendarIcon, Minus, Plus, ShoppingCart, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -12,14 +13,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ActivityProps } from "@/components/activity/activity-card";
 
 import { useActivityPricing } from "@/lib/hooks/use-pricing";
-import { useBookingStore } from "@/lib/store/useBookingStore";
+import { useCartStore } from "@/lib/store/useCartStore";
 
 export function BookingWidget({ activity }: { activity: ActivityProps }) {
   const router = useRouter();
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [selectedOptionId, setSelectedOptionId] = React.useState<string | null>(null);
   const [players, setPlayers] = React.useState(1);
-  const setActivityDetails = useBookingStore((state) => state.setActivityDetails);
+  const [justAdded, setJustAdded] = React.useState(false);
+  const cart = useCartStore();
 
   const { data: pricingData, isLoading: isLoadingPricing } = useActivityPricing(activity.slug);
   const pricingOptions = (pricingData as any) || [];
@@ -37,18 +39,33 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
   const unitPrice = selectedOption ? Number(selectedOption.price) : 0;
   const total = isPerPerson ? unitPrice * players : unitPrice;
 
-  const handleBook = () => {
+  const handleAddToCart = () => {
     if (!date || !selectedOptionId || !selectedOption) return;
     
-    // Construct search params
-    const params = new URLSearchParams({
+    cart.addItem({
       activityId: activity.id,
-      date: format(date, "yyyy-MM-dd"),
-      packageId: selectedOptionId,
-      players: players.toString()
+      activityName: activity.title,
+      pricingOptionId: selectedOptionId,
+      pricingLabel: selectedOption.label,
+      pricingType: selectedOption.pricingType as any,
+      unitPrice,
+      players: isPerPerson ? players : 1,
+      date,
     });
 
-    router.push(`/book?${params.toString()}`);
+    setJustAdded(true);
+    toast.success(`${activity.title} added to cart!`, {
+      action: {
+        label: "View Cart",
+        onClick: () => router.push("/book"),
+      },
+    });
+    setTimeout(() => setJustAdded(false), 2000);
+  };
+
+  const handleCheckout = () => {
+    handleAddToCart();
+    router.push("/checkout");
   };
 
   return (
@@ -78,13 +95,6 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                 onSelect={(newDate) => setDate(newDate)}
                 disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 initialFocus
-                ClassNames={{
-                  day_selected: "bg-secondary text-white hover:bg-secondary hover:text-white focus:bg-secondary focus:text-white",
-                  day_today: "border border-secondary text-secondary font-bold",
-                  day_outside: "text-foreground-muted opacity-30",
-                  nav_button: "text-foreground hover:text-secondary",
-                  caption: "font-display uppercase tracking-wider font-bold text-foreground",
-                }}
               />
             </PopoverContent>
           </Popover>
@@ -172,14 +182,36 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
               </span>
             </div>
           </div>
-          <Button
-            size="xl"
-            className="w-full bg-secondary hover:bg-secondary/90 text-white font-display tracking-wider text-lg h-14 rounded-xl shadow-md hover:shadow-[0_4px_14px_hsl(218_90%_50%_/_0.4)] transition-all"
-            disabled={!date || !selectedOptionId || isLoadingPricing}
-            onClick={handleBook}
-          >
-            CONTINUE TO BOOK &rarr;
-          </Button>
+
+          <div className="flex flex-col gap-2">
+            <Button
+              size="xl"
+              className="w-full bg-secondary hover:bg-secondary/90 text-white font-display tracking-wider text-lg h-14 rounded-xl shadow-md hover:shadow-[0_4px_14px_hsl(218_90%_50%_/_0.4)] transition-all"
+              disabled={!date || !selectedOptionId || isLoadingPricing}
+              onClick={handleAddToCart}
+            >
+              {justAdded ? (
+                <>
+                  <CheckCircle2 className="w-5 h-5 mr-2" />
+                  ADDED TO CART!
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-5 h-5 mr-2" />
+                  ADD TO CART
+                </>
+              )}
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full h-11 rounded-xl font-display tracking-wider text-sm border-secondary/20 text-secondary hover:bg-secondary/5"
+              disabled={!date || !selectedOptionId || isLoadingPricing}
+              onClick={handleCheckout}
+            >
+              BOOK NOW →
+            </Button>
+          </div>
         </div>
       </div>
     </div>

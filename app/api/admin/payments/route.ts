@@ -26,9 +26,10 @@ export async function GET(req: Request) {
       orderBy: [desc(payments.createdAt)],
     })
 
-    // Enrich with booking info
+    // Enrich with booking info (bookingId may be null for order-level payments)
     const enriched = await Promise.all(
       data.map(async (p) => {
+        if (!p.bookingId) return { ...p, booking: null };
         const booking = await db.query.bookings.findFirst({
           where: eq(bookings.id, p.bookingId),
           columns: {
