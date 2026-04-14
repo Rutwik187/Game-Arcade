@@ -35,18 +35,18 @@ export default function ActivityPage() {
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header Banner */}
       <div className="h-[40vh] w-full relative">
-        {/* Background dark with red accent */}
-        <div className="absolute inset-0 bg-foreground overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-transparent mix-blend-multiply" />
-          <div className="absolute inset-0 sport-texture opacity-20" />
+        {/* Background dark with secondary blue accent */}
+        <div className="absolute inset-0 bg-[#0A1220] overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-secondary/30 to-transparent mix-blend-multiply" />
+          <div className="absolute inset-0 sport-texture opacity-[0.03]" />
           {act.image && (
             <Image src={act.image} alt={act.name} fill unoptimized className="object-cover opacity-60 mix-blend-overlay" />
           )}
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
         </div>
         <div className="max-w-7xl mx-auto px-6 h-full flex items-end pb-8 relative z-10">
-          <div className="bg-white px-4 py-2 rounded-lg font-stat font-bold text-sm border-l-4 border-primary shadow-lg inline-flex items-center gap-2">
-            <Flame className="w-4 h-4 text-primary" /> {act.difficulty} Level
+          <div className="bg-white px-4 py-2 rounded-lg font-stat font-bold text-sm border-l-4 border-secondary shadow-lg inline-flex items-center gap-2">
+            <Flame className="w-4 h-4 text-secondary" /> {act.difficulty} Level
           </div>
         </div>
       </div>
@@ -63,13 +63,13 @@ export default function ActivityPage() {
               </h1>
 
               <div className="flex gap-4 flex-wrap mt-6">
-                <div className="flex items-center gap-2 bg-white border border-border/80 px-4 py-2.5 rounded-xl shadow-sm">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Users className="w-4 h-4 text-primary" />
+                <div className="flex items-center gap-2 bg-white border border-secondary/10 px-4 py-2.5 rounded-xl shadow-sm">
+                  <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                    <Users className="w-4 h-4 text-secondary" />
                   </div>
                   <div>
-                    <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Age Limit</p>
-                    <p className="font-stat font-bold text-sm leading-none">{act.minAge}+ Years</p>
+                    <p className="font-body text-[10px] uppercase tracking-widest text-foreground-muted">Age Limit</p>
+                    <p className="font-stat font-bold text-sm leading-none text-foreground">{act.minAge}+ Years</p>
                   </div>
                 </div>
 
@@ -109,7 +109,7 @@ export default function ActivityPage() {
             {act.pricing && act.pricing.length > 0 && (
               <div className="space-y-4">
                 <h3 className="font-display text-3xl uppercase flex items-center gap-2 text-foreground">
-                  <FileText className="w-6 h-6 text-primary" />
+                  <FileText className="w-6 h-6 text-secondary" />
                   PRICING LAYOUT
                 </h3>
                 <div className="card-sporty overflow-hidden">
@@ -123,12 +123,12 @@ export default function ActivityPage() {
                     </TableHeader>
                     <TableBody>
                       {act.pricing.map((p: any) => (
-                        <TableRow key={p.id} className="border-border/40 hover:bg-[hsl(0_0%_98%)] transition-colors">
-                          <TableCell className="font-body text-foreground py-4 font-semibold">{p.label} <span className="text-muted-foreground font-normal ml-1">({p.startTime}-{p.endTime})</span></TableCell>
-                          <TableCell className="font-body text-muted-foreground py-4 text-center uppercase text-xs tracking-widest">
-                            <span className="bg-muted px-2 py-1 rounded border border-border/40">{p.dayType}</span>
+                        <TableRow key={p.id} className="border-border/40 hover:bg-secondary/5 transition-colors">
+                          <TableCell className="font-body text-foreground py-4 font-semibold">{p.label} <span className="text-foreground-muted font-normal ml-1">({p.startTime}-{p.endTime})</span></TableCell>
+                          <TableCell className="font-body text-foreground-muted py-4 text-center uppercase text-xs tracking-widest">
+                            <span className="bg-background-secondary px-2 py-1 rounded border border-border/40">{p.dayType}</span>
                           </TableCell>
-                          <TableCell className="font-stat text-primary text-xl font-bold text-right pt-5">₹{p.price}</TableCell>
+                          <TableCell className="font-stat text-secondary text-xl font-bold text-right pt-5">₹{p.price}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -145,15 +145,15 @@ export default function ActivityPage() {
               </h3>
               <Accordion type="single" collapsible className="w-full card-sporty p-2">
                 <AccordionItem value="rules" className="border-b border-border/40 px-4">
-                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-primary hover:no-underline py-4">
+                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
                     Safety Rules
                   </AccordionTrigger>
-                  <AccordionContent className="font-body text-muted-foreground whitespace-pre-wrap pb-4 leading-relaxed">
+                  <AccordionContent className="font-body text-foreground-muted whitespace-pre-wrap pb-4 leading-relaxed">
                     {act.rules}
                   </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="capacity" className="border-0 px-4">
-                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-primary hover:no-underline py-4">
+                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
                     Player Capacity
                   </AccordionTrigger>
                   <AccordionContent className="font-body text-muted-foreground pb-4">

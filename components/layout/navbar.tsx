@@ -48,8 +48,8 @@ export function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 transition-shadow duration-300",
         scrolled
-          ? "bg-white/95 backdrop-blur-xl border-b border-border/80 shadow-sm"
-          : "bg-white/80 backdrop-blur-lg border-b border-border/40"
+          ? "bg-[hsl(207_60%_98%/0.95)] backdrop-blur-xl border-b border-secondary/10 shadow-sm"
+          : "bg-white/60 backdrop-blur-lg border-b border-secondary/10"
       )}
       initial={false}
       animate={{ height: scrolled ? 60 : 76 }}
@@ -57,7 +57,7 @@ export function Navbar() {
     >
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+        <div className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm shadow-secondary/20">
           <Flame className="w-5 h-5 text-white fill-white" />
         </div>
         <span className="font-display text-2xl text-foreground tracking-wide leading-none">
@@ -76,15 +76,15 @@ export function Navbar() {
               className={cn(
                 "font-body text-[13px] font-600 uppercase tracking-wider transition-all py-1 relative",
                 isActive
-                  ? "text-primary font-bold"
-                  : "text-foreground-muted hover:text-foreground"
+                  ? "text-secondary font-bold"
+                  : "text-foreground/70 hover:text-secondary"
               )}
             >
               {link.name}
               {isActive && (
                 <motion.div
                   layoutId="nav-indicator"
-                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-secondary rounded-full"
                 />
               )}
             </Link>
@@ -95,7 +95,7 @@ export function Navbar() {
         {!isPending && session?.user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-primary/90 transition-colors outline-none shadow-sm">
+              <button className="w-9 h-9 rounded-full bg-secondary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-secondary/90 transition-colors outline-none shadow-sm shadow-secondary/10">
                 {initials}
               </button>
             </DropdownMenuTrigger>
@@ -129,7 +129,7 @@ export function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : !isPending ? (
-          <Button variant="outline" size="sm" asChild className="border-border/60 font-body font-semibold text-xs uppercase tracking-wider">
+          <Button variant="outline" size="sm" asChild className="border-secondary/20 hover:bg-secondary/5 font-body font-semibold text-xs uppercase tracking-wider text-secondary">
             <Link href="/login">Login</Link>
           </Button>
         ) : null}
@@ -167,8 +167,8 @@ export function Navbar() {
                       className={cn(
                         "text-2xl font-display tracking-wider border-l-4 pl-4 block py-1",
                         isActive
-                          ? "border-primary text-primary"
-                          : "border-transparent text-foreground hover:text-primary hover:border-primary/40"
+                          ? "border-secondary text-secondary"
+                          : "border-transparent text-foreground hover:text-secondary hover:border-secondary/40"
                       )}
                     >
                       {link.name}
@@ -205,7 +205,7 @@ export function Navbar() {
                 </>
               ) : (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.08 }}>
-                  <Link href="/login" className="text-2xl font-display tracking-wider border-l-4 border-primary pl-4 block py-1 text-primary">
+                  <Link href="/login" className="text-2xl font-display tracking-wider border-l-4 border-secondary pl-4 block py-1 text-secondary">
                     Login
                   </Link>
                 </motion.div>
@@ -218,7 +218,7 @@ export function Navbar() {
                 className="mt-4"
               >
                 <Button className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-lg h-12" asChild>
-                  <Link href="/book">Book Now →</Link>
+                  <Link href="/book">Book Now</Link>
                 </Button>
               </motion.div>
             </nav>

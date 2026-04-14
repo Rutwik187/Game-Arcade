@@ -17,24 +17,11 @@ export interface ActivityProps {
 }
 
 const accentMap: Record<string, { border: string; text: string; badge: string }> = {
-  default: { border: "border-primary", text: "text-primary", badge: "bg-primary" },
+  default: { border: "border-secondary", text: "text-secondary", badge: "bg-secondary" },
 };
 
 function getAccent(title: string) {
-  const lower = title.toLowerCase();
-  if (lower.includes("kart") || lower.includes("racing")) {
-    return { border: "border-primary", text: "text-primary", badge: "bg-primary" };
-  }
-  if (lower.includes("bowl")) {
-    return { border: "border-secondary", text: "text-secondary", badge: "bg-secondary" };
-  }
-  if (lower.includes("paint")) {
-    return { border: "border-[hsl(38_95%_52%)]", text: "text-[hsl(38_95%_52%)]", badge: "bg-[hsl(38_95%_52%)]" };
-  }
-  if (lower.includes("vr") || lower.includes("virtual")) {
-    return { border: "border-[hsl(270_80%_55%)]", text: "text-[hsl(270_80%_55%)]", badge: "bg-[hsl(270_80%_55%)]" };
-  }
-  return { border: "border-primary", text: "text-primary", badge: "bg-primary" };
+  return { border: "border-secondary", text: "text-secondary", badge: "bg-secondary" };
 }
 
 export function ActivityCard({ activity }: { activity: ActivityProps }) {

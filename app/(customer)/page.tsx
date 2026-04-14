@@ -192,7 +192,7 @@ export default function HomePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col w-full bg-white relative"
+      className="flex flex-col w-full bg-background relative"
       ref={timelineRef}
     >
       <HeroSection />
@@ -205,28 +205,28 @@ export default function HomePage() {
           animationNum={1}
           timelineRef={timelineRef}
           customVariants={revealVariants}
-          className="rounded-[3rem] overflow-hidden relative shadow-2xl border border-white/5"
+          className="rounded-[3rem] overflow-hidden relative shadow-2xl border border-secondary/10"
           style={{
-            background: "linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 60%, #301010 100%)"
+            background: "linear-gradient(135deg, #0A1220 0%, #101C2E 60%, #0E1A28 100%)"
           }}
         >
           {/* Pattern overlay */}
           <div className="absolute inset-0 sport-texture opacity-30 pointer-events-none" />
 
-          {/* Red glow accent */}
+          {/* Blue glow accent */}
           <div
-            className="absolute -right-20 -top-20 w-[600px] h-[600px] bg-primary/10 blur-[120px] rounded-full pointer-events-none"
+            className="absolute -right-20 -top-20 w-[600px] h-[600px] bg-secondary/15 blur-[120px] rounded-full pointer-events-none"
           />
 
           <div className="relative z-10 p-10 md:p-20 flex flex-col lg:flex-row gap-16 items-center">
             {/* Left Col: Info & Form */}
             <div className="flex-1 space-y-8">
               <div className="space-y-4">
-                <span className="bg-primary/20 text-primary border border-primary/30 text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-widest inline-flex items-center gap-2">
+                <span className="bg-secondary/20 text-secondary border border-secondary/30 text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-widest inline-flex items-center gap-2">
                   <Sparkles className="w-3 h-3" /> Limited Time Bonus Credits
                 </span>
                 <h2 className="font-display text-5xl md:text-[6rem] text-white tracking-tighter leading-[0.85] uppercase">
-                  GIFT THE <br /><span className="text-primary italic">THRILL</span>
+                  GIFT THE <br /><span className="text-secondary italic">THRILL</span>
                 </h2>
                 <p className="font-body text-white/60 max-w-lg text-lg leading-relaxed">
                   Fuel their adrenaline with an Octane Gift Pass. Valid for Go-Karting, Bowling, and Paintball. Instant delivery, infinite excitement.
@@ -413,24 +413,24 @@ export default function HomePage() {
       </section>
 
       {/* ── WHY CHOOSE US (Editorial Bento Layout) ── */}
-      <section className="py-32 bg-foreground relative overflow-hidden">
-        {/* Abstract dark tech aesthetic */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/20 via-foreground to-foreground pointer-events-none" />
-        <div className="absolute inset-0 sport-texture opacity-10 pointer-events-none" />
+      <section className="py-32 bg-background-secondary relative overflow-hidden">
+        {/* Abstract light sky aesthetic */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-secondary/5 via-background-secondary to-background-secondary pointer-events-none" />
+        <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row gap-12 justify-between items-end mb-16">
             <div className="space-y-6 max-w-2xl">
               <TimelineContent as="div" animationNum={2} timelineRef={timelineRef} customVariants={revealVariants} className="flex items-center gap-4">
-                <div className="h-px w-12 bg-primary" />
-                <span className="text-primary font-display tracking-[0.2em] uppercase text-sm font-bold">The High Octane Standard</span>
+                <div className="h-px w-12 bg-secondary" />
+                <span className="text-secondary font-display tracking-[0.2em] uppercase text-sm font-bold">The High Octane Standard</span>
               </TimelineContent>
-              <TimelineContent as="h2" animationNum={3} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-[5.5rem] text-white tracking-tight uppercase leading-[0.85]">
+              <TimelineContent as="h2" animationNum={3} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-[5.5rem] text-foreground tracking-tight uppercase leading-[0.85]">
                 ENGINEERED FOR <br className="hidden md:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/40">ADRENALINE</span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-secondary/40">ADRENALINE</span>
               </TimelineContent>
             </div>
-            <TimelineContent as="p" animationNum={4} timelineRef={timelineRef} customVariants={revealVariants} className="font-body text-white/50 text-lg md:max-w-sm leading-relaxed mb-2">
+            <TimelineContent as="p" animationNum={4} timelineRef={timelineRef} customVariants={revealVariants} className="font-body text-foreground-muted text-lg md:max-w-sm leading-relaxed mb-2">
               We don't do basic. Every track, lane, and combat zone is meticulously crafted to deliver a pulse-pounding, professional-grade experience.
             </TimelineContent>
           </div>
@@ -470,15 +470,15 @@ export default function HomePage() {
               animationNum={6}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="lg:col-span-4 row-span-1 relative rounded-[2rem] p-8 border border-white/10 bg-white/5 backdrop-blur-xl flex flex-col justify-between hover:bg-white/10 transition-colors"
+              className="lg:col-span-4 row-span-1 relative rounded-[2rem] p-8 border border-secondary/10 bg-white/60 backdrop-blur-xl flex flex-col justify-between hover:bg-white/90 transition-colors shadow-sm"
             >
               <div className="flex justify-between items-start">
-                <Flag className="w-8 h-8 text-blue-400" />
-                <span className="text-white/20 font-display text-5xl leading-none font-bold">02</span>
+                <Flag className="w-8 h-8 text-secondary" />
+                <span className="text-secondary/10 font-display text-5xl leading-none font-bold">02</span>
               </div>
               <div>
-                <h3 className="font-display text-2xl uppercase tracking-wide text-white mb-2">Pro-Level Track Masters</h3>
-                <p className="font-body text-sm text-white/60">
+                <h3 className="font-display text-2xl uppercase tracking-wide text-foreground mb-2">Pro-Level Track Masters</h3>
+                <p className="font-body text-sm text-foreground-muted">
                   Trained pit-crews and safety officials managing the chaos, ensuring you push the limits safely.
                 </p>
               </div>
@@ -502,7 +502,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h3 className="font-display text-2xl uppercase tracking-wide text-white mb-2">Zero Friction Booking</h3>
-                  <p className="font-body text-sm text-blue-100/70">
+                  <p className="font-body text-sm text-white/70">
                     Skip the lines entirely. Real-time availability, instant slot locking, and seamless check-in on arrival.
                   </p>
                 </div>
@@ -515,7 +515,7 @@ export default function HomePage() {
 
 
       {/* ── CTA BANNER ── */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-background">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <TimelineContent
             as="div"
@@ -525,7 +525,7 @@ export default function HomePage() {
             className="bg-foreground rounded-[3rem] py-20 px-8 relative overflow-hidden shadow-2xl"
           >
             <div className="absolute inset-0 sport-texture opacity-10" />
-            <div className="absolute top-[-50%] right-[-10%] w-[800px] h-[800px] bg-primary/20 blur-[100px] rounded-full pointer-events-none" />
+            <div className="absolute top-[-50%] right-[-10%] w-[800px] h-[800px] bg-secondary/15 blur-[100px] rounded-full pointer-events-none" />
 
             <div className="relative z-10 space-y-10">
               <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-full font-bold uppercase tracking-[0.2em] inline-flex">

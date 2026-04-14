@@ -49,7 +49,7 @@ const STEPS = ["Booking Details", "Guest & Payment"];
 function SectionLabel({ number, label }: { number: string; label: string }) {
   return (
     <div className="flex items-center gap-3 mb-6">
-      <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary text-primary-foreground font-display font-black text-[11px] shrink-0">
+      <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-secondary text-white font-display font-black text-[11px] shrink-0 shadow-sm shadow-secondary/20">
         {number}
       </span>
       <h2 className="font-display text-[14px] uppercase font-black tracking-widest text-foreground">
@@ -296,9 +296,9 @@ function BookingForm() {
         {/* ── Page Header ── */}
         <header className="mb-14">
           <h1 className="font-display font-black text-4xl md:text-5xl uppercase tracking-tighter text-foreground">
-            Secure Your <span className="text-primary">Session</span>
+            Secure Your <span className="text-secondary">Session</span>
           </h1>
-          <p className="font-body text-muted-foreground mt-3 max-w-md text-sm">
+          <p className="font-body text-foreground-muted mt-3 max-w-md text-sm">
             Ready for your next adventure? Follow the steps to confirm.
           </p>
         </header>
@@ -493,13 +493,13 @@ function Step1Details({
               <Button
                 variant="outline"
                 className={cn(
-                  "w-full justify-start font-display font-bold uppercase tracking-wider text-[11px] h-13 bg-background-elevated/40 border-border/12 hover:border-primary/40 rounded-xl shadow-none",
-                  !date && "text-muted-foreground"
+                  "w-full justify-start font-display font-bold uppercase tracking-wider text-[11px] h-13 bg-white border-secondary/20 hover:border-secondary/40 hover:bg-secondary/5 rounded-xl shadow-none",
+                  !date && "text-foreground-muted"
                 )}
               >
-                <CalendarIcon className="mr-3 h-3.5 w-3.5 text-primary shrink-0" />
+                <CalendarIcon className="mr-3 h-3.5 w-3.5 text-secondary shrink-0" />
                 {date ? format(date, "PPPP") : "Pick a date"}
-                <ChevronRight className="ml-auto w-3.5 h-3.5 text-muted-foreground/30" />
+                <ChevronRight className="ml-auto w-3.5 h-3.5 text-secondary/30" />
               </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -513,11 +513,11 @@ function Step1Details({
                 disabled={(date: any) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 initialFocus
                 classNames={{
-                  day_selected: "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary font-bold",
-                  day_today: "border border-primary text-primary font-bold",
-                  day_outside: "text-muted-foreground opacity-30",
-                  nav_button: "text-foreground hover:text-primary transition-colors",
-                  caption: "font-display uppercase tracking-widest font-black text-primary p-2",
+                  day_selected: "bg-secondary text-white hover:bg-secondary focus:bg-secondary font-bold",
+                  day_today: "border border-secondary text-secondary font-bold",
+                  day_outside: "text-foreground-muted opacity-30",
+                  nav_button: "text-foreground hover:text-secondary transition-colors",
+                  caption: "font-display uppercase tracking-widest font-black text-secondary p-2",
                 }}
               />
             </PopoverContent>
@@ -526,21 +526,21 @@ function Step1Details({
 
         {/* Players */}
         {isPerPerson && (
-          <div>
-            <SectionLabel number="" label="Players" />
-            <div className="flex items-center justify-between bg-background-elevated/40 border border-border/12 rounded-xl px-3 h-13">
+          <div className="space-y-4">
+            <SectionLabel number="02" label="Players" />
+            <div className="flex items-center justify-between bg-white border border-secondary/20 rounded-xl px-4 h-13">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setPlayers(Math.max(1, players - 1))}
                 disabled={players <= 1}
-                className="w-9 h-9 rounded-lg hover:bg-primary/10 hover:text-primary"
+                className="w-9 h-9 rounded-lg hover:bg-secondary/10 hover:text-secondary"
               >
                 <Minus className="w-3.5 h-3.5" />
               </Button>
               <div className="flex flex-col items-center">
-                <span className="font-stat text-2xl font-black tabular-nums leading-none">{players}</span>
-                <span className="text-[8px] uppercase font-black text-muted-foreground/50 tracking-wider mt-0.5">
+                <span className="font-stat text-2xl font-black tabular-nums leading-none text-secondary">{players}</span>
+                <span className="text-[8px] uppercase font-black text-foreground-muted/50 tracking-wider mt-0.5">
                   {players === 1 ? "Player" : "Players"}
                 </span>
               </div>
@@ -548,7 +548,7 @@ function Step1Details({
                 variant="ghost"
                 size="icon"
                 onClick={() => setPlayers(Math.min(20, players + 1))}
-                className="w-9 h-9 rounded-lg hover:bg-primary/10 hover:text-primary"
+                className="w-9 h-9 rounded-lg hover:bg-secondary/10 hover:text-secondary"
               >
                 <Plus className="w-3.5 h-3.5" />
               </Button>
@@ -662,7 +662,7 @@ function Step2Guest({ guest, setGuest }: any) {
               <Input
                 type={f.type}
                 placeholder={f.placeholder}
-                className="h-12 bg-background-elevated/40 border-border/12 rounded-xl font-body text-sm font-medium focus:ring-primary/20 focus:border-primary/40 transition-colors placeholder:text-muted-foreground/30"
+                className="h-12 bg-white border-secondary/20 rounded-xl font-body text-sm font-medium focus:ring-secondary/20 focus:border-secondary/40 transition-colors placeholder:text-foreground-muted/30"
                 value={(guest as any)[f.id]}
                 onChange={(e: any) => handleChange(f.id, e.target.value)}
               />
@@ -672,14 +672,14 @@ function Step2Guest({ guest, setGuest }: any) {
       </section>
 
       {/* Safety notice */}
-      <section className="rounded-2xl bg-primary/[0.04] border border-primary/10 p-7">
+      <section className="rounded-2xl bg-secondary/[0.04] border border-secondary/10 p-7">
         <div className="flex items-center gap-2.5 mb-4">
-          <ShieldCheck className="w-4.5 h-4.5 text-primary shrink-0" />
+          <ShieldCheck className="w-4.5 h-4.5 text-secondary shrink-0" />
           <h3 className="font-display text-[10px] uppercase font-black tracking-[0.2em] text-foreground">
             Safety Acknowledgement
           </h3>
         </div>
-        <p className="font-body text-[11px] text-muted-foreground leading-relaxed">
+        <p className="font-body text-[11px] text-foreground-muted leading-relaxed">
           By completing this booking, you confirm all participants meet the age and physical requirements
           for the selected activity. Safety instructions must be followed at all times. Failure to comply
           may result in removal without refund.
@@ -715,17 +715,17 @@ function ActivityCard({
           <h3 className="font-display text-sm font-black uppercase tracking-tight text-foreground">
             {activity.name}
           </h3>
-          <p className="text-[9px] uppercase font-bold text-muted-foreground/40 tracking-widest mt-0.5">
+          <p className="text-[9px] uppercase font-bold text-foreground-muted/40 tracking-widest mt-0.5">
             Activity
           </p>
         </div>
         <div
           className={cn(
             "w-5 h-5 rounded-full border flex items-center justify-center transition-all",
-            isSelected ? "border-primary bg-primary" : "border-border/30 bg-transparent"
+            isSelected ? "border-secondary bg-secondary" : "border-secondary/30 bg-transparent"
           )}
         >
-          {isSelected && <CheckCircle2 className="w-3 h-3 text-primary-foreground" />}
+          {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
         </div>
       </div>
     </button>
@@ -753,20 +753,20 @@ function PackageCard({
     >
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <span className="font-display text-[10px] uppercase tracking-widest text-muted-foreground/50 font-black">
+          <span className="font-display text-[10px] uppercase tracking-widest text-foreground-muted/50 font-black">
             {pkg.label}
           </span>
           <div className="flex items-baseline gap-1">
             <span
               className={cn(
                 "font-stat text-3xl font-black tabular-nums transition-colors",
-                isSelected ? "text-primary" : "text-foreground"
+                isSelected ? "text-secondary" : "text-foreground"
               )}
             >
               ₹{Math.round(pkg.price)}
             </span>
             {pkg.pricingType === "per_person" && (
-              <span className="text-[10px] text-muted-foreground/40 uppercase font-black">
+              <span className="text-[10px] text-foreground-muted/40 uppercase font-black">
                 / player
               </span>
             )}
@@ -776,10 +776,10 @@ function PackageCard({
         <div
           className={cn(
             "w-5 h-5 rounded-full border flex items-center justify-center transition-all",
-            isSelected ? "border-primary bg-primary shadow-sm shadow-primary/20" : "border-border/30 bg-transparent"
+            isSelected ? "border-secondary bg-secondary shadow-sm shadow-secondary/20" : "border-secondary/30 bg-transparent"
           )}
         >
-          {isSelected && <CheckCircle2 className="w-3 h-3 text-primary-foreground" />}
+          {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
         </div>
       </div>
     </button>
@@ -880,7 +880,7 @@ function OrderSummaryCard({
     <Card className="overflow-hidden border-border/10 bg-background-elevated/20 shadow-none rounded-xl">
       <div className="p-6 space-y-6">
         <h3 className="font-display text-[11px] uppercase font-black text-foreground tracking-widest flex items-center gap-2">
-          <ShoppingCart className="w-3.5 h-3.5 text-primary" />
+          <ShoppingCart className="w-3.5 h-3.5 text-secondary" />
           Order Summary
         </h3>
 
@@ -903,11 +903,11 @@ function OrderSummaryCard({
                   </p>
                   <p className="text-[11px] font-bold">{format(date!, "MMM d")}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-background/40 border border-border/5 text-center">
-                  <p className="text-[8px] uppercase text-muted-foreground/40 tracking-widest mb-1">
+                <div className="p-3 rounded-xl bg-background-secondary border border-secondary/10 text-center">
+                  <p className="text-[8px] uppercase text-foreground-muted/40 tracking-widest mb-1">
                     Package
                   </p>
-                  <p className="text-[10px] font-black text-primary uppercase truncate px-1">
+                  <p className="text-[10px] font-black text-secondary uppercase truncate px-1">
                     {selectedPricingOption?.label}
                   </p>
                 </div>
@@ -962,7 +962,7 @@ export default function BookPage() {
     <React.Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+          <Loader2 className="w-10 h-10 text-secondary animate-spin" />
         </div>
       }
     >

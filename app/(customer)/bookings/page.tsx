@@ -20,7 +20,7 @@ export default function UserBookingsPage() {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        <Loader2 className="w-10 h-10 animate-spin text-secondary" />
       </div>
     );
   }
@@ -32,20 +32,20 @@ export default function UserBookingsPage() {
           <h1 className="font-display text-4xl font-black uppercase tracking-tight text-foreground">My Bookings</h1>
           <p className="font-body text-muted-foreground mt-2">Manage your upcoming sessions and view past experiences.</p>
         </div>
-        <Button asChild variant="cta">
+        <Button asChild className="bg-secondary hover:bg-secondary/90 text-white font-display tracking-widest text-[11px] h-12 px-8 rounded-xl shadow-lg shadow-secondary/20 transition-all hover:-translate-y-0.5">
            <Link href="/book">BOOK NEW ACTIVITY</Link>
         </Button>
       </div>
 
       {bookings.length === 0 ? (
-        <Card className="bg-background-secondary border-dashed border-2 border-border/20 p-12 text-center">
+        <Card className="bg-white border-dashed border-2 border-secondary/20 p-12 text-center rounded-3xl shadow-sm">
           <CardContent className="space-y-4">
-             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                <Ticket className="w-8 h-8 text-primary" />
+             <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto">
+                <Ticket className="w-8 h-8 text-secondary" />
              </div>
-             <h3 className="font-display text-xl font-bold uppercase">No Bookings Yet</h3>
-             <p className="text-muted-foreground max-w-md mx-auto">You haven't booked any activities yet. Ready to experience High Octane?</p>
-             <Button asChild variant="glow" className="mt-4">
+             <h3 className="font-display text-xl font-bold uppercase text-foreground">No Bookings Yet</h3>
+             <p className="text-foreground-muted max-w-md mx-auto">You haven't booked any activities yet. Ready to experience High Octane?</p>
+             <Button asChild className="mt-4 bg-secondary hover:bg-secondary/90 text-white font-display tracking-widest text-[11px] h-11 px-8 rounded-xl shadow-md" >
                 <Link href="/book">EXPLORE ACTIVITIES</Link>
              </Button>
           </CardContent>
@@ -59,56 +59,56 @@ export default function UserBookingsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.1 }}
             >
-              <Card className="group bg-background-secondary border-border/10 overflow-hidden hover:border-primary/50 transition-all duration-300">
+              <Card className="group bg-white border-secondary/10 overflow-hidden hover:border-secondary/40 transition-all duration-300 shadow-sm hover:shadow-xl rounded-2xl">
                 <CardContent className="p-0">
                   <div className="flex flex-col md:flex-row">
                     <div className="p-6 md:p-8 flex-1 space-y-6">
                       <div className="flex justify-between items-start">
                         <div className="space-y-1">
                            <Badge variant={booking.status as any} className="uppercase text-[10px] tracking-widest">{booking.status}</Badge>
-                           <h3 className="font-display text-2xl font-black uppercase text-foreground group-hover:text-primary transition-colors">{booking.activity.name}</h3>
+                           <h3 className="font-display text-2xl font-black uppercase text-foreground group-hover:text-secondary transition-colors">{booking.activity.name}</h3>
                         </div>
-                        <span className="font-mono text-xs text-muted-foreground">{booking.bookingCode}</span>
+                        <span className="font-mono text-[10px] text-foreground-muted tracking-widest bg-background-secondary px-2 py-0.5 rounded border border-secondary/10">{booking.bookingCode}</span>
                       </div>
 
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-background-elevated flex items-center justify-center border border-border/10">
-                             <Calendar className="w-5 h-5 text-primary" />
+                          <div className="w-10 h-10 rounded-lg bg-background-secondary flex items-center justify-center border border-secondary/10">
+                             <Calendar className="w-5 h-5 text-secondary" />
                           </div>
                           <div>
-                            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Date</p>
-                            <p className="font-body text-sm font-medium">{format(new Date(booking.bookingDate), "MMM dd, yyyy")}</p>
+                            <p className="text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Date</p>
+                            <p className="font-body text-sm font-bold text-foreground">{format(new Date(booking.bookingDate), "MMM dd, yyyy")}</p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                           <div className="w-10 h-10 rounded-lg bg-background-elevated flex items-center justify-center border border-border/10">
-                              <Ticket className="w-5 h-5 text-primary" />
+                         <div className="flex items-center gap-3">
+                           <div className="w-10 h-10 rounded-lg bg-background-secondary flex items-center justify-center border border-secondary/10">
+                              <Ticket className="w-5 h-5 text-secondary" />
                            </div>
                            <div>
-                             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Package</p>
-                             <p className="font-body text-sm font-medium">{booking.pricingOption?.label || "—"}</p>
+                             <p className="text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Package</p>
+                             <p className="font-body text-sm font-bold text-foreground">{booking.pricingOption?.label || "—"}</p>
                            </div>
                         </div>
 
                         <div className="flex items-center gap-3">
-                           <div className="w-10 h-10 rounded-lg bg-background-elevated flex items-center justify-center border border-border/10">
-                              <Ticket className="w-5 h-5 text-primary" />
+                           <div className="w-10 h-10 rounded-lg bg-background-secondary flex items-center justify-center border border-secondary/10">
+                              <Ticket className="w-5 h-5 text-secondary" />
                            </div>
                            <div>
-                             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Players</p>
-                             <p className="font-body text-sm font-medium">{booking.playerCount} Pax</p>
+                             <p className="text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Players</p>
+                             <p className="font-body text-sm font-bold text-foreground">{booking.playerCount} Pax</p>
                            </div>
                         </div>
 
                         <div className="flex items-center gap-3">
-                           <div className="w-10 h-10 rounded-lg bg-background-elevated flex items-center justify-center border border-border/10">
-                              <MapPin className="w-5 h-5 text-primary" />
+                           <div className="w-10 h-10 rounded-lg bg-background-secondary flex items-center justify-center border border-secondary/10">
+                              <MapPin className="w-5 h-5 text-secondary" />
                            </div>
                            <div>
-                             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Location</p>
-                             <p className="font-body text-sm font-medium">Main Arena</p>
+                             <p className="text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Location</p>
+                             <p className="font-body text-sm font-bold text-foreground">Main Arena</p>
                            </div>
                         </div>
                       </div>
@@ -131,7 +131,7 @@ export default function UserBookingsPage() {
                            </div>
                         ) : booking.status === "confirmed" || (booking.paymentStatus === "paid" && booking.status !== "cancelled") ? (
                            <div className="text-center space-y-4 w-full">
-                              <Button asChild variant="outline" className="w-full border-primary/20 hover:bg-primary/10">
+                              <Button asChild variant="outline" className="w-full border-secondary/20 hover:bg-secondary/10 hover:text-secondary hover:border-secondary/40 shadow-sm transition-all rounded-xl h-11">
                                  <Link href={`/booking/confirmation?id=${booking.id}`}>
                                     <QrCode className="w-4 h-4 mr-2" />
                                     VIEW PASS

@@ -64,11 +64,11 @@ export function CombinedHeroSection() {
   };
 
   return (
-    <main ref={timelineRef} className="bg-white min-h-screen relative overflow-hidden pb-24">
+    <main ref={timelineRef} className="bg-gradient-to-b from-[hsl(207_60%_92%)] via-[hsl(207_50%_95%)] to-[hsl(207_60%_96%)] min-h-screen relative overflow-hidden pb-24">
       {/* Background decorations */}
-      <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[20%] left-[-10%] w-[500px] h-[500px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute inset-0 sport-texture opacity-5 pointer-events-none" />
+      <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-secondary/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[20%] left-[-10%] w-[500px] h-[500px] bg-secondary/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
 
       {/* Hero Content Top */}
       <div className="pt-32 pb-10 max-w-screen-2xl mx-auto px-6 relative z-10">
@@ -112,7 +112,7 @@ export function CombinedHeroSection() {
             className="font-display 2xl:text-[5rem] xl:text-[4.5rem] sm:text-6xl text-5xl leading-[0.95] tracking-tight uppercase"
           >
             Experience the{" "}
-            <span className="font-black bg-gradient-to-r from-primary to-[hsl(38_95%_52%)] bg-clip-text text-transparent inline-block">
+            <span className="font-black bg-gradient-to-r from-secondary to-[hsl(200_85%_50%)] bg-clip-text text-transparent inline-block">
               Ultimate
             </span>{" "}
             Thrill at{" "}

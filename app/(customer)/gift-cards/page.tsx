@@ -142,7 +142,7 @@ export default function GiftCardsPage() {
           name: form.purchasedByName,
           email: form.purchasedByEmail,
         },
-        theme: { color: "#F03A1A" },
+        theme: { color: "#1287D1" },
         modal: {
           ondismiss: () => setIsProcessing(false)
         }
@@ -169,7 +169,7 @@ export default function GiftCardsPage() {
   if (purchasedCode) {
     return (
       <div className="min-h-screen bg-background relative flex items-center justify-center py-20 px-6 overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent shadow-[0_0_20px_rgba(240,58,26,0.5)]" />
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-secondary/50 to-transparent shadow-[0_0_20px_rgba(18,135,209,0.3)]" />
         <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -190,12 +190,12 @@ export default function GiftCardsPage() {
             An email with the gift card details has been sent to <span className="text-foreground font-bold">{form.recipientEmail}</span>.
           </p>
 
-          <div className="bg-background-elevated border border-border/10 rounded-lg p-6 space-y-3 relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <p className="font-display text-xs uppercase tracking-widest text-muted-foreground relative z-10">Gift Card Code</p>
+          <div className="bg-white border border-secondary/10 rounded-lg p-6 space-y-3 relative overflow-hidden group">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-secondary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <p className="font-display text-xs uppercase tracking-widest text-foreground-muted relative z-10">Gift Card Code</p>
             <div className="flex items-center justify-center gap-3 relative z-10">
-              <span className="font-mono text-2xl font-bold text-primary tracking-wider">{purchasedCode}</span>
-              <Button variant="ghost" size="icon" onClick={handleCopyCode} className="text-muted-foreground hover:text-primary">
+              <span className="font-mono text-2xl font-bold text-secondary tracking-wider">{purchasedCode}</span>
+              <Button variant="ghost" size="icon" onClick={handleCopyCode} className="text-foreground-muted hover:text-secondary">
                 <Copy className="w-4 h-4" />
               </Button>
             </div>
@@ -226,7 +226,7 @@ export default function GiftCardsPage() {
       
       {/* Background aesthetics */}
       <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-secondary/5 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[150px] mix-blend-screen pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-secondary/5 rounded-full blur-[150px] mix-blend-screen pointer-events-none" />
 
       <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         
@@ -282,17 +282,17 @@ export default function GiftCardsPage() {
                             key={p.id || p.payAmount}
                             onClick={() => handlePresetSelect(p)}
                             className={cn(
-                                "h-24 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group",
+                                "h-24 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group shadow-sm",
                                 payAmount === Number(p.payAmount)
-                                    ? "border-primary/50 ring-2 ring-primary/20 bg-background-elevated"
-                                    : "border-border/10 bg-background-elevated/50 hover:border-primary/30"
+                                    ? "border-secondary/50 ring-2 ring-secondary/10 bg-white"
+                                    : "border-secondary/10 bg-white hover:border-secondary/30"
                             )}
                         >
                             {Number(p.bonusAmount) >= 3000 && (
-                                <div className="absolute top-0 right-0 bg-primary text-[8px] font-black px-2 py-0.5 rounded-bl-lg uppercase tracking-wider text-white z-20">Best Value</div>
+                                <div className="absolute top-0 right-0 bg-secondary text-[8px] font-black px-2 py-0.5 rounded-bl-lg uppercase tracking-wider text-white z-20">Best Value</div>
                             )}
                             <div className={cn("absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity bg-gradient-to-br", p.gradient)} />
-                            <span className="text-[10px] uppercase font-black text-muted-foreground mb-1 relative z-10">{p.label} Pass</span>
+                            <span className="text-[10px] uppercase font-black text-foreground-muted mb-1 relative z-10">{p.label} Pass</span>
                             <div className="flex flex-col items-start leading-none relative z-10">
                                 <span className="text-xl font-mono font-black text-foreground">₹{p.payAmount}</span>
                                 {Number(p.bonusAmount) > 0 && (
@@ -315,7 +315,7 @@ export default function GiftCardsPage() {
                 Premium Experience
             </div>
             <h1 className="font-display font-black text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-[0.9]">
-              Give The Gift<br />Of <span className="text-primary italic">Speed</span>
+              Give The Gift<br />Of <span className="text-secondary italic">Speed</span>
             </h1>
             <p className="font-body text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
               Treat someone to the ultimate adrenaline rush. High Octane gift cards are valid for all activities, including Go-Karting and Paintball.
@@ -323,9 +323,9 @@ export default function GiftCardsPage() {
           </div>
 
           <div className="space-y-6 max-w-md">
-            <div className="bg-background-elevated/50 border border-border/10 rounded-2xl p-6 relative overflow-hidden group">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-                <h3 className="font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-black mb-4">Order Summary</h3>
+            <div className="bg-white border border-secondary/10 rounded-2xl p-6 relative overflow-hidden group shadow-md shadow-secondary/5">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-secondary/30 to-transparent" />
+                <h3 className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground-muted font-black mb-4">Order Summary</h3>
                 
                 <div className="space-y-3">
                     <div className="flex justify-between items-center text-sm">
@@ -340,12 +340,12 @@ export default function GiftCardsPage() {
                             <span className="text-success font-mono font-bold">+₹{bonusAmount.toLocaleString("en-IN")}</span>
                         </div>
                     )}
-                    <div className="pt-3 border-t border-border/10 flex justify-between items-end">
+                    <div className="pt-3 border-t border-secondary/10 flex justify-between items-end">
                         <div className="flex flex-col">
-                            <span className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Total Value</span>
-                            <span className="text-xs text-muted-foreground italic">(Usable Credits)</span>
+                            <span className="text-[10px] uppercase font-black text-foreground-muted tracking-widest">Total Value</span>
+                            <span className="text-xs text-foreground-muted italic">(Usable Credits)</span>
                         </div>
-                        <span className="text-3xl font-stat font-black text-primary">₹{totalBalance.toLocaleString("en-IN")}</span>
+                        <span className="text-3xl font-stat font-black text-secondary">₹{totalBalance.toLocaleString("en-IN")}</span>
                     </div>
                 </div>
             </div>
@@ -357,8 +357,8 @@ export default function GiftCardsPage() {
                   <Input placeholder="Sender Name" className="h-12 bg-background-elevated/50" value={form.purchasedByName} onChange={(e) => handleChange("purchasedByName", e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Your Email</Label>
-                  <Input type="email" placeholder="sender@email.com" className="h-12 bg-background-elevated/50" value={form.purchasedByEmail} onChange={(e) => handleChange("purchasedByEmail", e.target.value)} />
+                  <Label className="font-display text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Your Email</Label>
+                  <input type="email" placeholder="sender@email.com" className="h-12 bg-white border-secondary/20 rounded-lg w-full px-4 text-sm" value={form.purchasedByEmail} onChange={(e) => handleChange("purchasedByEmail", e.target.value)} />
                 </div>
               </div>
 

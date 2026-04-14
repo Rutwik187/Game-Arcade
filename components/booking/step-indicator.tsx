@@ -17,11 +17,11 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
   return (
     <div className="relative w-full max-w-xl mx-auto mb-16 mt-8">
       {/* Background Track - aligned with circle centers (left/right 16px) */}
-      <div className="absolute top-4 left-4 right-4 h-[1px] bg-border/40 -z-10" />
+      <div className="absolute top-4 left-4 right-4 h-[1px] bg-secondary/10 -z-10" />
       
       {/* Active Track */}
       <div 
-        className="absolute top-4 left-4 h-[1px] bg-primary -z-10 transition-all duration-500 ease-in-out" 
+        className="absolute top-4 left-4 h-[1px] bg-secondary -z-10 transition-all duration-500 ease-in-out shadow-[0_0_8px_hsl(var(--secondary)/0.3)]" 
         style={{ width: `calc((100% - 32px) * ${progressPercent / 100})` }} 
       />
 
@@ -36,12 +36,13 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
               <motion.div
                 initial={false}
                 animate={{
-                  backgroundColor: isCompleted ? "hsl(var(--primary))" : isActive ? "hsl(var(--background))" : "hsl(var(--background))",
-                  borderColor: isCompleted || isActive ? "hsl(var(--primary))" : "hsl(var(--border) / 0.4)",
-                  color: isCompleted ? "hsl(var(--primary-foreground))" : isActive ? "hsl(var(--primary))" : "hsl(var(--muted-foreground)/60)",
+                  backgroundColor: isCompleted ? "hsl(var(--secondary))" : isActive ? "hsl(var(--background))" : "hsl(var(--background))",
+                  borderColor: isCompleted || isActive ? "hsl(var(--secondary))" : "hsl(var(--secondary) / 0.1)",
+                  color: isCompleted ? "hsl(var(--secondary-foreground))" : isActive ? "hsl(var(--secondary))" : "hsl(var(--foreground-muted)/0.4)",
                 }}
                 className={cn(
-                  "w-8 h-8 rounded-full border flex items-center justify-center font-display text-xs font-bold z-10 transition-colors duration-300"
+                  "w-8 h-8 rounded-full border flex items-center justify-center font-display text-xs font-bold z-10 transition-colors duration-300 shadow-sm",
+                  isActive && "shadow-[0_0_15px_hsl(var(--secondary)/0.2)]"
                 )}
               >
                 {isCompleted ? <Check className="w-4 h-4" /> : stepNumber}
@@ -49,7 +50,7 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
               <span 
                 className={cn(
                   "font-display text-[10px] uppercase tracking-[0.15em] font-bold hidden sm:block",
-                  isActive ? "text-primary" : "text-muted-foreground/60"
+                  isActive ? "text-secondary" : "text-foreground-muted/40"
                 )}
               >
                 {step}

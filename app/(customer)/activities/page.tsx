@@ -33,10 +33,10 @@ export default function ActivitiesPage() {
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-border/60 pt-28 pb-16 px-6 relative overflow-hidden">
+      <div className="bg-background-secondary border-b border-secondary/10 pt-28 pb-16 px-6 relative overflow-hidden">
         {/* Background elements */}
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 pointer-events-none" style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }} />
-        <div className="absolute inset-0 sport-texture opacity-5 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-secondary/10 pointer-events-none" style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }} />
+        <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
         
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div
@@ -44,9 +44,9 @@ export default function ActivitiesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col gap-4"
           >
-            <span className="badge-sport badge-red w-fit">⚡ All Experiences</span>
+            <span className="badge-sport badge-blue w-fit shadow-sm shadow-secondary/10">⚡ All Experiences</span>
             <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
-              CHOOSE YOUR <span className="text-primary">THRILL</span>
+              CHOOSE YOUR <span className="text-secondary">THRILL</span>
             </h1>
             <p className="font-body text-muted-foreground max-w-2xl text-lg mt-2">
               From high-speed tracks to strategic combat, explore all the heart-pumping activities waiting for you at High Octane.
@@ -58,22 +58,22 @@ export default function ActivitiesPage() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="bg-white border border-border/80 shadow-sm mb-10 h-14 p-1 rounded-xl w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
+          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-10 h-14 p-1 rounded-xl w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
             <TabsTrigger
               value="all"
-              className="font-display tracking-wider data-[state=active]:bg-primary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
             >
               All Activities
             </TabsTrigger>
             <TabsTrigger
               value="racing"
-              className="font-display tracking-wider data-[state=active]:bg-primary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
             >
               Racing
             </TabsTrigger>
             <TabsTrigger
               value="combat"
-              className="font-display tracking-wider data-[state=active]:bg-primary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
             >
               Combat
             </TabsTrigger>

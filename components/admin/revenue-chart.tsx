@@ -37,8 +37,8 @@ export default function RevenueChart({ data }: { data?: RevenueDataPoint[] }) {
       <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-             <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-             <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+             <stop offset="5%" stopColor="hsl(var(--secondary))" stopOpacity={0.3} />
+             <stop offset="95%" stopColor="hsl(var(--secondary))" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.1)" />
@@ -59,15 +59,15 @@ export default function RevenueChart({ data }: { data?: RevenueDataPoint[] }) {
           fontFamily="var(--font-mono)"
         />
         <Tooltip 
-          contentStyle={{ backgroundColor: 'hsl(var(--background-elevated))', borderColor: 'hsl(var(--border) / 0.2)', borderRadius: '8px', color: 'hsl(var(--foreground))', fontFamily: 'var(--font-body)' }}
-          itemStyle={{ color: 'hsl(var(--primary))', fontWeight: 'bold' }}
+          contentStyle={{ backgroundColor: 'white', borderColor: 'hsl(var(--secondary) / 0.1)', borderRadius: '12px', color: 'hsl(var(--foreground))', fontFamily: 'var(--font-body)', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}
+          itemStyle={{ color: 'hsl(var(--secondary))', fontWeight: 'bold' }}
           formatter={(value: any) => [`₹${Number(value).toLocaleString("en-IN")}`, "Revenue"]}
         />
         <Area
           type="monotone"
           dataKey="total"
-          stroke="hsl(var(--primary))"
-          strokeWidth={3}
+          stroke="hsl(var(--secondary))"
+          strokeWidth={4}
           fill="url(#colorTotal)"
         />
       </AreaChart>
