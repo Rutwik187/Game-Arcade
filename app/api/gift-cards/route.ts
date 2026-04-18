@@ -45,6 +45,8 @@ export async function POST(req: Request) {
         amount: `₹${data.amount}`,
         expiresAt: format(expiresAt, "PPP"),
         redeemUrl: "https://highoctane.in/book",
+        recipientEmail: data.recipientEmail || data.purchasedByEmail || "",
+        recipientPhone: data.recipientPhone || data.purchasedByPhone || "",
       })
     }).catch(console.error)
 

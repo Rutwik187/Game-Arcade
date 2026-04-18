@@ -165,6 +165,20 @@ function GiftCardVisual({ card, index }: { card: any, index: number }) {
                 </div>
             </div>
 
+            <div className="mt-6 p-4 bg-black/5 dark:bg-white/5 rounded-xl border border-border/10">
+                <div className="flex flex-col gap-0.5">
+                    <span className="font-display text-[12px] font-bold uppercase tracking-wider text-foreground">
+                        {card.recipientName || card.purchasedByName || "Guest User"}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                        {card.recipientEmail || card.purchasedByEmail || "No Email"}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                        {card.recipientPhone || card.purchasedByPhone || "No Phone Number"}
+                    </span>
+                </div>
+            </div>
+
             <div className="mt-8 pt-6 border-t border-border/5 flex justify-between items-end">
                 <div className="space-y-1">
                     <p className="text-[10px] uppercase text-muted-foreground">Expires</p>

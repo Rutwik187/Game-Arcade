@@ -61,6 +61,8 @@ export async function POST(req: Request) {
         amount: `₹${gc.originalAmount}`,
         expiresAt: format(gc.expiresAt, "PPP"),
         redeemUrl: `${env.NEXT_PUBLIC_APP_URL}/book`,
+        recipientEmail: gc.recipientEmail,
+        recipientPhone: gc.recipientPhone || gc.purchasedByPhone || "",
       })
     }).catch(e => console.error("Email delivery failed:", e))
 

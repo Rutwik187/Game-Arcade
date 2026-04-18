@@ -21,6 +21,7 @@ export async function POST(req: Request) {
 
     const recipientEmail = data.recipientEmail || data.purchasedByEmail
     const recipientName = data.recipientName || data.purchasedByName
+    const recipientPhone = data.recipientPhone || data.purchasedByPhone
 
     // 1. Fetch bonus config if exists
     const bonusConfig = await db.query.giftCardBonusConfigs.findFirst({
@@ -39,7 +40,9 @@ export async function POST(req: Request) {
       notes: {
         recipientEmail,
         recipientName,
+        recipientPhone,
         purchasedByEmail: data.purchasedByEmail,
+        purchasedByPhone: data.purchasedByPhone,
         totalBalance: totalBalance.toString(),
       }
     })
@@ -55,8 +58,10 @@ export async function POST(req: Request) {
       purchasedByUserId: session?.user?.id || null,
       purchasedByEmail: data.purchasedByEmail,
       purchasedByName: data.purchasedByName,
+      purchasedByPhone: data.purchasedByPhone,
       recipientEmail,
       recipientName,
+      recipientPhone,
       personalMessage: data.personalMessage,
       status: "active", 
       expiresAt: expiresAt,

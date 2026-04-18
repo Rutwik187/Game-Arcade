@@ -186,9 +186,11 @@ export const giftCards = pgTable("gift_cards", {
   purchasedByUserId:   text("purchased_by_user_id"),     
   purchasedByEmail:    text("purchased_by_email").notNull(),
   purchasedByName:     text("purchased_by_name").notNull(),
+  purchasedByPhone:    text("purchased_by_phone"),
 
   recipientEmail:      text("recipient_email").notNull(),
   recipientName:       text("recipient_name").notNull(),
+  recipientPhone:      text("recipient_phone"),
   personalMessage:     text("personal_message"),
 
   status:              giftCardStatusEnum("status").default("active").notNull(),

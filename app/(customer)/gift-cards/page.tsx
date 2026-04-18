@@ -29,8 +29,10 @@ export default function GiftCardsPage() {
   const [form, setForm] = React.useState({
     purchasedByName: "",
     purchasedByEmail: "",
+    purchasedByPhone: "",
     recipientName: "",
     recipientEmail: "",
+    recipientPhone: "",
     personalMessage: "",
   });
   const [isGifting, setIsGifting] = React.useState(false);
@@ -54,7 +56,7 @@ export default function GiftCardsPage() {
   const verifyMutation = useVerifyGiftCardPayment();
   const { data: configsData } = useGiftCardBonusConfigs();
 
-  const configs = (configsData as any) || DEFAULT_PRESETS;
+  const configs = (configsData && (configsData as any).length > 0) ? (configsData as any) : DEFAULT_PRESETS;
 
   // Handle preset selection
   const handlePresetSelect = (p: any) => {
@@ -88,11 +90,11 @@ export default function GiftCardsPage() {
   };
 
   const handlePurchase = async () => {
-    if (!form.purchasedByName || !form.purchasedByEmail) {
+    if (!form.purchasedByName || !form.purchasedByEmail || !form.purchasedByPhone) {
       toast.error("Please fill in your details.");
       return;
     }
-    if (isGifting && (!form.recipientName || !form.recipientEmail)) {
+    if (isGifting && (!form.recipientName || !form.recipientEmail || !form.recipientPhone)) {
       toast.error("Please fill in recipient details.");
       return;
     }
@@ -141,6 +143,7 @@ export default function GiftCardsPage() {
         prefill: {
           name: form.purchasedByName,
           email: form.purchasedByEmail,
+          contact: form.purchasedByPhone,
         },
         theme: { color: "#1287D1" },
         modal: {
@@ -206,7 +209,7 @@ export default function GiftCardsPage() {
             variant="outline"
             onClick={() => {
               setPurchasedCode(null);
-              setForm({ purchasedByName: "", purchasedByEmail: "", recipientName: "", recipientEmail: "", personalMessage: "" });
+              setForm({ purchasedByName: "", purchasedByEmail: "", purchasedByPhone: "", recipientName: "", recipientEmail: "", recipientPhone: "", personalMessage: "" });
               setPayAmount(5000);
               setBonusAmount(0);
               setIsProcessing(false);
@@ -249,27 +252,48 @@ export default function GiftCardsPage() {
                 <div className="absolute bottom-0 left-0 w-32 h-full bg-black/20 -skew-x-12 -translate-x-16 blur-xl" />
 
                 <div className="flex justify-between items-start relative z-10" style={{ transform: "translateZ(30px)" }}>
-                <span className="font-display text-xl font-black text-white uppercase tracking-tight">
-                    High Octane
-                </span>
-                <Gift className="w-8 h-8 text-white/80" />
-                </div>
-
-                <div className="relative z-10" style={{ transform: "translateZ(50px)" }}>
-                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1 font-bold">
+                  <div className="flex flex-col">
+                    <span className="font-display text-2xl font-black text-white uppercase tracking-tight leading-none">
+                      High Octane
+                    </span>
+                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-white/70 font-bold mt-1">
                         {currentPreset.label} Gift Pass
                     </p>
-                    <h2 className="font-stat text-5xl font-black text-white drop-shadow-lg">
-                        ₹{totalBalance.toLocaleString("en-IN")}
-                    </h2>
+                  </div>
+                  <Gift className="w-8 h-8 text-white/90 drop-shadow-md" />
                 </div>
 
-                <div className="flex justify-between items-center relative z-10 mt-4" style={{ transform: "translateZ(20px)" }}>
-                    <div className="flex gap-1 items-center">
-                        <div className="w-10 h-6 bg-white/20 rounded-md backdrop-blur-sm" />
-                        <span className="text-[10px] text-white/50 font-bold ml-1">PAID: ₹{payAmount}</span>
+                <div className="relative z-10 mt-6" style={{ transform: "translateZ(50px)" }}>
+                    <div className="flex items-center gap-3">
+                        <h2 className="font-stat text-5xl font-black text-white drop-shadow-xl tracking-tighter">
+                            ₹{totalBalance.toLocaleString("en-IN")}
+                        </h2>
+                        {bonusAmount > 0 && (
+                            <span className="bg-white/20 backdrop-blur-md px-2 py-1 rounded text-white text-xs font-bold shadow-sm">
+                                Includes ₹{bonusAmount} Bonus
+                            </span>
+                        )}
                     </div>
-                    <span className="font-mono text-[10px] text-white/50 tracking-widest">VALID FOR 1 YEAR</span>
+                </div>
+
+                <div className="flex justify-between items-end relative z-10 mt-auto pt-6" style={{ transform: "translateZ(30px)" }}>
+                    <div className="flex flex-col gap-0.5 text-white/90 drop-shadow-md">
+                        <span className="font-display text-sm font-black uppercase tracking-wider">
+                            {isGifting ? (form.recipientName || "Recipient Name") : (form.purchasedByName || "Your Name")}
+                        </span>
+                        <span className="font-mono text-[10px] opacity-80">
+                            {isGifting ? (form.recipientEmail || "recipient@email.com") : (form.purchasedByEmail || "your@email.com")}
+                        </span>
+                        <span className="font-mono text-[10px] opacity-80">
+                            {isGifting ? (form.recipientPhone || "Phone Number") : (form.purchasedByPhone || "Phone Number")}
+                        </span>
+                    </div>
+                    <div className="flex flex-col items-end text-right">
+                        <span className="font-mono text-[8px] text-white/70 tracking-[0.2em]">VALID FOR 1 YEAR</span>
+                        <div className="w-12 h-8 mt-2 bg-gradient-to-br from-white/40 to-white/10 rounded-md backdrop-blur-md border border-white/20 shadow-inner flex items-center justify-center">
+                             <div className="w-8 h-4 bg-white/20 rounded-sm" />
+                        </div>
+                    </div>
                 </div>
             </motion.div>
             </div>
@@ -351,14 +375,18 @@ export default function GiftCardsPage() {
             </div>
 
             <div className="space-y-5 pt-6 border-t border-border/10">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Your Name</Label>
-                  <Input placeholder="Sender Name" className="h-12 bg-background-elevated/50" value={form.purchasedByName} onChange={(e) => handleChange("purchasedByName", e.target.value)} />
+                  <Input placeholder="Sender Name" className="h-12 bg-background-elevated/50 border-secondary/10 focus-visible:ring-secondary" value={form.purchasedByName} onChange={(e) => handleChange("purchasedByName", e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label className="font-display text-[10px] uppercase tracking-widest text-foreground-muted font-bold">Your Email</Label>
-                  <input type="email" placeholder="sender@email.com" className="h-12 bg-white border-secondary/20 rounded-lg w-full px-4 text-sm" value={form.purchasedByEmail} onChange={(e) => handleChange("purchasedByEmail", e.target.value)} />
+                  <input type="email" placeholder="sender@email.com" className="h-12 bg-background-elevated/50 border border-secondary/10 rounded-lg w-full px-4 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50" value={form.purchasedByEmail} onChange={(e) => handleChange("purchasedByEmail", e.target.value)} />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Your Phone</Label>
+                  <Input placeholder="9876543210" className="h-12 bg-background-elevated/50 border-secondary/10 focus-visible:ring-secondary" value={form.purchasedByPhone} onChange={(e) => handleChange("purchasedByPhone", e.target.value)} />
                 </div>
               </div>
 
@@ -377,15 +405,19 @@ export default function GiftCardsPage() {
                 <motion.div 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
-                    className="grid grid-cols-2 gap-4"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
                 >
                     <div className="space-y-2">
                     <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recipient Name</Label>
-                    <Input placeholder="Recipient Name" className="h-12 bg-background-elevated/50 border-primary/20 bg-primary/5 shadow-[0_0_10px_rgba(240,58,26,0.05)]" value={form.recipientName} onChange={(e) => handleChange("recipientName", e.target.value)} />
+                    <Input placeholder="Recipient Name" className="h-12 bg-primary/5 border-primary/20 focus-visible:ring-primary shadow-sm" value={form.recipientName} onChange={(e) => handleChange("recipientName", e.target.value)} />
                     </div>
                     <div className="space-y-2">
                     <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recipient Email</Label>
-                    <Input type="email" placeholder="recipient@email.com" className="h-12 bg-background-elevated/50 border-primary/20 bg-primary/5 shadow-[0_0_10px_rgba(240,58,26,0.05)]" value={form.recipientEmail} onChange={(e) => handleChange("recipientEmail", e.target.value)} />
+                    <Input type="email" placeholder="recipient@email.com" className="h-12 bg-primary/5 border-primary/20 focus-visible:ring-primary shadow-sm" value={form.recipientEmail} onChange={(e) => handleChange("recipientEmail", e.target.value)} />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                    <Label className="font-display text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recipient Phone</Label>
+                    <Input placeholder="9876543210" className="h-12 bg-primary/5 border-primary/20 focus-visible:ring-primary shadow-sm" value={form.recipientPhone} onChange={(e) => handleChange("recipientPhone", e.target.value)} />
                     </div>
                 </motion.div>
               )}

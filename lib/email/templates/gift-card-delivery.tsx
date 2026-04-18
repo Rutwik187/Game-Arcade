@@ -12,10 +12,12 @@ interface GiftCardDeliveryEmailProps {
   amount:          string
   expiresAt:       string
   redeemUrl:       string
+  recipientEmail:  string
+  recipientPhone:  string
 }
 
 export const GiftCardDeliveryEmail = ({
-  recipientName, senderName, personalMessage, code, amount, expiresAt, redeemUrl,
+  recipientName, senderName, personalMessage, code, amount, expiresAt, redeemUrl, recipientEmail, recipientPhone
 }: GiftCardDeliveryEmailProps) => (
   <Html>
     <Head />
@@ -33,6 +35,13 @@ export const GiftCardDeliveryEmail = ({
           <Section style={giftCard}>
             <Text style={giftAmount}>{amount}</Text>
             <Text style={giftCode}>{code}</Text>
+
+            <Section style={cardholderSection}>
+                <Text style={cardholderName}>{recipientName}</Text>
+                <Text style={cardholderInfo}>{recipientEmail}</Text>
+                <Text style={cardholderInfo}>{recipientPhone}</Text>
+            </Section>
+
             <Text style={expiryText}>Expires: {expiresAt}</Text>
           </Section>
 
@@ -126,6 +135,29 @@ const expiryText = {
   color: "#A0A0A0",
   fontSize: "12px",
   margin: "16px 0 0",
+}
+
+const cardholderSection = {
+  marginTop: "24px",
+  paddingTop: "16px",
+  borderTop: "1px solid #333",
+  textAlign: "left" as const,
+}
+
+const cardholderName = {
+  color: "#FFFFFF",
+  fontSize: "14px",
+  fontWeight: "bold",
+  margin: "0 0 4px",
+  textTransform: "uppercase" as const,
+  letterSpacing: "1px",
+}
+
+const cardholderInfo = {
+  color: "#A0A0A0",
+  fontSize: "12px",
+  margin: "0 0 2px",
+  fontFamily: "monospace",
 }
 
 const messageBox = {
