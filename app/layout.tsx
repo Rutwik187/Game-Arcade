@@ -38,7 +38,7 @@ export default function RootLayout({
             {children}
           </TooltipProvider>
         </QueryProvider>
-        <Toaster theme="light" />
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

@@ -188,6 +188,15 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
               size="xl"
               className="w-full bg-secondary hover:bg-secondary/90 text-white font-display tracking-wider text-lg h-14 rounded-xl shadow-md hover:shadow-[0_4px_14px_hsl(218_90%_50%_/_0.4)] transition-all"
               disabled={!date || !selectedOptionId || isLoadingPricing}
+              onClick={handleCheckout}
+            >
+              BOOK NOW →
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full h-11 rounded-xl font-display tracking-wider text-sm border-secondary/20 text-secondary hover:bg-secondary/5"
+              disabled={!date || !selectedOptionId || isLoadingPricing}
               onClick={handleAddToCart}
             >
               {justAdded ? (
@@ -201,15 +210,6 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                   ADD TO CART
                 </>
               )}
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full h-11 rounded-xl font-display tracking-wider text-sm border-secondary/20 text-secondary hover:bg-secondary/5"
-              disabled={!date || !selectedOptionId || isLoadingPricing}
-              onClick={handleCheckout}
-            >
-              BOOK NOW →
             </Button>
           </div>
         </div>
