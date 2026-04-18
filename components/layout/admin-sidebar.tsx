@@ -61,7 +61,7 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
             O
           </div>
           <span className="font-display text-lg font-black text-foreground uppercase tracking-tighter">
-            High <span className="text-secondary italic">Octane</span>
+            High <span className="text-secondary">Octane</span>
           </span>
         </Link>
       </div>

@@ -148,7 +148,7 @@ export default function HomePage() {
           name: form.purchasedByName,
           email: form.purchasedByEmail,
         },
-        theme: { color: "#F03A1A" },
+        theme: { color: "#2563EB" },
         modal: {
           ondismiss: () => setIsProcessing(false)
         }
@@ -198,7 +198,7 @@ export default function HomePage() {
       <HeroSection />
 
       {/* ── GIFT CARD CTA SECTION ── */}
-      <section className="py-24 max-w-7xl mx-auto px-6 w-full relative z-10">
+      <section className="py-32 max-w-7xl mx-auto px-6 w-full relative z-10">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <TimelineContent
           as="div"
@@ -222,11 +222,11 @@ export default function HomePage() {
             {/* Left Col: Info & Form */}
             <div className="flex-1 space-y-8">
               <div className="space-y-4">
-                <span className="bg-secondary/20 text-secondary border border-secondary/30 text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-widest inline-flex items-center gap-2">
+                <span className="bg-secondary/20 text-secondary border border-secondary/30 text-[11px] px-4 py-1.5 rounded-full font-bold inline-flex items-center gap-2">
                   <Sparkles className="w-3 h-3" /> Limited Time Bonus Credits
                 </span>
-                <h2 className="font-display text-5xl md:text-[6rem] text-white tracking-tighter leading-[0.85] uppercase">
-                  GIFT THE <br /><span className="text-secondary italic">THRILL</span>
+                <h2 className="font-display text-6xl md:text-[7rem] text-white leading-[0.9] font-black uppercase tracking-tight">
+                  Gift the <br /><span className="text-secondary">Thrill</span>
                 </h2>
                 <p className="font-body text-white/60 max-w-lg text-lg leading-relaxed">
                   Fuel their adrenaline with an Octane Gift Pass. Valid for Go-Karting, Bowling, and Paintball. Instant delivery, infinite excitement.
@@ -247,7 +247,7 @@ export default function HomePage() {
                   <Button 
                     onClick={() => setPurchasedCode(null)}
                     variant="outline" 
-                    className="border-white/10 text-white hover:bg-white/5 rounded-xl"
+                    className="border-white/10 text-white hover:bg-white/5 rounded-2xl"
                   >
                     BUY ANOTHER
                   </Button>
@@ -303,7 +303,7 @@ export default function HomePage() {
                             placeholder="recipient@email.com" 
                             value={form.recipientEmail}
                             onChange={(e) => handleChange("recipientEmail", e.target.value)}
-                            className="bg-primary/5 border-primary/20 h-12 text-white placeholder:text-white/20" 
+                            className="bg-secondary/5 border-secondary/20 h-12 text-white placeholder:text-white/20" 
                           />
                         </div>
                         <div className="space-y-2 pt-2">
@@ -312,7 +312,7 @@ export default function HomePage() {
                             placeholder="Recipient Name" 
                             value={form.recipientName}
                             onChange={(e) => handleChange("recipientName", e.target.value)}
-                            className="bg-primary/5 border-primary/20 h-12 text-white placeholder:text-white/20" 
+                            className="bg-secondary/5 border-secondary/20 h-12 text-white placeholder:text-white/20" 
                           />
                         </div>
                       </motion.div>
@@ -413,7 +413,7 @@ export default function HomePage() {
       </section>
 
       {/* ── WHY CHOOSE US (Editorial Bento Layout) ── */}
-      <section className="py-32 bg-background-secondary relative overflow-hidden">
+      <section className="py-32 bg-background-secondary relative overflow-hidden border-y border-border/40">
         {/* Abstract light sky aesthetic */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-secondary/5 via-background-secondary to-background-secondary pointer-events-none" />
         <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
@@ -421,11 +421,12 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row gap-12 justify-between items-end mb-16">
             <div className="space-y-6 max-w-2xl">
-              <TimelineContent as="div" animationNum={2} timelineRef={timelineRef} customVariants={revealVariants} className="flex items-center gap-4">
-                <div className="h-px w-12 bg-secondary" />
-                <span className="text-secondary font-display tracking-[0.2em] uppercase text-sm font-bold">The High Octane Standard</span>
+              <TimelineContent as="div" animationNum={2} timelineRef={timelineRef} customVariants={revealVariants}>
+                <span className="badge-sport badge-navy mb-3 inline-flex">
+                  🛡️ The High Octane Standard
+                </span>
               </TimelineContent>
-              <TimelineContent as="h2" animationNum={3} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-[5.5rem] text-foreground tracking-tight uppercase leading-[0.85]">
+              <TimelineContent as="h2" animationNum={3} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-[7.5rem] text-foreground tracking-tightest uppercase leading-[0.85] font-black">
                 ENGINEERED FOR <br className="hidden md:block" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-secondary/40">ADRENALINE</span>
               </TimelineContent>
@@ -492,7 +493,7 @@ export default function HomePage() {
               customVariants={revealVariants}
               className="lg:col-span-4 row-span-1 relative rounded-[2rem] p-8 overflow-hidden group border border-blue-500/30"
             >
-              <div className="absolute inset-0 bg-blue-600/20 group-hover:bg-blue-600/30 transition-colors" />
+              <div className="absolute inset-0 bg-primary/20 group-hover:bg-primary/30 transition-colors" />
               <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-blue-500 blur-[80px] rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
 
               <div className="relative z-10 flex flex-col justify-between h-full">
@@ -515,7 +516,7 @@ export default function HomePage() {
 
 
       {/* ── CTA BANNER ── */}
-      <section className="py-24 bg-background">
+      <section className="py-32 bg-background">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <TimelineContent
             as="div"
@@ -531,8 +532,8 @@ export default function HomePage() {
               <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-full font-bold uppercase tracking-[0.2em] inline-flex">
                 🏁 Ready to Race?
               </span>
-              <h2 className="font-display text-5xl md:text-[6.5rem] text-white tracking-tight uppercase leading-[0.8]">
-                BOOK YOUR <span className="text-transparent bg-clip-text bg-gradient-to-b from-primary to-primary/60 block md:inline">ADVENTURE</span>
+              <h2 className="font-display text-6xl md:text-[7.5rem] text-white tracking-tightest uppercase leading-[0.85] font-black drop-shadow-2xl">
+                BOOK YOUR <br className="md:hidden" /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/40">ADVENTURE</span>
               </h2>
               <p className="font-body text-white/70 max-w-2xl mx-auto text-xl leading-relaxed">
                 Join 10,000+ thrill-seekers who&apos;ve experienced the ultimate rush at High Octane. Secure your slot today.
@@ -540,14 +541,14 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row gap-6 justify-center pt-4">
                 <Button
                   asChild
-                  className="bg-primary text-white hover:bg-primary/90 font-display tracking-widest text-xl px-14 h-20 rounded-2xl shadow-[0_12px_40px_hsl(12_92%_50%_/_0.4)] hover:-translate-y-1.5 transition-all duration-300"
+                  className="bg-primary text-white hover:brightness-110 font-display text-xl px-14 h-20 rounded-2xl shadow-2xl shadow-primary/30"
                 >
                   <Link href="/activities" className="flex items-center gap-3">BOOK NOW <ArrowRight className="w-6 h-6" /></Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display tracking-widest text-xl px-14 h-20 rounded-2xl hover:-translate-y-1.5 transition-all duration-300"
+                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl px-14 h-20 rounded-2xl shadow-xl hover:-translate-y-1.5 transition-all duration-300"
                 >
                   <Link href="/activities">EXPLORE ACTIVITIES</Link>
                 </Button>

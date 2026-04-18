@@ -5,17 +5,18 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border px-2.5 py-0.5 text-xs font-mono font-semibold uppercase tracking-wider transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-3 py-0.5 text-[10px] font-display font-bold transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
   {
     variants: {
       variant: {
-        default:   "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        pending:   "border-warning/40 bg-warning/10 text-warning",
-        confirmed: "border-success/40 bg-success/10 text-success",
-        used:      "border-secondary/40 bg-secondary/10 text-secondary",
-        cancelled: "border-destructive/40 bg-destructive/10 text-destructive",
-        secondary: "border-secondary/40 bg-secondary/10 text-secondary hover:bg-secondary/20",
-        outline:   "text-foreground",
+        default:   "border-transparent bg-primary text-primary-foreground shadow-sm",
+        pending:   "border-warning/30 bg-warning/5 text-warning",
+        confirmed: "border-success/30 bg-success/5 text-success",
+        used:      "border-secondary/30 bg-secondary/5 text-secondary",
+        cancelled: "border-destructive/30 bg-destructive/5 text-destructive",
+        secondary: "border-transparent bg-secondary text-secondary-foreground shadow-sm",
+        outline:   "border-border bg-transparent text-foreground",
+        glass:     "border-primary/20 bg-primary/10 text-primary backdrop-blur-sm",
       },
     },
     defaultVariants: {

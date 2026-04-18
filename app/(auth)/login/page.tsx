@@ -65,7 +65,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-secondary hover:bg-secondary/90 text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_0_20px_rgba(18,135,209,0.3)]"
+          className="w-full bg-primary hover:brightness-110 text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_8px_20px_hsl(var(--primary)/0.3)]"
         >
           {isLoading ? "VROOM VROOM..." : "SIGN IN"}
         </button>

@@ -37,7 +37,7 @@ export default function RegisterPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FF3D00] transition-colors"
+            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors"
             placeholder="Arya Stark"
           />
         </div>
@@ -51,7 +51,7 @@ export default function RegisterPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FF3D00] transition-colors"
+            className="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors"
             placeholder="rider@highoctane.in"
           />
         </div>
@@ -74,7 +74,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#FF3D00] hover:bg-[#E63600] text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_0_20px_rgba(255,61,0,0.3)]"
+          className="w-full bg-primary hover:brightness-110 text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_8px_20px_hsl(var(--primary)/0.3)]"
         >
           {isLoading ? "STARTING ENGINES..." : "JOIN NOW"}
         </button>
@@ -82,7 +82,7 @@ export default function RegisterPage() {
 
       <div className="mt-8 text-center text-sm text-[#A0A0A0]">
         Already a member?{" "}
-        <Link href="/login" className="text-[#FF3D00] font-bold hover:underline">
+        <Link href="/login" className="text-primary font-bold hover:underline">
           Sign In
         </Link>
       </div>

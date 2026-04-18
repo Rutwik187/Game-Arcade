@@ -49,13 +49,13 @@ export function Navbar() {
   return (
     <motion.header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 transition-shadow duration-300",
+        "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 transition-all duration-300",
         scrolled
-          ? "bg-[hsl(207_60%_98%/0.95)] backdrop-blur-xl border-b border-secondary/10 shadow-sm"
-          : "bg-white/60 backdrop-blur-lg border-b border-secondary/10"
+          ? "bg-white/90 backdrop-blur-xl border-b border-primary/10 shadow-sm"
+          : "bg-transparent border-b border-transparent"
       )}
       initial={false}
-      animate={{ height: scrolled ? 60 : 76 }}
+      animate={{ height: scrolled ? 70 : 88 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
       {/* Logo */}
@@ -77,17 +77,17 @@ export function Navbar() {
               key={link.href}
               href={link.href}
               className={cn(
-                "font-body text-[13px] font-600 uppercase tracking-wider transition-all py-1 relative",
+                "font-body text-[13px] font-semibold transition-all py-1 relative",
                 isActive
-                  ? "text-secondary font-bold"
-                  : "text-foreground/70 hover:text-secondary"
+                  ? "text-primary"
+                  : "text-foreground/60 hover:text-primary"
               )}
             >
               {link.name}
               {isActive && (
                 <motion.div
                   layoutId="nav-indicator"
-                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-secondary rounded-full"
+                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
                 />
               )}
             </Link>
@@ -156,9 +156,9 @@ export function Navbar() {
 
         <Button
           asChild
-          className="bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-sm px-6 h-9 rounded-lg shadow-sm hover:shadow-[0_4px_14px_hsl(12_92%_50%_/_0.4)] transition-all"
+          className="shadow-[0_8px_20px_hsl(var(--primary)/0.2)] hover:shadow-[0_12px_28px_hsl(var(--primary)/0.3)]"
         >
-          <Link href="/activities">Book Now →</Link>
+          <Link href="/activities">Book Now</Link>
         </Button>
       </nav>
 
@@ -237,7 +237,7 @@ export function Navbar() {
                 transition={{ delay: (NAV_LINKS.length + 3) * 0.08 }}
                 className="mt-4"
               >
-                <Button className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-wider text-lg h-12" asChild>
+                <Button className="w-full h-14 text-sm tracking-widest" asChild>
                   <Link href="/activities">Book Now</Link>
                 </Button>
               </motion.div>

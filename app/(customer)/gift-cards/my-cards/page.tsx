@@ -49,7 +49,7 @@ export default function MyGiftCardsPage() {
                 <Gift className="w-10 h-10 text-primary" />
              </div>
              <h3 className="font-display text-2xl font-bold uppercase">No Gift Cards Found</h3>
-             <p className="text-muted-foreground max-w-md mx-auto italic">You don't have any active gift cards. Buy one for yourself or a friend to get started!</p>
+             <p className="text-muted-foreground max-w-md mx-auto">You don't have any active gift cards. Buy one for yourself or a friend to get started!</p>
              <Button asChild variant="glow" className="mt-4">
                 <Link href="/gift-cards">EXPLORE GIFT CARDS</Link>
              </Button>
@@ -82,7 +82,7 @@ export default function MyGiftCardsPage() {
                         <TransactionItem key={tx.id} tx={tx} index={idx} />
                     ))
                 ) : (
-                    <div className="py-12 text-center text-muted-foreground italic font-body text-sm">
+                    <div className="py-12 text-center text-muted-foreground font-body text-sm">
                         No transactions yet.
                     </div>
                 )}

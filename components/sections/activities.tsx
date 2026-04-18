@@ -13,7 +13,7 @@ const siteActivities = [
     href: "/activities/pro-go-karting",
     desc: "High-speed racing on our pro circuit.",
     tag: "MOST POPULAR",
-    tagColor: "badge-red",
+    tagColor: "badge-action",
     accentColor: "bg-primary",
     textAccent: "text-primary",
     borderAccent: "border-primary"
@@ -25,7 +25,7 @@ const siteActivities = [
     href: "/activities/cosmic-bowling",
     desc: "Neon lights, music & perfect strikes.",
     tag: "GREAT FOR GROUPS",
-    tagColor: "badge-blue",
+    tagColor: "badge-navy",
     accentColor: "bg-secondary",
     textAccent: "text-secondary",
     borderAccent: "border-secondary"
@@ -37,10 +37,10 @@ const siteActivities = [
     href: "/activities/tactical-paintball",
     desc: "Tactical team combat in varied zones.",
     tag: "ADRENALINE RUSH",
-    tagColor: "badge-yellow",
-    accentColor: "bg-[hsl(38_95%_52%)]",
-    textAccent: "text-[hsl(38_95%_52%)]",
-    borderAccent: "border-[hsl(38_95%_52%)]"
+    tagColor: "badge-accent", // Custom variant or logic here
+    accentColor: "bg-warning/20",
+    textAccent: "text-warning",
+    borderAccent: "border-warning/30"
   },
   {
     name: "VR Gaming",
@@ -49,10 +49,10 @@ const siteActivities = [
     href: "/activities/vr-multiplayer",
     desc: "Step into new worlds with state-of-the-art VR.",
     tag: "IMMERSIVE",
-    tagColor: "badge-blue",
-    accentColor: "bg-[hsl(270_80%_55%)]",
-    textAccent: "text-[hsl(270_80%_55%)]",
-    borderAccent: "border-[hsl(270_80%_55%)]"
+    tagColor: "badge-navy",
+    accentColor: "bg-secondary/10",
+    textAccent: "text-secondary",
+    borderAccent: "border-secondary/20"
   },
 ]
 
@@ -71,7 +71,7 @@ const fadeUp: Variants = {
 
 export function ActivitiesSection() {
   return (
-    <section className="relative w-full bg-background py-24 border-t border-border/40 overflow-hidden">
+    <section className="relative w-full bg-background py-32 border-t border-border/40 overflow-hidden">
       {/* Decorative background elements */}
       <div className="absolute top-12 right-0 w-64 h-64 rounded-full bg-primary/5 blur-[80px] pointer-events-none" />
       <div className="absolute bottom-12 left-0 w-48 h-48 rounded-full bg-secondary/5 blur-[80px] pointer-events-none" />
@@ -80,11 +80,11 @@ export function ActivitiesSection() {
       <div className="max-w-7xl mx-auto px-6 relative z-10 mb-4">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
-            <span className="badge-sport badge-red mb-3 inline-flex">
+            <span className="badge-sport badge-action mb-3 inline-flex">
               ⚡ Choose Your Thrill
             </span>
-            <h2 className="font-display text-5xl md:text-6xl text-foreground tracking-wide">
-              OUR ACTIVITIES
+            <h2 className="font-display text-5xl md:text-6xl text-foreground tracking-wide font-bold">
+              Our Activities
             </h2>
             <p className="font-body text-muted-foreground mt-3 max-w-lg text-base">
               State-of-the-art facilities built for maximum adrenaline. From speed records to strike zones — we&apos;ve got you covered.

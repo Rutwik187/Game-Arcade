@@ -315,7 +315,7 @@ export default function GiftCardsPage() {
                 Premium Experience
             </div>
             <h1 className="font-display font-black text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-[0.9]">
-              Give The Gift<br />Of <span className="text-secondary italic">Speed</span>
+              Give The Gift<br />Of <span className="text-secondary">Speed</span>
             </h1>
             <p className="font-body text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
               Treat someone to the ultimate adrenaline rush. High Octane gift cards are valid for all activities, including Go-Karting and Paintball.
@@ -343,7 +343,7 @@ export default function GiftCardsPage() {
                     <div className="pt-3 border-t border-secondary/10 flex justify-between items-end">
                         <div className="flex flex-col">
                             <span className="text-[10px] uppercase font-black text-foreground-muted tracking-widest">Total Value</span>
-                            <span className="text-xs text-foreground-muted italic">(Usable Credits)</span>
+                            <span className="text-xs text-foreground-muted">(Usable Credits)</span>
                         </div>
                         <span className="text-3xl font-stat font-black text-secondary">₹{totalBalance.toLocaleString("en-IN")}</span>
                     </div>

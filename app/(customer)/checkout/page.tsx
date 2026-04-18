@@ -184,7 +184,7 @@ export default function CheckoutPage() {
           email: cart.guest.email,
           contact: cart.guest.phone,
         },
-        theme: { color: "#FF3D00" },
+        theme: { color: "#2563EB" },
       };
 
       const rzp = new (window as any).Razorpay(options);
