@@ -10,9 +10,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function ContactPage() {
-  const [form, setForm] = React.useState({ name: "", email: "", phone: "", message: "" });
+  const [form, setForm] = React.useState({
+    name: "",
+    email: "",
+    phone: "",
+    enquiryType: "Normal Enquiry",
+    message: ""
+  });
+  const [errors, setErrors] = React.useState<Record<string, string[]>>({});
   const [sending, setSending] = React.useState(false);
 
   const handleChange = (field: string, value: string) => {
@@ -21,16 +35,36 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
+    if (!form.name || !form.email || !form.message || !form.enquiryType) {
       toast.error("Please fill in all required fields.");
       return;
     }
     setSending(true);
-    // Simulate submission
-    await new Promise((r) => setTimeout(r, 1000));
-    toast.success("Message sent! We'll get back to you shortly.");
-    setForm({ name: "", email: "", phone: "", message: "" });
-    setSending(false);
+    setErrors({});
+    
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.details?.fieldErrors) {
+          setErrors(data.details.fieldErrors);
+        }
+        throw new Error(data.error || "Failed to send message");
+      }
+
+      toast.success("Message sent! We'll get back to you shortly.");
+      setForm({ name: "", email: "", phone: "", enquiryType: "Normal Enquiry", message: "" });
+    } catch (error: any) {
+      toast.error(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -139,15 +173,36 @@ export default function ContactPage() {
                   <div className="space-y-2">
                     <Label className="font-display text-xs uppercase tracking-widest text-muted-foreground">Your Name *</Label>
                     <Input placeholder="John Doe" value={form.name} onChange={(e) => handleChange("name", e.target.value)} />
+                    {errors.name && <p className="text-xs text-destructive mt-1">{errors.name[0]}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-display text-xs uppercase tracking-widest text-muted-foreground">Enquiry Type *</Label>
+                    <Select
+                      value={form.enquiryType}
+                      onValueChange={(value) => handleChange("enquiryType", value)}
+                    >
+                      <SelectTrigger className="w-full h-10 bg-background-elevated border-border/10">
+                        <SelectValue placeholder="Select enquiry type" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background-secondary border-border/10">
+                        <SelectItem value="Normal Enquiry">Normal Enquiry</SelectItem>
+                        <SelectItem value="Birthday Party">Birthday Party</SelectItem>
+                        <SelectItem value="Kitty Party">Kitty Party</SelectItem>
+                        <SelectItem value="Corporate Party">Corporate Party</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {errors.enquiryType && <p className="text-xs text-destructive mt-1">{errors.enquiryType[0]}</p>}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="font-display text-xs uppercase tracking-widest text-muted-foreground">Email Address *</Label>
                       <Input type="email" placeholder="john@example.com" value={form.email} onChange={(e) => handleChange("email", e.target.value)} />
+                      {errors.email && <p className="text-xs text-destructive mt-1">{errors.email[0]}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label className="font-display text-xs uppercase tracking-widest text-muted-foreground">Phone Number</Label>
                       <Input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} />
+                      {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone[0]}</p>}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -159,6 +214,7 @@ export default function ContactPage() {
                       onChange={(e) => handleChange("message", e.target.value)}
                       className="bg-background-elevated resize-none"
                     />
+                    {errors.message && <p className="text-xs text-destructive mt-1">{errors.message[0]}</p>}
                   </div>
                   <Button variant="cta" size="lg" className="w-full" type="submit" disabled={sending}>
                     {sending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
