@@ -2,6 +2,8 @@ import { apiSuccess, apiError } from "@/lib/api-response"
 import { sendEmail } from "@/lib/email"
 import { ContactInquiryEmail } from "@/lib/email/templates"
 import { z } from "zod"
+import { db } from "@/lib/db"
+import { leads } from "@/lib/db/app-schema"
 
 const contactSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -21,6 +23,16 @@ export async function POST(req: Request) {
     }
 
     const { name, email, phone, enquiryType, message } = result.data
+
+    // Save to database
+    await db.insert(leads).values({
+      name,
+      email,
+      phone: phone || null,
+      enquiryType,
+      message,
+      status: "pending",
+    })
 
     await sendEmail({
       to: "info@highoctane.in",

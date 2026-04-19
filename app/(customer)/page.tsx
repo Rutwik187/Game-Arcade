@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { InteractiveImageBentoGallery } from "@/components/ui/bento-gallery";
+import { EventsPromo } from "@/components/sections/events-promo";
 
 const DEFAULT_PRESETS = [
   { payAmount: 1000, bonusAmount: 0, label: "Starter", gradient: "from-coral-500 to-amber-500" },
@@ -300,7 +301,7 @@ export default function HomePage() {
       />
 
       {/* --- GIFT CARD CTA SECTION --- */}
-      <section className="py-32 max-w-7xl mx-auto px-6 w-full relative z-10">
+      <section className="py-16 md:py-20 max-w-7xl mx-auto px-6 w-full relative z-10">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <TimelineContent
           as="div"
@@ -534,8 +535,10 @@ export default function HomePage() {
         </TimelineContent>
       </section>
 
+      <EventsPromo />
+
       {/* --- CTA BANNER --- */}
-      <section className="py-32 bg-background text-center">
+      <section className="py-16 md:py-20 bg-background text-center">
         <div className="max-w-7xl mx-auto px-6">
           <TimelineContent
             as="div"

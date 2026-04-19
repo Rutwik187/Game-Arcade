@@ -31,6 +31,26 @@ export const giftCardStatusEnum = pgEnum("gift_card_status", [
   "active", "depleted", "expired", "cancelled",
 ])
 
+export const leadStatusEnum = pgEnum("lead_status", [
+  "pending",
+  "contacted",
+  "closed",
+])
+
+// ─── LEADS ────────────────────────────────────────────────────────────────────
+
+export const leads = pgTable("leads", {
+  id:          uuid("id").primaryKey().defaultRandom(),
+  name:        text("name").notNull(),
+  email:       text("email").notNull(),
+  phone:       text("phone"),
+  enquiryType: text("enquiry_type").notNull(),
+  message:     text("message").notNull(),
+  status:      leadStatusEnum("status").default("pending").notNull(),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
+})
+
 // ─── ACTIVITIES ───────────────────────────────────────────────────────────────
 
 export const activities = pgTable("activities", {

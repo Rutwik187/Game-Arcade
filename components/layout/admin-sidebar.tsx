@@ -16,6 +16,7 @@ import {
   Banknote,
   Users,
   LogOut,
+  MessageSquare,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { name: "Payments", href: "/admin/payments", icon: Banknote },
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },
   { name: "Users", href: "/admin/users", icon: Users },
+  { name: "Leads", href: "/admin/leads", icon: MessageSquare },
   { name: "Blog Posts", href: "/studio", icon: FileText },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];

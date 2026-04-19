@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { MapPin, Phone, Mail, Clock, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -19,15 +20,34 @@ import {
 } from "@/components/ui/select";
 
 export default function ContactPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>}>
+      <ContactForm />
+    </React.Suspense>
+  );
+}
+
+function ContactForm() {
+  const searchParams = useSearchParams();
+  const initialType = searchParams.get("type") || "Normal Enquiry";
+
   const [form, setForm] = React.useState({
     name: "",
     email: "",
     phone: "",
-    enquiryType: "Normal Enquiry",
+    enquiryType: initialType,
     message: ""
   });
   const [errors, setErrors] = React.useState<Record<string, string[]>>({});
   const [sending, setSending] = React.useState(false);
+
+  // Sync enquiryType if query param changes
+  React.useEffect(() => {
+    const type = searchParams.get("type");
+    if (type) {
+      setForm(prev => ({ ...prev, enquiryType: type }));
+    }
+  }, [searchParams]);
 
   const handleChange = (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));

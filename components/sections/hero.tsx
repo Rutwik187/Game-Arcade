@@ -225,12 +225,6 @@ export function CombinedHeroSection() {
                   />
                   <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 opacity-70 group-hover:opacity-100 transition-opacity" />
 
-                  {/* Tag */}
-                  <div className="absolute top-4 right-4 z-20">
-                    <span className="bg-white/90 backdrop-blur text-[10px] font-bold font-body uppercase tracking-wider text-foreground px-3 py-1.5 shadow-lg">
-                      {activity.tag}
-                    </span>
-                  </div>
 
                   {/* Bottom content */}
                   <div className="absolute bottom-5 left-5 right-5 z-20">
