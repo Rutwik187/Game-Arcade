@@ -45,6 +45,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
     cart.addItem({
       activityId: activity.id,
       activityName: activity.title,
+      activityType: activity.type,
       pricingOptionId: selectedOptionId,
       pricingLabel: selectedOption.label,
       pricingType: selectedOption.pricingType as any,

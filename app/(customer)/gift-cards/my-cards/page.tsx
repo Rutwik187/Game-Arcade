@@ -1,7 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { CreditCard, History, Loader2, Gift, ChevronRight, Copy, Check, ArrowUpRight, ArrowDownRight, Clock } from "lucide-react";
+import { 
+  CreditCard, 
+  History, 
+  Loader2, 
+  Gift, 
+  ChevronRight, 
+  Copy, 
+  Check, 
+  ArrowUpRight, 
+  ArrowDownRight, 
+  Clock,
+  ShieldCheck,
+  AlertTriangle,
+  Zap,
+  Activity
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -13,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { GIFT_CARD_TERMS, GIFT_CARD_RESTRICTIONS } from "@/lib/constants/gift-cards";
 
 export default function MyGiftCardsPage() {
   const { data: giftCards = [], isLoading } = useUserGiftCards();
@@ -90,6 +106,48 @@ export default function MyGiftCardsPage() {
           </div>
         </div>
       )}
+
+      {/* Usage Restriction Disclaimer */}
+      <div className="bg-secondary/5 border border-secondary/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-center">
+          <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-6 h-6 text-secondary" />
+          </div>
+          <div className="space-y-1 text-center md:text-left flex-1">
+              <h4 className="font-display text-sm uppercase font-black tracking-widest text-foreground">Usage Restrictions</h4>
+              <p className="text-xs text-muted-foreground leading-relaxed font-body">
+                  {GIFT_CARD_RESTRICTIONS.disclaimer} Redeemable for Bowling, VR Multiplayer, Carnival Rides, and FEC Arcade.
+              </p>
+          </div>
+          <Button variant="outline" size="sm" asChild className="shrink-0 h-10 px-6 font-display text-[10px] tracking-widest uppercase">
+            <Link href="/activities">Explore Eligible Activities</Link>
+          </Button>
+      </div>
+
+      {/* Terms & Conditions Section */}
+      <div className="bg-background-secondary border border-border/10 rounded-[2rem] p-8 md:p-12">
+          <div className="flex items-center gap-5 mb-10">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
+                <ShieldCheck className="w-6 h-6 text-secondary" />
+              </div>
+              <div>
+                <h2 className="font-display text-2xl font-black uppercase text-foreground">Digital Pass Policies</h2>
+                <p className="text-xs text-muted-foreground mt-1 font-body">Official rules for gift card usage and redemption.</p>
+              </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8">
+              {GIFT_CARD_TERMS.map((term, i) => (
+                  <div key={i} className="flex gap-4 items-start group">
+                      <div className="w-7 h-7 rounded-lg bg-background-elevated border border-secondary/10 flex items-center justify-center text-[10px] font-black text-secondary group-hover:bg-secondary group-hover:text-white transition-all duration-300">
+                          0{i + 1}
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed font-body group-hover:text-foreground transition-all duration-300">
+                          {term}
+                      </p>
+                  </div>
+              ))}
+          </div>
+      </div>
     </div>
   );
 }

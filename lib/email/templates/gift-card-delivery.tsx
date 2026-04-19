@@ -3,6 +3,7 @@ import {
   Preview, Section, Text, Hr, Button,
 } from "@react-email/components"
 import * as React from "react"
+import { GIFT_CARD_TERMS, GIFT_CARD_RESTRICTIONS } from "../../constants/gift-cards"
 
 interface GiftCardDeliveryEmailProps {
   recipientName:   string
@@ -55,6 +56,21 @@ export const GiftCardDeliveryEmail = ({
           <Section style={ctaSection}>
             <Text style={textAlignCenter}>Redeem this code during checkout for your next adventure.</Text>
             <Button style={button} href={redeemUrl}>Book Your Adventure</Button>
+          </Section>
+
+          <Section style={restrictionBox}>
+            <Text style={restrictionText}>
+              <strong>Note:</strong> {GIFT_CARD_RESTRICTIONS.disclaimer}
+            </Text>
+          </Section>
+
+          <Section style={tncSection}>
+            <Text style={tncHeading}>Terms & Conditions</Text>
+            <Section>
+              {GIFT_CARD_TERMS.map((term, i) => (
+                <Text key={i} style={tncItem}>{i + 1}. {term}</Text>
+              ))}
+            </Section>
           </Section>
           
           <Hr style={hr} />
@@ -203,6 +219,41 @@ const button = {
   textAlign: "center" as const,
   display: "block",
   padding: "12px 24px",
+}
+
+const restrictionBox = {
+  backgroundColor: "#221100",
+  borderRadius: "8px",
+  padding: "16px",
+  margin: "24px 0",
+  border: "1px solid #442200",
+}
+
+const restrictionText = {
+  color: "#FFCC99",
+  fontSize: "12px",
+  lineHeight: "18px",
+  margin: "0",
+}
+
+const tncSection = {
+  margin: "40px 0 24px",
+}
+
+const tncHeading = {
+  color: "#FFFFFF",
+  fontSize: "14px",
+  fontWeight: "bold",
+  textTransform: "uppercase" as const,
+  margin: "0 0 12px",
+  letterSpacing: "1px",
+}
+
+const tncItem = {
+  color: "#888888",
+  fontSize: "11px",
+  lineHeight: "16px",
+  margin: "0 0 6px",
 }
 
 const hr = {

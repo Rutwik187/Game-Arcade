@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { nanoid } from "nanoid";
+import { GIFT_CARD_RESTRICTIONS } from "@/lib/constants/gift-cards";
 
 export interface CartItem {
   id: string;
   activityId: string;
   activityName: string;
+  activityType: string;
   pricingOptionId: string;
   pricingLabel: string;
   pricingType: "per_person" | "per_package" | "per_laps" | "per_minutes";
@@ -37,6 +39,7 @@ interface CartState {
   setCoupon: (code: string | null, discount: number) => void;
   setGiftCard: (code: string | null, discount: number) => void;
   getSubtotal: () => number;
+  getGiftCardApplicableSubtotal: () => number;
   getTotal: () => number;
   clearCart: () => void;
   reset: () => void;
@@ -117,9 +120,21 @@ export const useCartStore = create<CartState>()(
         return get().items.reduce((total, item) => total + item.subtotal, 0);
       },
 
+      getGiftCardApplicableSubtotal: () => {
+        return get().items.reduce((total, item) => {
+          const isRestricted = GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any);
+          return isRestricted ? total : total + item.subtotal;
+        }, 0);
+      },
+
       getTotal: () => {
         const subtotal = get().getSubtotal();
-        const total = subtotal - get().couponDiscount - get().giftCardDiscount;
+        const applicableSubtotal = get().getGiftCardApplicableSubtotal();
+        
+        // Gift card discount can only apply to applicable items
+        const restrictedGiftCardDiscount = Math.min(get().giftCardDiscount, applicableSubtotal);
+        
+        const total = subtotal - get().couponDiscount - restrictedGiftCardDiscount;
         return Math.max(0, total);
       },
 

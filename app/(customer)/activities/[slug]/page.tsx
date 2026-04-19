@@ -263,6 +263,7 @@ export default function ActivityPage() {
                 id: activity.id,
                 title: display.name,
                 slug: activity.slug,
+                type: activity.type,
                 price: `₹${display.pricing[0]?.price ?? activity.gamePricing?.[0]?.price ?? "0"}`,
                 image: activity.image || "",
                 duration: `${activity.durationMin} Mins`,

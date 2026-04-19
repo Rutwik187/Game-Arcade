@@ -77,15 +77,18 @@ export function CombinedHeroSection() {
     <main ref={timelineRef} className="relative overflow-hidden">
       {/* ── DARK IMMERSIVE HERO ── */}
       <section className="relative min-h-[80vh] flex flex-col justify-center bg-[#070B14]">
-        {/* Full-bleed background image */}
+        {/* Full-bleed background video */}
         <div className="absolute inset-0">
-          <Image
-            src="/photos/go-karting/go-karting-1.jpg"
-            alt="High Octane Racing"
-            fill
-            priority
-            className="object-cover object-center"
-          />
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/photos/go-karting/go-karting-1.jpg"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          >
+            <source src="/hero-video.mp4" type="video/mp4" />
+          </video>
           {/* Multi-layer overlay for depth and readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-[#070B14]/30" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#070B14] via-[#070B14]/40 to-transparent" />

@@ -19,13 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { useMotionValue, useTransform, AnimatePresence } from "framer-motion";
-
-const DEFAULT_PRESETS = [
-  { payAmount: 1000, bonusAmount: 0, label: "Starter", gradient: "from-coral-500 to-amber-500" },
-  { payAmount: 1600, bonusAmount: 300, label: "Pro", gradient: "from-blue-500 to-cyan-500" },
-  { payAmount: 2100, bonusAmount: 400, label: "Elite", gradient: "from-purple-500 to-pink-500" },
-  { payAmount: 5000, bonusAmount: 3000, label: "Legend", gradient: "from-amber-400 to-yellow-600" },
-];
+import { GIFT_CARD_PRESETS } from "@/lib/constants/gift-cards";
 
 export default function HomePage() {
   const [timeLeft, setTimeLeft] = React.useState(3600);
@@ -52,7 +46,7 @@ export default function HomePage() {
   const verifyMutation = useVerifyGiftCardPayment();
   const { data: configsData } = useGiftCardBonusConfigs();
 
-  const configs = (configsData as any)?.data || DEFAULT_PRESETS;
+  const configs = (configsData as any)?.data || GIFT_CARD_PRESETS;
 
   // Pre-fill form from session
   React.useEffect(() => {

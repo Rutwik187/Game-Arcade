@@ -12,6 +12,8 @@ import {
   Ticket,
   Gift,
   Plus,
+  Info,
+  AlertTriangle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -32,16 +34,17 @@ import { useCartStore } from "@/lib/store/useCartStore";
 import { useCreateOrder } from "@/lib/hooks/use-orders";
 import { useValidateCoupon } from "@/lib/hooks/use-coupons";
 import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
+import { GIFT_CARD_RESTRICTIONS } from "@/lib/constants/gift-cards";
 
 export default function CheckoutPage() {
   const cart = useCartStore();
   const router = useRouter();
   const { data: session } = useSession();
   const createOrder = useCreateOrder();
-  
+
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [giftCardCode, setGiftCardCode] = React.useState("");
-  
+
   const validateGiftCard = useValidateGiftCard();
 
   // Sync session guest info to cart store once
@@ -57,18 +60,41 @@ export default function CheckoutPage() {
     }
   }, [session, cart]);
 
-  // Coupon logic removed as per request
+  const hasRestrictedItems = cart.items.some(item =>
+    GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any)
+  );
 
   const handleApplyGiftCard = async () => {
     if (!giftCardCode) return;
+
+    const applicableSubtotal = cart.getGiftCardApplicableSubtotal();
+
+    if (applicableSubtotal <= 0) {
+      toast.error("Gift cards cannot be applied to Go-Karting or Paintball sessions.");
+      return;
+    }
+
     try {
-      const remainingTaxableAmount = cart.getSubtotal() - cart.couponDiscount;
-      const res: any = await validateGiftCard.mutateAsync({ 
-        code: giftCardCode, 
-        amount: remainingTaxableAmount 
+      const remainingTaxableAmount = applicableSubtotal - cart.couponDiscount;
+
+      if (remainingTaxableAmount <= 0) {
+        toast.error("Cart value after coupons is too low for gift card application.");
+        return;
+      }
+
+      const res: any = await validateGiftCard.mutateAsync({
+        code: giftCardCode,
+        amount: remainingTaxableAmount
       });
-      cart.setGiftCard(giftCardCode, Math.min(Number(res.remainingAmount), remainingTaxableAmount));
-      toast.success("Gift card applied!");
+
+      const discountToApply = Math.min(Number(res.remainingAmount), remainingTaxableAmount);
+      cart.setGiftCard(giftCardCode, discountToApply);
+
+      if (hasRestrictedItems) {
+        toast.info("Gift card applied to eligible activities only.");
+      } else {
+        toast.success("Gift card applied!");
+      }
     } catch (e: any) {
       toast.error(e.message || "Invalid gift card");
     }
@@ -248,46 +274,57 @@ export default function CheckoutPage() {
 
               <div className="space-y-4">
                 <AnimatePresence>
-                  {cart.items.map((item) => (
-                    <motion.div
-                      key={item.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                      className="group bg-card hover:bg-accent border p-6 transition-all rounded-xl"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                        <div className="flex gap-5">
-                          <div className="w-16 h-16 rounded-2xl bg-secondary/5 border border-secondary/10 flex items-center justify-center shrink-0">
-                            <Rocket className="w-8 h-8 text-secondary/30" />
+                  {cart.items.map((item) => {
+                    const isRestricted = GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any);
+                    return (
+                      <motion.div
+                        key={item.id}
+                        layout
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                        className={cn(
+                          "group bg-card hover:bg-accent border p-6 transition-all rounded-xl relative overflow-hidden",
+                          isRestricted && "border-amber-500/20"
+                        )}
+                      >
+                        {isRestricted && (
+                          <div className="absolute top-0 right-0 py-1 px-3 bg-amber-500/10 text-amber-600 text-[9px] font-black uppercase tracking-widest rounded-bl-xl border-l border-b border-amber-500/10 flex items-center gap-1.5">
+                            <AlertTriangle className="w-2.5 h-2.5" /> Gift Card Locked
                           </div>
-                          <div>
-                            <h3 className="font-display text-xl uppercase font-black text-foreground tracking-tight">{item.activityName}</h3>
-                            <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">{item.pricingLabel}</p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
-                              <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{format(new Date(item.date), "PPP")}</span>
-                              <span className="w-1 h-1 rounded-full bg-border" />
-                              <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{item.players} Guests</span>
+                        )}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                          <div className="flex gap-5">
+                            <div className="w-16 h-16 rounded-2xl bg-secondary/5 border border-secondary/10 flex items-center justify-center shrink-0">
+                              <Rocket className="w-8 h-8 text-secondary/30" />
+                            </div>
+                            <div>
+                              <h3 className="font-display text-xl uppercase font-black text-foreground tracking-tight">{item.activityName}</h3>
+                              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">{item.pricingLabel}</p>
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
+                                <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{format(new Date(item.date), "PPP")}</span>
+                                <span className="w-1 h-1 rounded-full bg-border" />
+                                <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{item.players} Guests</span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-10">
-                          <div className="text-right">
-                            <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest mb-1">Subtotal</p>
-                            <p className="font-stat text-2xl font-black text-foreground">₹{item.subtotal}</p>
+                          <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-10">
+                            <div className="text-right">
+                              <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest mb-1">Subtotal</p>
+                              <p className="font-stat text-2xl font-black text-foreground">₹{item.subtotal}</p>
+                            </div>
+                            <button
+                              onClick={() => cart.removeItem(item.id)}
+                              className="w-12 h-12 rounded-xl bg-destructive/5 hover:bg-destructive/10 text-destructive/40 hover:text-destructive flex items-center justify-center transition-all group/btn"
+                              title="Remove item"
+                            >
+                              <Trash2 className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
+                            </button>
                           </div>
-                          <button 
-                            onClick={() => cart.removeItem(item.id)}
-                            className="w-12 h-12 rounded-xl bg-destructive/5 hover:bg-destructive/10 text-destructive/40 hover:text-destructive flex items-center justify-center transition-all group/btn"
-                            title="Remove item"
-                          >
-                            <Trash2 className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
-                          </button>
                         </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                      </motion.div>
+                    );
+                  })}
                 </AnimatePresence>
               </div>
 
@@ -316,38 +353,38 @@ export default function CheckoutPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <div className="space-y-2.5">
                   <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1 text-opacity-70">First Name</Label>
-                  <Input 
-                    value={cart.guest.firstName} 
-                    onChange={(e) => handleGuestChange("firstName", e.target.value)} 
-                    placeholder="John" 
+                  <Input
+                    value={cart.guest.firstName}
+                    onChange={(e) => handleGuestChange("firstName", e.target.value)}
+                    placeholder="John"
                     className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
                   <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1 text-opacity-70">Last Name</Label>
-                  <Input 
-                    value={cart.guest.lastName} 
-                    onChange={(e) => handleGuestChange("lastName", e.target.value)} 
-                    placeholder="Doe" 
+                  <Input
+                    value={cart.guest.lastName}
+                    onChange={(e) => handleGuestChange("lastName", e.target.value)}
+                    placeholder="Doe"
                     className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
                   <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1 text-opacity-70">Email Address</Label>
-                  <Input 
-                    value={cart.guest.email} 
-                    onChange={(e) => handleGuestChange("email", e.target.value)} 
-                    placeholder="john@example.com" 
-                    type="email" 
+                  <Input
+                    value={cart.guest.email}
+                    onChange={(e) => handleGuestChange("email", e.target.value)}
+                    placeholder="john@example.com"
+                    type="email"
                     className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
                   <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1 text-opacity-70">Phone Number</Label>
-                  <Input 
-                    value={cart.guest.phone} 
-                    onChange={(e) => handleGuestChange("phone", e.target.value)} 
-                    placeholder="+91 98765 43210" 
+                  <Input
+                    value={cart.guest.phone}
+                    onChange={(e) => handleGuestChange("phone", e.target.value)}
+                    placeholder="+91 98765 43210"
                     className="h-14 transition-all"
                   />
                 </div>
@@ -375,13 +412,13 @@ export default function CheckoutPage() {
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary" />
                   Order Summary
                 </h3>
-                
+
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-sm font-body">
                     <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">Subtotal ({cart.items.length} items)</span>
                     <span className="font-mono font-bold text-foreground">₹{cart.getSubtotal()}</span>
                   </div>
-                  
+
                   {cart.couponDiscount > 0 && (
                     <div className="flex justify-between items-center text-sm font-body">
                       <div className="flex items-center gap-2">
@@ -444,15 +481,25 @@ export default function CheckoutPage() {
                   <Gift className="w-5 h-5 text-secondary" />
                   <Label className="text-sm uppercase font-black tracking-widest text-secondary">Have a Gift Card?</Label>
                 </div>
+
+                {hasRestrictedItems && (
+                  <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex gap-3 items-start animate-in fade-in zoom-in-95 duration-300">
+                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <p className="text-[10px] text-amber-700 font-bold uppercase tracking-wider leading-relaxed">
+                      {GIFT_CARD_RESTRICTIONS.disclaimer}
+                    </p>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <Input 
-                    placeholder="ENTER CODE: GC-XXXX-XXXX" 
+                  <Input
+                    placeholder="ENTER CODE: GC-XXXX-XXXX"
                     value={giftCardCode}
                     onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
                     className="h-14 font-display text-sm font-black uppercase tracking-widest"
                   />
-                  <Button 
-                    variant="default" 
+                  <Button
+                    variant="default"
                     onClick={handleApplyGiftCard}
                     disabled={!giftCardCode || validateGiftCard.isPending}
                     className="h-14 px-8 text-sm uppercase font-black"

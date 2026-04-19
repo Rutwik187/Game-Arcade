@@ -9,6 +9,7 @@ export interface ActivityProps {
   id: string;
   title: string;
   slug: string;
+  type: string;
   price: string;
   image: string;
   duration: string;
