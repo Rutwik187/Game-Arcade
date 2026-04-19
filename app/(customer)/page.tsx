@@ -483,7 +483,7 @@ export default function HomePage() {
                 </div>
                 <h3 className="font-display text-4xl uppercase tracking-wide text-white mb-2">Championship Grade Gear</h3>
                 <p className="font-body text-lg text-white/70 max-w-xl">
-                  From Birel ART karts to pro-tier laser tag vests, our equipment is sourced strictly from industry-leading manufacturers for zero-compromise performance.
+                  From Birel ART karts to pro-tier paintball gear, our equipment is sourced strictly from industry-leading manufacturers for zero-compromise performance.
                 </p>
               </div>
             </TimelineContent>

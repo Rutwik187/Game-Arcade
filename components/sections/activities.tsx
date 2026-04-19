@@ -43,11 +43,11 @@ const siteActivities = [
     borderAccent: "border-warning/30"
   },
   {
-    name: "VR Gaming",
+    name: "FEC Area",
     price: "499",
     image: "/images/vr-gaming.jpeg",
     href: "/activities/vr-multiplayer",
-    desc: "Step into new worlds with state-of-the-art VR.",
+    desc: "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
     tag: "IMMERSIVE",
     tagColor: "badge-navy",
     accentColor: "bg-secondary/10",

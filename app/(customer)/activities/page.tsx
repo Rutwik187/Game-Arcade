@@ -28,7 +28,15 @@ export default function ActivitiesPage() {
     );
   }
 
-  const activitiesData = (activities as unknown as any[]) || [];
+  let activitiesData = (activities as unknown as any[]) || [];
+  activitiesData = activitiesData
+    .filter((a: any) => !(a.name && a.name.toLowerCase().includes('laser tag')))
+    .map((a: any) => {
+      if (a.name && (a.name.toLowerCase().includes('vr multiplayer') || a.name.toLowerCase() === 'vr gaming' || a.name.toLowerCase().includes('multiplayer arena'))) {
+        return { ...a, name: "FEC Area" };
+      }
+      return a;
+    });
 
   const getActivityDisplayData = (activity: any) => {
     let duration = `${activity.durationMin} Mins`;
