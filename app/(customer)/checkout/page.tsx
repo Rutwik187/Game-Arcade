@@ -247,13 +247,6 @@ export default function CheckoutPage() {
                 Review your selections and provide details to finalize your experience.
               </p>
             </div>
-            <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-secondary/5 border border-secondary/10">
-              <ShieldCheck className="w-5 h-5 text-secondary" />
-              <div>
-                <p className="font-display text-[10px] uppercase tracking-[0.2em] font-black text-foreground">Secure Checkout</p>
-                <p className="font-body text-[10px] text-muted-foreground">SSL Encrypted Transaction</p>
-              </div>
-            </div>
           </div>
         </header>
 
@@ -284,7 +277,7 @@ export default function CheckoutPage() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
                         className={cn(
-                          "group bg-card hover:bg-accent border p-6 transition-all rounded-xl relative overflow-hidden",
+                          "group bg-card hover:bg-secondary/[0.02] border hover:border-secondary/30 transition-all rounded-xl relative overflow-hidden",
                           isRestricted && "border-amber-500/20"
                         )}
                       >
@@ -293,11 +286,8 @@ export default function CheckoutPage() {
                             <AlertTriangle className="w-2.5 h-2.5" /> Gift Card Locked
                           </div>
                         )}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-6">
                           <div className="flex gap-5">
-                            <div className="w-16 h-16 rounded-2xl bg-secondary/5 border border-secondary/10 flex items-center justify-center shrink-0">
-                              <Rocket className="w-8 h-8 text-secondary/30" />
-                            </div>
                             <div>
                               <h3 className="font-display text-xl uppercase font-black text-foreground tracking-tight">{item.activityName}</h3>
                               <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">{item.pricingLabel}</p>
@@ -390,7 +380,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="mt-12 p-6 rounded-3xl bg-secondary/[0.03] border border-secondary/10 flex items-start gap-4">
+              <div className="mt-12 p-6  bg-secondary/[0.03] border border-secondary/10 flex items-start gap-4">
                 <div className="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center shrink-0 mt-1">
                   <ShieldCheck className="w-4 h-4 text-secondary" />
                 </div>
@@ -516,25 +506,3 @@ export default function CheckoutPage() {
   );
 }
 
-function Rocket(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.95.12-3.5-.5-4.5l-2.5 1.5Z" />
-      <path d="M11.5 4.5 10 7a13.3 13.3 0 0 1-5 4C4 11 1 12 1 12s.5 1 1 1 2.5.5 2.5.5c4 0 4.5-1 5-2l2-4 1-1Z" />
-      <path d="M2.5 2.5s2.5 1.5 3.5 3.5L5 9.5 2.5 2.5Z" />
-      <path d="M12.5 10.5c1.5 1.5 4 1 5-2.5 1-3.5 5.5-5 5.5-5s-1.5 4.5-5 5.5c-3.5 1-4 3.5-2.5 5l-4-4.5Z" />
-      <path d="m15.5 15.5-4 4.5c-1.5-1.5-1-4 2.5-5 3.5-1 5-5.5 5-5.5s1.5 4.5 5 5.5c3.5 1 1 3.5-2.5 5l-6-4.5Z" />
-    </svg>
-  );
-}

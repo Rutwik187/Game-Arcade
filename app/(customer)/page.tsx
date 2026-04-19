@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, AnimatePresence } from "framer-motion";
 import { Star, Target, ShieldCheck, Flag, ArrowRight, Gift, Sparkles, ChevronRight, Loader2, CreditCard, CheckCircle2, Copy } from "lucide-react";
 import Script from "next/script";
 import { toast } from "sonner";
@@ -18,14 +18,113 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { useMotionValue, useTransform, AnimatePresence } from "framer-motion";
-import { GIFT_CARD_PRESETS } from "@/lib/constants/gift-cards";
+import { InteractiveImageBentoGallery } from "@/components/ui/bento-gallery";
+
+const DEFAULT_PRESETS = [
+  { payAmount: 1000, bonusAmount: 0, label: "Starter", gradient: "from-coral-500 to-amber-500" },
+  { payAmount: 1600, bonusAmount: 300, label: "Pro", gradient: "from-blue-500 to-cyan-500" },
+  { payAmount: 2100, bonusAmount: 400, label: "Elite", gradient: "from-purple-500 to-pink-500" },
+  { payAmount: 5000, bonusAmount: 3000, label: "Legend", gradient: "from-amber-400 to-yellow-600" },
+];
+
+const galleryImages = [
+  {
+    id: "gk-1",
+    title: "High-Speed Go-Karting",
+    desc: "Unleash your inner racer on our professionally designed high-speed circuit.",
+    url: "/photos/go-karting/go-karting-1.jpg",
+  },
+  {
+    id: "gk-2",
+    title: "Pro-Racing Line",
+    desc: "Master the corners and find the perfect line in our championship-grade karts.",
+    url: "/photos/go-karting/go-karting-3.jpg",
+  },
+  {
+    id: "gk-3",
+    title: "Podium Finish",
+    desc: "Celebrate your victory and push your limits in every heat.",
+    url: "/photos/go-karting/go-karting-2.jpg",
+  },
+  {
+    id: "arc-1",
+    title: "Neon Gaming Zone",
+    desc: "Immerse yourself in the latest arcade classics and cutting-edge simulators.",
+    url: "/photos/arcade/arcade-3.png",
+  },
+  {
+    id: "arc-2",
+    title: "Legendary Arcades",
+    desc: "From retro hits to prize redemption, there's a game for every skill level.",
+    url: "/photos/arcade/arcade-2.png",
+  },
+  {
+    id: "arc-3",
+    title: "Simulated Thrills",
+    desc: "Experience ultra-realistic racing and flight sims in our gaming arena.",
+    url: "/photos/arcade/arcade-1.png",
+  },
+  {
+    id: "bw-1",
+    title: "Cosmic Bowling",
+    desc: "Light up the night with our glow-in-the-dark paths and professional lanes.",
+    url: "/photos/bowling/bowling-3.png",
+  },
+  {
+    id: "bw-2",
+    title: "The Strike Zone",
+    desc: "Precision and power come together for the ultimate bowling showdown.",
+    url: "/photos/bowling/bowling-2.png",
+  },
+  {
+    id: "bw-3",
+    title: "Perfect Frame",
+    desc: "Celebrate every strike and spare in a vibrant, high-energy atmosphere.",
+    url: "/photos/bowling/bowling-1.png",
+  },
+  {
+    id: "bw-4",
+    title: "Bowling Legends",
+    desc: "Gather your squad and dominate the lanes in our premium bowling center.",
+    url: "/photos/bowling/bowling-5.jpg",
+  },
+  {
+    id: "bw-5",
+    title: "Champion's Lane",
+    desc: "Precision meets performance in our state-of-the-art bowling facility.",
+    url: "/photos/bowling/bowling-4.jpg",
+  },
+  {
+    id: "pb-1",
+    title: "Tactical Paintball",
+    desc: "Strategic team combat in our urban warfare inspired combat zones.",
+    url: "/photos/paintball/paintball-1.png",
+  },
+  {
+    id: "cn-1",
+    title: "Carnival Magic",
+    desc: "Classic charm meets modern thrills in our enchanting carnival park.",
+    url: "/photos/carnival/carnival-2.png",
+  },
+  {
+    id: "cn-2",
+    title: "Whimsical Rides",
+    desc: "From the Ferris wheel to high-speed swings, excitement awaits.",
+    url: "/photos/carnival/carnival-3.jpg",
+  },
+  {
+    id: "cn-3",
+    title: "Festival Fun",
+    desc: "Unforgettable memories and pure joy at our family-friendly carnival.",
+    url: "/photos/carnival/carnival-1.png",
+  },
+];
 
 export default function HomePage() {
   const [timeLeft, setTimeLeft] = React.useState(3600);
   const timelineRef = React.useRef<HTMLDivElement>(null);
 
-  // ─── GIFT CARD STATE ───
+  // --- GIFT CARD STATE ---
   const [payAmount, setPayAmount] = React.useState<number>(5000);
   const [bonusAmount, setBonusAmount] = React.useState<number>(0);
   const [form, setForm] = React.useState({
@@ -46,7 +145,7 @@ export default function HomePage() {
   const verifyMutation = useVerifyGiftCardPayment();
   const { data: configsData } = useGiftCardBonusConfigs();
 
-  const configs = (configsData as any)?.data || GIFT_CARD_PRESETS;
+  const configs = (configsData as any)?.data || DEFAULT_PRESETS;
 
   // Pre-fill form from session
   React.useEffect(() => {
@@ -194,7 +293,13 @@ export default function HomePage() {
     >
       <HeroSection />
 
-      {/* ── GIFT CARD CTA SECTION ── */}
+      <InteractiveImageBentoGallery 
+        imageItems={galleryImages}
+        title="High Octane Gallery"
+        description="Explore the moments of pure adrenaline captured across our different activity zones."
+      />
+
+      {/* --- GIFT CARD CTA SECTION --- */}
       <section className="py-32 max-w-7xl mx-auto px-6 w-full relative z-10">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <TimelineContent
@@ -382,18 +487,18 @@ export default function HomePage() {
                       {currentPreset.label} PASS
                     </p>
                     <h2 className="font-stat text-6xl font-black text-white drop-shadow-2xl">
-                      ₹{totalBalance.toLocaleString("en-IN")}
+                      Rupee{totalBalance.toLocaleString("en-IN")}
                     </h2>
                   </div>
 
                   <div className="flex justify-between items-end relative z-10" style={{ transform: "translateZ(20px)" }}>
                     <div className="flex flex-col">
                       <span className="text-[10px] text-white/50 font-black uppercase tracking-widest">Valid for 1 Year</span>
-                      <span className="text-[12px] text-white font-bold">PAID: ₹{payAmount}</span>
+                      <span className="text-[12px] text-white font-bold">PAID: Rupee{payAmount}</span>
                     </div>
                     {bonusAmount > 0 && (
                       <div className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-none border border-white/20">
-                         <span className="text-[10px] text-white font-black">+₹{bonusAmount} BONUS</span>
+                         <span className="text-[10px] text-white font-black">+Rupee{bonusAmount} BONUS</span>
                       </div>
                     )}
                   </div>
@@ -414,11 +519,11 @@ export default function HomePage() {
                     )}
                   >
                     <div className={cn("absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-gradient-to-br", p.gradient)} />
-                    <span className="text-[10px] uppercase font-black text-white/40 mb-1 relative z-10">{p.label}</span>
+                    <span className="text-[10px] uppercase font-black text-white/40 mb-1 relative z-10">{p.label} Pass</span>
                     <div className="flex items-center gap-2 relative z-10">
-                      <span className="text-lg font-mono font-black text-white">₹{p.payAmount}</span>
+                      <span className="text-lg font-mono font-black text-white">Rupee{p.payAmount}</span>
                       {Number(p.bonusAmount) > 0 && (
-                        <span className="text-[10px] text-success font-black">+₹{p.bonusAmount}</span>
+                        <span className="text-[10px] text-success font-black">+Rupee{p.bonusAmount}</span>
                       )}
                     </div>
                   </button>
@@ -429,112 +534,9 @@ export default function HomePage() {
         </TimelineContent>
       </section>
 
-      {/* ── WHY CHOOSE US (Editorial Bento Layout) ── */}
-      <section className="py-32 bg-background-secondary relative overflow-hidden border-y border-border/40">
-        {/* Abstract light sky aesthetic */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-secondary/5 via-background-secondary to-background-secondary pointer-events-none" />
-        <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="flex flex-col md:flex-row gap-12 justify-between items-end mb-16">
-            <div className="space-y-6 max-w-2xl">
-              <TimelineContent as="div" animationNum={2} timelineRef={timelineRef} customVariants={revealVariants}>
-                <span className="badge-sport badge-navy mb-3 inline-flex">
-                  🛡️ The High Octane Standard
-                </span>
-              </TimelineContent>
-              <TimelineContent as="h2" animationNum={3} timelineRef={timelineRef} customVariants={revealVariants} className="font-display text-5xl md:text-[7.5rem] text-foreground tracking-tightest uppercase leading-[0.85] font-black">
-                ENGINEERED FOR <br className="hidden md:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-secondary/40">ADRENALINE</span>
-              </TimelineContent>
-            </div>
-            <TimelineContent as="p" animationNum={4} timelineRef={timelineRef} customVariants={revealVariants} className="font-body text-foreground-muted text-lg md:max-w-sm leading-relaxed mb-2">
-              We don't do basic. Every track, lane, and combat zone is meticulously crafted to deliver a pulse-pounding, professional-grade experience.
-            </TimelineContent>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 auto-rows-[280px]">
-            {/* Bento Block 1 - Large Visual */}
-            <TimelineContent
-              as="div"
-              animationNum={5}
-              timelineRef={timelineRef}
-              customVariants={revealVariants}
-              className="lg:col-span-8 row-span-2 relative rounded-none overflow-hidden group shadow-2xl bg-black"
-            >
-              <Image
-                src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=2600&auto=format&fit=crop"
-                alt="Premium Go-Karting Track"
-                fill
-                className="object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-700 ease-in-out mix-blend-luminosity hover:mix-blend-normal"
-                unoptimized
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-80" />
-
-              <div className="absolute bottom-10 left-10 right-10">
-                <div className="w-16 h-16 rounded-none bg-primary/20 backdrop-blur-md flex items-center justify-center border border-primary/30 mb-6">
-                  <ShieldCheck className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="font-display text-4xl uppercase tracking-wide text-white mb-2">Championship Grade Gear</h3>
-                <p className="font-body text-lg text-white/70 max-w-xl">
-                  From Birel ART karts to pro-tier paintball gear, our equipment is sourced strictly from industry-leading manufacturers for zero-compromise performance.
-                </p>
-              </div>
-            </TimelineContent>
-
-            {/* Bento Block 2 - Small Upper */}
-            <TimelineContent
-              as="div"
-              animationNum={6}
-              timelineRef={timelineRef}
-              customVariants={revealVariants}
-              className="lg:col-span-4 row-span-1 relative rounded-none p-8 border border-secondary/10 bg-white/60 backdrop-blur-xl flex flex-col justify-between hover:bg-white/90 transition-colors shadow-sm"
-            >
-              <div className="flex justify-between items-start">
-                <Flag className="w-8 h-8 text-secondary" />
-                <span className="text-secondary/10 font-display text-5xl leading-none font-bold">02</span>
-              </div>
-              <div>
-                <h3 className="font-display text-2xl uppercase tracking-wide text-foreground mb-2">Pro-Level Track Masters</h3>
-                <p className="font-body text-sm text-foreground-muted">
-                  Trained pit-crews and safety officials managing the chaos, ensuring you push the limits safely.
-                </p>
-              </div>
-            </TimelineContent>
-
-            {/* Bento Block 3 - Small Lower with Blue Accent */}
-            <TimelineContent
-              as="div"
-              animationNum={7}
-              timelineRef={timelineRef}
-              customVariants={revealVariants}
-              className="lg:col-span-4 row-span-1 relative rounded-none p-8 overflow-hidden group border border-blue-500/30"
-            >
-              <div className="absolute inset-0 bg-primary/20 group-hover:bg-primary/30 transition-colors" />
-              <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-blue-500 blur-[80px] rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col justify-between h-full">
-                <div className="flex justify-between items-start">
-                  <Target className="w-8 h-8 text-white" />
-                  <span className="text-white/20 font-display text-5xl leading-none font-bold">03</span>
-                </div>
-                <div>
-                  <h3 className="font-display text-2xl uppercase tracking-wide text-white mb-2">Zero Friction Booking</h3>
-                  <p className="font-body text-sm text-white/70">
-                    Skip the lines entirely. Real-time availability, instant slot locking, and seamless check-in on arrival.
-                  </p>
-                </div>
-              </div>
-            </TimelineContent>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* ── CTA BANNER ── */}
-      <section className="py-32 bg-background">
-        <div className="max-w-7xl mx-auto px-6 text-center">
+      {/* --- CTA BANNER --- */}
+      <section className="py-32 bg-background text-center">
+        <div className="max-w-7xl mx-auto px-6">
           <TimelineContent
             as="div"
             animationNum={9}
@@ -547,25 +549,25 @@ export default function HomePage() {
 
             <div className="relative z-10 space-y-10">
               <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-none font-bold uppercase tracking-[0.2em] inline-flex">
-                🏁 Ready to Race?
+                Ready to Race?
               </span>
               <h2 className="font-display text-6xl md:text-[7.5rem] text-white tracking-tightest uppercase leading-[0.85] font-black drop-shadow-2xl">
                 BOOK YOUR <br className="md:hidden" /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/40">ADVENTURE</span>
               </h2>
               <p className="font-body text-white/70 max-w-2xl mx-auto text-xl leading-relaxed">
-                Join 10,000+ thrill-seekers who&apos;ve experienced the ultimate rush at High Octane. Secure your slot today.
+                Join 10,000+ thrill-seekers who have experienced the ultimate rush at High Octane. Secure your slot today.
               </p>
               <div className="flex flex-col sm:flex-row gap-6 justify-center pt-4">
                 <Button
                   asChild
-                  className="font-display text-xl px-14 h-20 shadow-2xl shadow-primary/30"
+                  className="font-display text-xl h-20 shadow-2xl shadow-primary/30"
                 >
                   <Link href="/activities" className="flex items-center gap-3">BOOK NOW <ArrowRight className="w-6 h-6" /></Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl px-14 h-20 shadow-xl hover:-translate-y-1.5 transition-all duration-300"
+                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl h-20 shadow-xl hover:-translate-y-1.5 transition-all duration-300"
                 >
                   <Link href="/contact">CONTACT US</Link>
                 </Button>

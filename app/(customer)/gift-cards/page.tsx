@@ -447,7 +447,7 @@ export default function GiftCardsPage() {
 
       {/* Terms & Conditions Section */}
       <div className="max-w-6xl mx-auto w-full mt-32 relative z-10">
-        <div className="bg-background-secondary border border-border/10 rounded-3xl p-8 md:p-12">
+        <div className="bg-background-secondary border border-border/10  p-8 md:p-12">
           <div className="flex items-center gap-4 mb-8">
             <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-secondary" />
