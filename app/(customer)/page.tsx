@@ -37,8 +37,10 @@ export default function HomePage() {
   const [form, setForm] = React.useState({
     purchasedByName: "",
     purchasedByEmail: "",
+    purchasedByPhone: "",
     recipientName: "",
     recipientEmail: "",
+    recipientPhone: "",
     personalMessage: "",
   });
   const [isGifting, setIsGifting] = React.useState(false);
@@ -94,8 +96,8 @@ export default function HomePage() {
   };
 
   const handlePurchase = async () => {
-    if (!form.purchasedByName || !form.purchasedByEmail) {
-      toast.error("Please fill in your details.");
+    if (!form.purchasedByName || !form.purchasedByEmail || !form.purchasedByPhone) {
+      toast.error("Please fill in all your details.");
       return;
     }
     if (isGifting && (!form.recipientName || !form.recipientEmail)) {
@@ -147,6 +149,7 @@ export default function HomePage() {
         prefill: {
           name: form.purchasedByName,
           email: form.purchasedByEmail,
+          contact: form.purchasedByPhone,
         },
         theme: { color: "#2563EB" },
         modal: {
@@ -274,6 +277,16 @@ export default function HomePage() {
                         className="bg-white/5 border-white/10 h-12 text-white placeholder:text-white/20" 
                       />
                     </div>
+                    <div className="col-span-2 space-y-2">
+                      <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Your Phone</Label>
+                      <Input 
+                        type="tel"
+                        placeholder="Sender Phone" 
+                        value={form.purchasedByPhone}
+                        onChange={(e) => handleChange("purchasedByPhone", e.target.value)}
+                        className="bg-white/5 border-white/10 h-12 text-white placeholder:text-white/20" 
+                      />
+                    </div>
                   </div>
 
                   <div className="flex items-center space-x-2 py-1">
@@ -296,7 +309,7 @@ export default function HomePage() {
                         exit={{ opacity: 0, height: 0 }}
                         className="grid grid-cols-2 gap-4 overflow-hidden"
                       >
-                         <div className="space-y-2 pt-2">
+                        <div className="space-y-2 pt-2">
                           <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Recipient Email</Label>
                           <Input 
                             type="email"
@@ -312,6 +325,16 @@ export default function HomePage() {
                             placeholder="Recipient Name" 
                             value={form.recipientName}
                             onChange={(e) => handleChange("recipientName", e.target.value)}
+                            className="bg-secondary/5 border-secondary/20 h-12 text-white placeholder:text-white/20" 
+                          />
+                        </div>
+                        <div className="col-span-2 space-y-2 pt-2">
+                          <Label className="text-[10px] uppercase font-bold tracking-widest text-white/40">Recipient Phone (Optional)</Label>
+                          <Input 
+                            type="tel"
+                            placeholder="Recipient Phone" 
+                            value={form.recipientPhone}
+                            onChange={(e) => handleChange("recipientPhone", e.target.value)}
                             className="bg-secondary/5 border-secondary/20 h-12 text-white placeholder:text-white/20" 
                           />
                         </div>

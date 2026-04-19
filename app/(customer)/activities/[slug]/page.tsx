@@ -33,6 +33,49 @@ export default function ActivityPage() {
 
   const act = activity as any;
 
+  // --- OVERRIDES ---
+  let showAge = true;
+  let showDuration = true;
+  let showCapacity = true;
+  let displayDescription = act.description || "";
+  let displayRules = act.rules || "";
+  let displayPricing = act.gamePricing ? [...act.gamePricing] : [];
+  
+  if (act.slug === 'pro-go-karting' || (act.name && act.name.toLowerCase().includes('kart'))) {
+    showAge = false;
+    showCapacity = false;
+    
+    displayDescription = displayDescription.replace(/sodhi karts/gi, "Go Kart specifications");
+    displayDescription = displayDescription.replace(/\b\d+m\s+track\b/gi, "270m track");
+    
+    if (!displayDescription.toLowerCase().includes("270m track")) {
+      displayDescription = `The only indoor go-karting track. Track length: 270m track. Vehicles: High Octane Go Kart specifications.\n\n${displayDescription}`;
+    }
+
+    displayDescription = displayDescription.replace(/12-player capacity/gi, "");
+    displayRules = displayRules.replace(/12-player capacity/gi, "");
+
+    displayDescription = displayDescription.replace(/10-minute session/gi, "");
+    displayPricing = displayPricing.filter(p => !p.label.toLowerCase().includes('10-minute') && !p.label.toLowerCase().includes('10 min'));
+  } else if (act.slug === 'cosmic-bowling' || (act.name && act.name.toLowerCase().includes('bowl'))) {
+    showAge = false;
+    showDuration = false;
+    
+    displayDescription += "\n\nFeatures: Professional 4 lanes.";
+    displayRules = "T&C apply.";
+    
+    displayPricing = displayPricing.filter(p => !p.label.toLowerCase().includes('standard admission'));
+  } else if (act.slug === 'tactical-paintball' || (act.name && act.name.toLowerCase().includes('paintball'))) {
+    showAge = false;
+    showDuration = false;
+    showCapacity = false;
+    
+    displayDescription = "The only indoor paintball arena.";
+    displayRules = "Minimum 2 players and maximum 10 players.";
+    
+    displayPricing = displayPricing.filter(p => !p.label.toLowerCase().includes('25-shot') && !p.label.toLowerCase().includes('25 shot'));
+  }
+
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header Banner */}
@@ -65,25 +108,29 @@ export default function ActivityPage() {
               </h1>
 
               <div className="flex gap-4 flex-wrap mt-6">
-                <div className="flex items-center gap-2 bg-white border border-secondary/10 px-4 py-2.5 rounded-xl shadow-sm">
-                  <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
-                    <Users className="w-4 h-4 text-secondary" />
+                {showAge && (
+                  <div className="flex items-center gap-2 bg-white border border-secondary/10 px-4 py-2.5 rounded-xl shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                      <Users className="w-4 h-4 text-secondary" />
+                    </div>
+                    <div>
+                      <p className="font-body text-[10px] uppercase tracking-widest text-foreground-muted">Age Limit</p>
+                      <p className="font-stat font-bold text-sm leading-none text-foreground">{act.minAge}+ Years</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-body text-[10px] uppercase tracking-widest text-foreground-muted">Age Limit</p>
-                    <p className="font-stat font-bold text-sm leading-none text-foreground">{act.minAge}+ Years</p>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-center gap-2 bg-white border border-border/80 px-4 py-2.5 rounded-xl shadow-sm">
-                  <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
-                    <Clock className="w-4 h-4 text-secondary" />
+                {showDuration && (
+                  <div className="flex items-center gap-2 bg-white border border-border/80 px-4 py-2.5 rounded-xl shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                      <Clock className="w-4 h-4 text-secondary" />
+                    </div>
+                    <div>
+                      <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Duration</p>
+                      <p className="font-stat font-bold text-sm leading-none">{act.durationMin} Mins</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Duration</p>
-                    <p className="font-stat font-bold text-sm leading-none">{act.durationMin} Mins</p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -101,14 +148,14 @@ export default function ActivityPage() {
             </div>
 
             {/* Description */}
-            <div className="prose prose-p:font-body max-w-none text-muted-foreground prose-p:leading-relaxed prose-p:text-lg">
+            <div className="prose prose-p:font-body max-w-none text-muted-foreground prose-p:leading-relaxed prose-p:text-lg whitespace-pre-wrap">
               <p>
-                {act.description}
+                {displayDescription}
               </p>
             </div>
 
             {/* Pricing Table */}
-            {act.gamePricing && act.gamePricing.length > 0 && (
+            {displayPricing && displayPricing.length > 0 && (
               <div className="space-y-4">
                 <h3 className="font-display text-3xl uppercase flex items-center gap-2 text-foreground">
                   <FileText className="w-6 h-6 text-secondary" />
@@ -124,7 +171,7 @@ export default function ActivityPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {act.gamePricing.map((p: any) => (
+                      {displayPricing.map((p: any) => (
                         <TableRow key={p.id} className="border-border/40 hover:bg-secondary/5 transition-colors">
                           <TableCell className="font-body text-foreground py-4 font-semibold">{p.label}</TableCell>
                           <TableCell className="font-body text-foreground-muted py-4 text-center uppercase text-xs tracking-widest">
@@ -151,17 +198,19 @@ export default function ActivityPage() {
                     Safety Rules
                   </AccordionTrigger>
                   <AccordionContent className="font-body text-foreground-muted whitespace-pre-wrap pb-4 leading-relaxed">
-                    {act.rules}
+                    {displayRules}
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem value="capacity" className="border-0 px-4">
-                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
-                    Player Capacity
-                  </AccordionTrigger>
-                  <AccordionContent className="font-body text-muted-foreground pb-4">
-                    Minimum <span className="font-bold text-foreground">{act.minPlayers}</span> players, maximum <span className="font-bold text-foreground">{act.maxPlayers}</span> players per session.
-                  </AccordionContent>
-                </AccordionItem>
+                {showCapacity && (
+                  <AccordionItem value="capacity" className="border-0 px-4">
+                    <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
+                      Player Capacity
+                    </AccordionTrigger>
+                    <AccordionContent className="font-body text-muted-foreground pb-4">
+                      Minimum <span className="font-bold text-foreground">{act.minPlayers}</span> players, maximum <span className="font-bold text-foreground">{act.maxPlayers}</span> players per session.
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
               </Accordion>
             </div>
           </div>

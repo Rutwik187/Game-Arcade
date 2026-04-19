@@ -11,7 +11,7 @@ const siteActivities = [
     price: "499",
     image: "/images/go-karting.jpg",
     href: "/activities/pro-go-karting",
-    desc: "High-speed racing on our pro circuit.",
+    desc: "The only indoor go-karting track.",
     tag: "MOST POPULAR",
     tagColor: "badge-action",
     accentColor: "bg-primary",
@@ -35,7 +35,7 @@ const siteActivities = [
     price: "599",
     image: "/images/paintball.jpg",
     href: "/activities/tactical-paintball",
-    desc: "Tactical team combat in varied zones.",
+    desc: "The only indoor paintball arena.",
     tag: "ADRENALINE RUSH",
     tagColor: "badge-accent", // Custom variant or logic here
     accentColor: "bg-warning/20",

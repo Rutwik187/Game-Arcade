@@ -30,6 +30,21 @@ export default function ActivitiesPage() {
 
   const activitiesData = (activities as unknown as any[]) || [];
 
+  const getActivityDisplayData = (activity: any) => {
+    let duration = `${activity.durationMin} Mins`;
+    let capacity = `${activity.minPlayers}-${activity.maxPlayers} Players`;
+
+    if (activity.slug === 'cosmic-bowling' || (activity.name && activity.name.toLowerCase().includes('bowl'))) {
+       duration = "";
+    } else if (activity.slug === 'tactical-paintball' || (activity.name && activity.name.toLowerCase().includes('paintball'))) {
+       duration = "";
+    } else if (activity.slug === 'pro-go-karting' || (activity.name && activity.name.toLowerCase().includes('kart'))) {
+       capacity = "";
+    }
+
+    return { duration, capacity };
+  };
+
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
@@ -95,8 +110,8 @@ export default function ActivitiesPage() {
                       slug: activity.slug,
                       price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
                       image: activity.image || "",
-                      duration: `${activity.durationMin} Mins`,
-                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      duration: getActivityDisplayData(activity).duration,
+                      capacity: getActivityDisplayData(activity).capacity,
                       isFullyBooked: false,
                     }}
                   />
@@ -121,8 +136,8 @@ export default function ActivitiesPage() {
                       slug: activity.slug,
                       price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
                       image: activity.image || "",
-                      duration: `${activity.durationMin} Mins`,
-                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      duration: getActivityDisplayData(activity).duration,
+                      capacity: getActivityDisplayData(activity).capacity,
                       isFullyBooked: false,
                     }}
                   />
@@ -147,8 +162,8 @@ export default function ActivitiesPage() {
                       slug: activity.slug,
                       price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
                       image: activity.image || "",
-                      duration: `${activity.durationMin} Mins`,
-                      capacity: `${activity.minPlayers}-${activity.maxPlayers} Players`,
+                      duration: getActivityDisplayData(activity).duration,
+                      capacity: getActivityDisplayData(activity).capacity,
                       isFullyBooked: false,
                     }}
                   />

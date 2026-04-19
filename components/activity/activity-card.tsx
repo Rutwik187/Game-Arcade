@@ -68,14 +68,18 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
         </h3>
 
         <div className="flex items-center gap-4 mt-2 mb-4 text-sm font-body text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Clock className={cn("w-3.5 h-3.5", accent.text)} />
-            <span>{duration}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Users className={cn("w-3.5 h-3.5", accent.text)} />
-            <span>{capacity}</span>
-          </div>
+          {duration && (
+            <div className="flex items-center gap-1.5">
+              <Clock className={cn("w-3.5 h-3.5", accent.text)} />
+              <span>{duration}</span>
+            </div>
+          )}
+          {capacity && (
+            <div className="flex items-center gap-1.5">
+              <Users className={cn("w-3.5 h-3.5", accent.text)} />
+              <span>{capacity}</span>
+            </div>
+          )}
         </div>
 
         <div className="mt-auto">
