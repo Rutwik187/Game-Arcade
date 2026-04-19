@@ -84,8 +84,7 @@ export function CombinedHeroSection() {
             alt="High Octane Racing"
             fill
             priority
-            unoptimized
-            className="object-cover object-top"
+            className="object-cover object-center"
           />
           {/* Multi-layer overlay for depth and readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-[#070B14]/30" />
@@ -99,22 +98,24 @@ export function CombinedHeroSection() {
         {/* Hero Content */}
         <div className="relative z-10 max-w-screen-xl mx-auto px-6 w-full pt-32 pb-12 flex flex-col items-center text-center">
           <div className="max-w-4xl flex flex-col items-center">
-            {/* Announcement Badge */}
             <TimelineContent
               as="a"
               href="/activities/carnival"
               animationNum={1}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="inline-flex items-center gap-2 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 py-1.5 pl-2 pr-4 text-xs font-body hover:bg-white/15 transition-colors mb-10"
+              className="group relative inline-flex items-center gap-3 rounded-full bg-white/5 backdrop-blur-md border border-white/20 py-2 pl-2 pr-5 text-xs font-body hover:bg-white/10 hover:border-white/40 transition-all duration-300 mb-10 overflow-hidden"
             >
-              <span className="rounded-xl bg-primary px-2.5 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+              {/* Shine effect */}
+              <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-shimmer" />
+              
+              <span className="relative z-10 rounded-full bg-primary px-3 py-1.5 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest shadow-[0_0_15px_rgba(var(--primary),0.5)]">
                 New
               </span>
-              <span className="text-white/80 text-sm">
-                Introducing <span className="font-semibold text-white">Carnival</span>
+              <span className="relative z-10 text-white/90 text-sm font-medium tracking-wide">
+                Introducing <span className="font-bold text-white">Carnival</span>
               </span>
-              <ArrowRight className="w-3 h-3 text-white/60" />
+              <ArrowRight className="relative z-10 w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
             </TimelineContent>
 
             {/* Main Headline */}
@@ -123,12 +124,15 @@ export function CombinedHeroSection() {
               animationNum={2}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="font-display text-6xl sm:text-7xl lg:text-8xl xl:text-[8rem] font-black leading-[0.85] tracking-tightest text-white mb-10"
+              className="font-display text-6xl sm:text-7xl lg:text-8xl xl:text-[8rem] font-black leading-[0.85] tracking-tighter text-white mb-8 drop-shadow-2xl"
             >
               Experience the
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-primary/60">
-                Ultimate Thrill
+              <span className="relative inline-block mt-2">
+                <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-br from-white via-[#80C2FF] to-primary">
+                  Ultimate Thrill
+                </span>
+                <span className="absolute inset-0 bg-primary/30 blur-[40px] -z-10" />
               </span>
             </TimelineContent>
 
