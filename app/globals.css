@@ -41,10 +41,10 @@
   --font-body: var(--font-onest);
   --font-mono: var(--font-mono);
   
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
   
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
   --animate-speed-line: speed-line 0.4s ease-out;
@@ -98,7 +98,7 @@
   --border-accent: 213 90% 55% / 0.3;
   --input: 218 35% 94%;
   --ring: 213 90% 55%;
-  --radius: 0.85rem;
+  --radius: 0px;
 
   /* ── Gradient Tokens (Velocity Blue Theme) ── */
   --gradient-hero: linear-gradient(180deg, hsl(218 50% 92%) 0%, hsl(218 40% 98%) 100%);
@@ -204,7 +204,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.35rem 1rem;
-    border-radius: 999px;
+    border-radius: 0px;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 0.65rem;

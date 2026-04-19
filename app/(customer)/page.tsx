@@ -208,7 +208,7 @@ export default function HomePage() {
           animationNum={1}
           timelineRef={timelineRef}
           customVariants={revealVariants}
-          className="rounded-[3rem] overflow-hidden relative shadow-2xl border border-secondary/10"
+          className="rounded-none overflow-hidden relative shadow-2xl border border-secondary/10"
           style={{
             background: "linear-gradient(135deg, #0A1220 0%, #101C2E 60%, #0E1A28 100%)"
           }}
@@ -225,7 +225,7 @@ export default function HomePage() {
             {/* Left Col: Info & Form */}
             <div className="flex-1 space-y-8">
               <div className="space-y-4">
-                <span className="bg-secondary/20 text-secondary border border-secondary/30 text-[11px] px-4 py-1.5 rounded-full font-bold inline-flex items-center gap-2">
+                <span className="bg-secondary/20 text-secondary border border-secondary/30 text-[11px] px-4 py-1.5 rounded-none font-bold inline-flex items-center gap-2">
                   <Sparkles className="w-3 h-3" /> Limited Time Bonus Credits
                 </span>
                 <h2 className="font-display text-6xl md:text-[7rem] text-white leading-[0.9] font-black uppercase tracking-tight">
@@ -240,9 +240,9 @@ export default function HomePage() {
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-white/5 border border-white/10 rounded-3xl p-8 space-y-4 text-center"
+                  className="bg-white/5 border border-white/10 rounded-none p-8 space-y-4 text-center"
                 >
-                  <div className="w-16 h-16 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="w-16 h-16 bg-success/20 rounded-none flex items-center justify-center mx-auto mb-4">
                     <CheckCircle2 className="w-8 h-8 text-success" />
                   </div>
                   <h3 className="font-display text-2xl text-white uppercase">Pass Purchased!</h3>
@@ -250,7 +250,7 @@ export default function HomePage() {
                   <Button 
                     onClick={() => setPurchasedCode(null)}
                     variant="outline" 
-                    className="border-white/10 text-white hover:bg-white/5 rounded-2xl"
+                    className="border-white/10 text-white hover:bg-white/5"
                   >
                     BUY ANOTHER
                   </Button>
@@ -345,7 +345,7 @@ export default function HomePage() {
                   <Button
                     onClick={handlePurchase}
                     disabled={isProcessing}
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-display tracking-widest text-xl h-16 rounded-2xl shadow-xl transition-all group overflow-hidden relative"
+                    className="w-full font-display tracking-widest text-xl h-16 shadow-xl transition-all group overflow-hidden relative"
                   >
                     {isProcessing ? (
                       <Loader2 className="w-6 h-6 animate-spin" />
@@ -371,11 +371,11 @@ export default function HomePage() {
                 <motion.div
                   style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
                   className={cn(
-                    "w-full aspect-[1.58/1] rounded-3xl shadow-2xl relative p-8 flex flex-col justify-between overflow-hidden border border-white/20 transition-all duration-700 bg-gradient-to-br",
+                    "w-full aspect-[1.58/1] rounded-none shadow-2xl relative p-8 flex flex-col justify-between overflow-hidden border border-white/20 transition-all duration-700 bg-gradient-to-br",
                     currentPreset.gradient
                   )}
                 >
-                  <div className="absolute inset-0 bg-white/10 mix-blend-overlay rounded-3xl" />
+                  <div className="absolute inset-0 bg-white/10 mix-blend-overlay rounded-none" />
                   <div className="absolute top-0 right-0 w-32 h-full bg-white/20 skew-x-12 translate-x-16 blur-xl pointer-events-none" />
                   
                   <div className="flex justify-between items-start relative z-10" style={{ transform: "translateZ(30px)" }}>
@@ -398,7 +398,7 @@ export default function HomePage() {
                       <span className="text-[12px] text-white font-bold">PAID: ₹{payAmount}</span>
                     </div>
                     {bonusAmount > 0 && (
-                      <div className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-lg border border-white/20">
+                      <div className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-none border border-white/20">
                          <span className="text-[10px] text-white font-black">+₹{bonusAmount} BONUS</span>
                       </div>
                     )}
@@ -413,7 +413,7 @@ export default function HomePage() {
                     key={p.id || p.payAmount}
                     onClick={() => handlePresetSelect(p)}
                     className={cn(
-                      "h-20 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group",
+                      "h-20 rounded-none flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group",
                       payAmount === Number(p.payAmount)
                         ? "border-primary bg-primary/5 ring-1 ring-primary"
                         : "border-white/10 bg-white/5 hover:border-white/30"
@@ -466,7 +466,7 @@ export default function HomePage() {
               animationNum={5}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="lg:col-span-8 row-span-2 relative rounded-[2rem] overflow-hidden group shadow-2xl bg-black"
+              className="lg:col-span-8 row-span-2 relative rounded-none overflow-hidden group shadow-2xl bg-black"
             >
               <Image
                 src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=2600&auto=format&fit=crop"
@@ -478,7 +478,7 @@ export default function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-80" />
 
               <div className="absolute bottom-10 left-10 right-10">
-                <div className="w-16 h-16 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center border border-primary/30 mb-6">
+                <div className="w-16 h-16 rounded-none bg-primary/20 backdrop-blur-md flex items-center justify-center border border-primary/30 mb-6">
                   <ShieldCheck className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="font-display text-4xl uppercase tracking-wide text-white mb-2">Championship Grade Gear</h3>
@@ -494,7 +494,7 @@ export default function HomePage() {
               animationNum={6}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="lg:col-span-4 row-span-1 relative rounded-[2rem] p-8 border border-secondary/10 bg-white/60 backdrop-blur-xl flex flex-col justify-between hover:bg-white/90 transition-colors shadow-sm"
+              className="lg:col-span-4 row-span-1 relative rounded-none p-8 border border-secondary/10 bg-white/60 backdrop-blur-xl flex flex-col justify-between hover:bg-white/90 transition-colors shadow-sm"
             >
               <div className="flex justify-between items-start">
                 <Flag className="w-8 h-8 text-secondary" />
@@ -514,7 +514,7 @@ export default function HomePage() {
               animationNum={7}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="lg:col-span-4 row-span-1 relative rounded-[2rem] p-8 overflow-hidden group border border-blue-500/30"
+              className="lg:col-span-4 row-span-1 relative rounded-none p-8 overflow-hidden group border border-blue-500/30"
             >
               <div className="absolute inset-0 bg-primary/20 group-hover:bg-primary/30 transition-colors" />
               <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-blue-500 blur-[80px] rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
@@ -546,13 +546,13 @@ export default function HomePage() {
             animationNum={9}
             timelineRef={timelineRef}
             customVariants={revealVariants}
-            className="bg-foreground rounded-[3rem] py-20 px-8 relative overflow-hidden shadow-2xl"
+            className="bg-foreground rounded-none py-20 px-8 relative overflow-hidden shadow-2xl"
           >
             <div className="absolute inset-0 sport-texture opacity-10" />
             <div className="absolute top-[-50%] right-[-10%] w-[800px] h-[800px] bg-secondary/15 blur-[100px] rounded-full pointer-events-none" />
 
             <div className="relative z-10 space-y-10">
-              <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-full font-bold uppercase tracking-[0.2em] inline-flex">
+              <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-none font-bold uppercase tracking-[0.2em] inline-flex">
                 🏁 Ready to Race?
               </span>
               <h2 className="font-display text-6xl md:text-[7.5rem] text-white tracking-tightest uppercase leading-[0.85] font-black drop-shadow-2xl">
@@ -564,14 +564,14 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row gap-6 justify-center pt-4">
                 <Button
                   asChild
-                  className="bg-primary text-white hover:brightness-110 font-display text-xl px-14 h-20 rounded-2xl shadow-2xl shadow-primary/30"
+                  className="font-display text-xl px-14 h-20 shadow-2xl shadow-primary/30"
                 >
                   <Link href="/activities" className="flex items-center gap-3">BOOK NOW <ArrowRight className="w-6 h-6" /></Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl px-14 h-20 rounded-2xl shadow-xl hover:-translate-y-1.5 transition-all duration-300"
+                  className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl px-14 h-20 shadow-xl hover:-translate-y-1.5 transition-all duration-300"
                 >
                   <Link href="/contact">CONTACT US</Link>
                 </Button>

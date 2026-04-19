@@ -81,28 +81,28 @@ export default function ActivitiesPage() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-10 h-14 p-1 rounded-xl w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
+          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-10 h-14 p-1 rounded-none w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
             <TabsTrigger
               value="all"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
             >
               All Activities
             </TabsTrigger>
             <TabsTrigger
               value="racing"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
             >
               Racing
             </TabsTrigger>
             <TabsTrigger
               value="combat"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
             >
               Combat
             </TabsTrigger>
             <TabsTrigger
               value="family"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
             >
               Family
             </TabsTrigger>

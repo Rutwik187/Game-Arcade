@@ -65,7 +65,7 @@ export function Navbar() {
     >
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-        <div className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm shadow-secondary/20">
+        <div className="w-8 h-8 bg-secondary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm shadow-secondary/20">
           <Flame className="w-5 h-5 text-white fill-white" />
         </div>
         <span className="font-display text-2xl text-foreground tracking-wide leading-none">
@@ -103,7 +103,7 @@ export function Navbar() {
         {!isPending && session?.user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="w-9 h-9 rounded-full bg-secondary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-secondary/90 transition-colors outline-none shadow-sm shadow-secondary/10">
+              <button className="w-9 h-9 bg-secondary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-secondary/90 transition-colors outline-none shadow-sm shadow-secondary/10">
                 {initials}
               </button>
             </DropdownMenuTrigger>
@@ -137,14 +137,14 @@ export function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : !isPending ? (
-          <Button variant="outline" size="sm" asChild className="border-secondary/20 hover:bg-secondary/5 font-body font-semibold text-xs uppercase tracking-wider text-secondary">
+          <Button variant="outline" size="sm" asChild className="font-semibold text-xs uppercase tracking-wider">
             <Link href="/login">Login</Link>
           </Button>
         ) : null}
 
         {/* Cart Icon */}
         <Link href="/checkout" className="relative group">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-secondary/10 transition-colors">
+          <div className="w-9 h-9 flex items-center justify-center hover:bg-secondary/10 transition-colors">
             <ShoppingCart className="w-5 h-5 text-foreground/70 group-hover:text-secondary transition-colors" />
             {cartCount > 0 && (
               <motion.span
@@ -159,10 +159,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        <Button
-          asChild
-          className="shadow-[0_8px_20px_hsl(var(--primary)/0.2)] hover:shadow-[0_12px_28px_hsl(var(--primary)/0.3)]"
-        >
+        <Button asChild>
           <Link href="/activities">Book Now</Link>
         </Button>
       </nav>

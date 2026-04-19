@@ -35,7 +35,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
     }
   }, [pricingOptions, selectedOptionId]);
 
-  const isPerPerson = selectedOption?.pricingType === "per_person";
+  const isPerPerson = ["per_person", "per_laps", "per_minutes"].includes(selectedOption?.pricingType);
   const unitPrice = selectedOption ? Number(selectedOption.price) : 0;
   const total = isPerPerson ? unitPrice * players : unitPrice;
 
@@ -70,7 +70,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
 
   return (
     <div className="sticky top-28">
-      <div className="bg-white border-t-[5px] border-t-secondary border-x border-secondary/10 border-b rounded-b-2xl p-7 shadow-xl flex flex-col gap-6">
+      <div className="bg-card text-card-foreground border rounded-lg p-7 shadow-sm flex flex-col gap-6">
 
         {/* Date Selection */}
         <div className="space-y-3">
@@ -114,7 +114,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                   key={option.id}
                   onClick={() => setSelectedOptionId(option.id)}
                   className={cn(
-                    "py-3 px-4 text-sm font-display tracking-wider rounded-xl transition-all text-left flex justify-between items-center group shadow-sm",
+                    "py-3 px-4 text-sm font-display tracking-wider rounded-md transition-all text-left flex justify-between items-center group shadow-sm",
                     option.id === selectedOptionId 
                       ? "bg-secondary text-white border border-secondary scale-[1.02] shadow-lg shadow-secondary/20" 
                       : "bg-white text-foreground border border-secondary/10 hover:border-secondary/40 hover:bg-secondary/5"
@@ -186,7 +186,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
           <div className="flex flex-col gap-2">
             <Button
               size="xl"
-              className="w-full bg-secondary hover:bg-secondary/90 text-white font-display tracking-wider text-lg h-14 rounded-xl shadow-md hover:shadow-[0_4px_14px_hsl(218_90%_50%_/_0.4)] transition-all"
+              className="w-full font-display tracking-wider text-lg h-14 transition-all"
               disabled={!date || !selectedOptionId || isLoadingPricing}
               onClick={handleCheckout}
             >
@@ -195,7 +195,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
 
             <Button
               variant="outline"
-              className="w-full h-11 rounded-xl font-display tracking-wider text-sm border-secondary/20 text-secondary hover:bg-secondary/5"
+              className="w-full h-11 font-display tracking-wider text-sm"
               disabled={!date || !selectedOptionId || isLoadingPricing}
               onClick={handleAddToCart}
             >

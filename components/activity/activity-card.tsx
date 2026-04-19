@@ -30,7 +30,7 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
 
   return (
     <div className={cn(
-      "group bg-white rounded-2xl overflow-hidden border border-border/60 shadow-sm transition-all duration-300 flex flex-col h-full",
+      "group bg-white rounded-none overflow-hidden border border-border/60 shadow-sm transition-all duration-300 flex flex-col h-full",
       !isFullyBooked && "hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
     )}>
       {/* Image */}
@@ -52,7 +52,7 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
             <span className="badge-sport bg-white/90 text-foreground px-4 py-1.5">FULLY BOOKED</span>
           </div>
         ) : (
-          <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full font-stat text-sm font-bold text-foreground shadow-sm">
+          <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
             From {price}
           </div>
         )}
@@ -84,14 +84,14 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
 
         <div className="mt-auto">
           {isFullyBooked ? (
-            <div className="w-full h-10 rounded-xl bg-muted flex items-center justify-center font-display text-sm tracking-wider text-muted-foreground">
+            <div className="w-full h-10 rounded-none bg-muted flex items-center justify-center font-display text-sm tracking-wider text-muted-foreground">
               UNAVAILABLE
             </div>
           ) : (
             <Link
               href={`/activities/${slug}`}
               className={cn(
-                "flex items-center justify-between w-full h-10 px-4 rounded-xl font-display tracking-wider text-sm text-white transition-all",
+                "flex items-center justify-between w-full h-10 px-4 rounded-none font-display tracking-wider text-sm text-white transition-all",
                 accent.badge,
                 "hover:opacity-90 hover:shadow-md"
               )}

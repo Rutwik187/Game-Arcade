@@ -58,7 +58,8 @@ export const useCartStore = create<CartState>()(
       giftCardDiscount: 0,
 
       addItem: (item) => {
-        const subtotal = item.pricingType === "per_person" 
+        const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(item.pricingType);
+        const subtotal = isMultipliable 
           ? item.unitPrice * item.players 
           : item.unitPrice;
         
@@ -83,7 +84,8 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.map((item) => {
             if (item.id === id) {
-              const subtotal = item.pricingType === "per_person" 
+              const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(item.pricingType);
+              const subtotal = isMultipliable 
                 ? item.unitPrice * players 
                 : item.unitPrice;
               return { ...item, players, subtotal };

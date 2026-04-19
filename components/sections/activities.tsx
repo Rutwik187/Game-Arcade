@@ -85,8 +85,8 @@ export function ActivitiesSection() {
   return (
     <section className="relative w-full bg-background py-32 border-t border-border/40 overflow-hidden">
       {/* Decorative background elements */}
-      <div className="absolute top-12 right-0 w-64 h-64 rounded-full bg-primary/5 blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-12 left-0 w-48 h-48 rounded-full bg-secondary/5 blur-[80px] pointer-events-none" />
+      <div className="absolute top-12 right-0 w-64 h-64 bg-primary/5 blur-[80px] pointer-events-none" />
+      <div className="absolute bottom-12 left-0 w-48 h-48 bg-secondary/5 blur-[80px] pointer-events-none" />
 
       {/* Section header */}
       <div className="max-w-7xl mx-auto px-6 relative z-10 mb-4">
@@ -124,7 +124,7 @@ export function ActivitiesSection() {
         {siteActivities.map((activity, i) => (
           <motion.div key={i} variants={fadeUp}>
             <Link href={activity.href} className="block group h-full">
-              <div className={`relative bg-white rounded-2xl overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
+              <div className={`relative bg-white rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
                 
                 {/* Image */}
                 <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
@@ -144,7 +144,7 @@ export function ActivitiesSection() {
                   </div>
                   
                   {/* Price */}
-                  <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full font-stat text-sm font-bold text-foreground shadow-sm">
+                  <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
                     From ₹{activity.price}
                   </div>
                 </div>

@@ -37,7 +37,7 @@ interface SlugOverride {
 
 const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
   "pro-go-karting": {
-    description: "The only indoor go-karting track. Track length: 270m track. Vehicles: High Octane Go Kart specifications.",
+    description: "Strap in. Hit the throttle. Conquer Pune’s only indoor 270m racing track—blast through sharp turns, chase pure speed, and race head-to-head with your family and friends in High Octane karts.",
     hideAge: true,
     hideCapacity: true,
     excludePricingLabels: ["10-minute", "10 min"],
@@ -152,7 +152,7 @@ export default function ActivityPage() {
 
               <div className="flex gap-4 flex-wrap mt-6">
                 {display.showAge && (
-                  <div className="flex items-center gap-2 bg-white border border-secondary/10 px-4 py-2.5 rounded-xl shadow-sm">
+                  <div className="flex items-center gap-2 bg-card text-card-foreground border rounded-md px-4 py-2.5 shadow-sm">
                     <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
                       <Users className="w-4 h-4 text-secondary" />
                     </div>
@@ -164,7 +164,7 @@ export default function ActivityPage() {
                 )}
 
                 {display.showDuration && (
-                  <div className="flex items-center gap-2 bg-white border border-border/80 px-4 py-2.5 rounded-xl shadow-sm">
+                  <div className="flex items-center gap-2 bg-card text-card-foreground border rounded-md px-4 py-2.5 shadow-sm">
                     <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
                       <Clock className="w-4 h-4 text-secondary" />
                     </div>
@@ -179,7 +179,7 @@ export default function ActivityPage() {
 
             {/* Gallery */}
             <div className="flex justify-center md:block">
-              <div className="w-full md:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-2xl overflow-hidden relative border-2 border-white shadow-xl bg-muted">
+              <div className="w-full flex-shrink-0 md:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-lg overflow-hidden relative border shadow-sm bg-muted">
                 {activity.image ? (
                   <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover object-top" />
                 ) : (
@@ -202,7 +202,7 @@ export default function ActivityPage() {
                   <FileText className="w-6 h-6 text-secondary" />
                   PRICING LAYOUT
                 </h3>
-                <div className="card-sporty overflow-hidden">
+                <div className="border rounded-lg overflow-hidden bg-card text-card-foreground shadow-sm">
                   <Table>
                     <TableHeader className="bg-background-secondary">
                       <TableRow className="border-border/60 hover:bg-transparent">
@@ -233,7 +233,7 @@ export default function ActivityPage() {
                 <AlertCircle className="w-6 h-6 text-secondary" />
                 RULES & REQUIREMENTS
               </h3>
-              <Accordion type="single" collapsible className="w-full card-sporty p-2">
+              <Accordion type="single" collapsible className="w-full border rounded-lg bg-card p-2">
                 <AccordionItem value="rules" className="border-b border-border/40 px-4">
                   <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
                     Safety Rules

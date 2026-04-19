@@ -40,10 +40,8 @@ export default function CheckoutPage() {
   const createOrder = useCreateOrder();
   
   const [isProcessing, setIsProcessing] = React.useState(false);
-  const [couponCode, setCouponCode] = React.useState("");
   const [giftCardCode, setGiftCardCode] = React.useState("");
   
-  const validateCoupon = useValidateCoupon();
   const validateGiftCard = useValidateGiftCard();
 
   // Sync session guest info to cart store once
@@ -59,19 +57,7 @@ export default function CheckoutPage() {
     }
   }, [session, cart]);
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode) return;
-    try {
-      const res: any = await validateCoupon.mutateAsync({ 
-        code: couponCode, 
-        orderAmount: cart.getSubtotal() 
-      });
-      cart.setCoupon(couponCode, Number(res.discountAmount));
-      toast.success("Coupon applied!");
-    } catch (e: any) {
-      toast.error(e.message || "Invalid coupon");
-    }
-  };
+  // Coupon logic removed as per request
 
   const handleApplyGiftCard = async () => {
     if (!giftCardCode) return;
@@ -269,7 +255,7 @@ export default function CheckoutPage() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                      className="group bg-background-elevated/20 hover:bg-background-elevated/30 border border-border/10 rounded-[2rem] p-6 transition-all"
+                      className="group bg-card hover:bg-accent border p-6 transition-all rounded-xl"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                         <div className="flex gap-5">
@@ -316,7 +302,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Guest Details Form */}
-            <section className="bg-background-elevated/10 border border-border/10 rounded-[2.5rem] p-8 md:p-12">
+            <section className="bg-card text-card-foreground border rounded-xl p-8 md:p-12">
               <div className="flex items-center gap-4 mb-10">
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <User className="w-6 h-6 text-primary" />
@@ -334,7 +320,7 @@ export default function CheckoutPage() {
                     value={cart.guest.firstName} 
                     onChange={(e) => handleGuestChange("firstName", e.target.value)} 
                     placeholder="John" 
-                    className="h-14 border-secondary/10 bg-background-elevated/5 focus:bg-background-elevated/10 rounded-2xl transition-all" 
+                    className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
@@ -343,7 +329,7 @@ export default function CheckoutPage() {
                     value={cart.guest.lastName} 
                     onChange={(e) => handleGuestChange("lastName", e.target.value)} 
                     placeholder="Doe" 
-                    className="h-14 border-secondary/10 bg-background-elevated/5 focus:bg-background-elevated/10 rounded-2xl transition-all" 
+                    className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
@@ -353,7 +339,7 @@ export default function CheckoutPage() {
                     onChange={(e) => handleGuestChange("email", e.target.value)} 
                     placeholder="john@example.com" 
                     type="email" 
-                    className="h-14 border-secondary/10 bg-background-elevated/5 focus:bg-background-elevated/10 rounded-2xl transition-all" 
+                    className="h-14 transition-all"
                   />
                 </div>
                 <div className="space-y-2.5">
@@ -362,7 +348,7 @@ export default function CheckoutPage() {
                     value={cart.guest.phone} 
                     onChange={(e) => handleGuestChange("phone", e.target.value)} 
                     placeholder="+91 98765 43210" 
-                    className="h-14 border-secondary/10 bg-background-elevated/5 focus:bg-background-elevated/10 rounded-2xl transition-all" 
+                    className="h-14 transition-all"
                   />
                 </div>
               </div>
@@ -383,35 +369,35 @@ export default function CheckoutPage() {
 
           {/* Right Column: Order Summary (Sidebar) */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            <Card className="rounded-[2.5rem] bg-foreground text-background overflow-hidden border-none shadow-2xl">
+            <Card className="overflow-hidden">
               <div className="p-8 pb-4">
-                <h3 className="font-display text-lg uppercase font-black tracking-[0.1em] text-background mb-8 flex items-center gap-3">
+                <h3 className="font-display text-lg uppercase font-black tracking-[0.1em] text-foreground mb-8 flex items-center gap-3">
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary" />
                   Order Summary
                 </h3>
                 
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-sm font-body">
-                    <span className="text-white/50 uppercase tracking-widest font-bold text-[10px]">Subtotal ({cart.items.length} items)</span>
-                    <span className="font-mono font-bold text-white">₹{cart.getSubtotal()}</span>
+                    <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">Subtotal ({cart.items.length} items)</span>
+                    <span className="font-mono font-bold text-foreground">₹{cart.getSubtotal()}</span>
                   </div>
                   
                   {cart.couponDiscount > 0 && (
                     <div className="flex justify-between items-center text-sm font-body">
                       <div className="flex items-center gap-2">
-                        <span className="text-white/50 uppercase tracking-widest font-bold text-[10px]">Coupon Discount</span>
-                        <Badge variant="outline" className="text-[8px] h-4 border-primary/40 text-primary-light uppercase font-black flex items-center gap-1">
+                        <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">Coupon Discount</span>
+                        <Badge variant="outline" className="text-[8px] h-4 border-primary/40 text-primary uppercase font-black flex items-center gap-1">
                           <Ticket className="w-2 h-2" /> {cart.couponCode}
                         </Badge>
                       </div>
-                      <span className="font-mono font-bold text-primary-light">-₹{cart.couponDiscount}</span>
+                      <span className="font-mono font-bold text-primary">-₹{cart.couponDiscount}</span>
                     </div>
                   )}
 
                   {cart.giftCardDiscount > 0 && (
                     <div className="flex justify-between items-center text-sm font-body">
                       <div className="flex items-center gap-2">
-                        <span className="text-white/50 uppercase tracking-widest font-bold text-[10px]">Gift Card Applied</span>
+                        <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">Gift Card Applied</span>
                         <Badge variant="outline" className="text-[8px] h-4 border-success/40 text-success uppercase font-black flex items-center gap-1">
                           <Gift className="w-2 h-2" /> Applied
                         </Badge>
@@ -420,14 +406,14 @@ export default function CheckoutPage() {
                     </div>
                   )}
 
-                  <div className="h-px bg-white/10 my-6" />
+                  <div className="h-px bg-border my-6" />
 
                   <div className="flex justify-between items-end">
                     <div>
-                      <p className="text-[10px] text-white/40 uppercase font-black tracking-[0.2em] mb-1">Total Payable</p>
-                      <p className="font-stat text-5xl font-black text-white leading-none">₹{cart.getTotal()}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-black tracking-[0.2em] mb-1">Total Payable</p>
+                      <p className="font-stat text-5xl font-black text-foreground leading-none">₹{cart.getTotal()}</p>
                     </div>
-                    {cart.getTotal() > 0 && <span className="text-[9px] text-white/30 font-bold uppercase tracking-widest mb-1.5">Inc. Taxes</span>}
+                    {cart.getTotal() > 0 && <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest mb-1.5">Inc. Taxes</span>}
                   </div>
                 </div>
               </div>
@@ -436,7 +422,8 @@ export default function CheckoutPage() {
                 <Button
                   onClick={handleCheckout}
                   disabled={isProcessing}
-                  className="w-full h-18 bg-primary hover:bg-primary/90 text-white font-display tracking-[0.15em] text-sm font-black rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:translate-y-0"
+                  size="lg"
+                  className="w-full h-14 font-display tracking-widest text-sm font-black"
                 >
                   {isProcessing ? (
                     <Loader2 className="w-5 h-5 animate-spin mr-3" />
@@ -444,56 +431,31 @@ export default function CheckoutPage() {
                     "PROCEED TO PAY"
                   )}
                 </Button>
-                <p className="text-[9px] text-white/30 text-center mt-5 font-bold uppercase tracking-[0.2em]">
+                <p className="text-[9px] text-muted-foreground text-center mt-5 font-bold uppercase tracking-[0.2em]">
                   Powered by Razorpay Secure
                 </p>
               </div>
             </Card>
 
-            {/* Promo Codes & Gift Cards */}
-            <Card className="rounded-[2rem] border border-border/10 bg-background-elevated/5 p-6 space-y-6">
-              <div className="space-y-3">
-                <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1">Promo Code</Label>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Ticket className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40" />
-                    <Input 
-                      placeholder="OCTANE50" 
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      className="h-11 pl-10 border-border/10 bg-background text-[10px] font-black uppercase tracking-widest rounded-xl transition-all focus:border-secondary/30"
-                    />
-                  </div>
-                  <Button 
-                    variant="outline" 
-                    onClick={handleApplyCoupon}
-                    disabled={!couponCode || validateCoupon.isPending}
-                    className="h-11 px-5 text-[10px] uppercase font-black border-secondary/20 hover:bg-secondary/5 rounded-xl"
-                  >
-                    Apply
-                  </Button>
+            {/* Gift Cards */}
+            <Card className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Gift className="w-5 h-5 text-secondary" />
+                  <Label className="text-sm uppercase font-black tracking-widest text-secondary">Have a Gift Card?</Label>
                 </div>
-              </div>
-
-              <div className="h-px bg-border/5" />
-
-              <div className="space-y-3">
-                <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1">Gift Card</Label>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Gift className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40" />
-                    <Input 
-                      placeholder="GC-XXXX-XXXX" 
-                      value={giftCardCode}
-                      onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
-                      className="h-11 pl-10 border-border/10 bg-background text-[10px] font-black uppercase tracking-widest rounded-xl transition-all focus:border-secondary/30"
-                    />
-                  </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Input 
+                    placeholder="ENTER CODE: GC-XXXX-XXXX" 
+                    value={giftCardCode}
+                    onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
+                    className="h-14 font-display text-sm font-black uppercase tracking-widest"
+                  />
                   <Button 
-                    variant="outline" 
+                    variant="default" 
                     onClick={handleApplyGiftCard}
                     disabled={!giftCardCode || validateGiftCard.isPending}
-                    className="h-11 px-5 text-[10px] uppercase font-black border-secondary/20 hover:bg-secondary/5 rounded-xl"
+                    className="h-14 px-8 text-sm uppercase font-black"
                   >
                     Apply
                   </Button>

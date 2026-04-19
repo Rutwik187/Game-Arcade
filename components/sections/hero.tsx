@@ -104,12 +104,12 @@ export function CombinedHeroSection() {
               animationNum={1}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="group relative inline-flex items-center gap-3 rounded-full bg-white/5 backdrop-blur-md border border-white/20 py-2 pl-2 pr-5 text-xs font-body hover:bg-white/10 hover:border-white/40 transition-all duration-300 mb-10 overflow-hidden"
+              className="group relative inline-flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/20 py-2 pl-2 pr-5 text-xs font-body hover:bg-white/10 hover:border-white/40 transition-all duration-300 mb-10 overflow-hidden"
             >
               {/* Shine effect */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-shimmer" />
               
-              <span className="relative z-10 rounded-full bg-primary px-3 py-1.5 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest shadow-[0_0_15px_rgba(var(--primary),0.5)]">
+              <span className="relative z-10 bg-primary px-3 py-1.5 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest shadow-[0_0_15px_rgba(var(--primary),0.5)]">
                 New
               </span>
               <span className="relative z-10 text-white/90 text-sm font-medium tracking-wide">
@@ -155,13 +155,13 @@ export function CombinedHeroSection() {
               customVariants={revealVariants}
               className="flex flex-wrap items-center justify-center gap-5"
             >
-              <Button asChild size="lg" className="bg-primary text-white hover:brightness-110 shadow-2xl shadow-primary/30 h-16 px-12 text-lg font-bold">
+              <Button asChild size="lg" className="h-16 px-12 text-lg font-bold">
                 <Link href="/activities" className="flex items-center gap-2.5">
                   Book Now
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="border-white/20 text-white bg-white/5 hover:bg-white/10 h-16 px-12 text-lg">
+              <Button asChild variant="outline" size="lg" className="h-16 px-12 text-lg">
                 <Link href="/contact" className="flex items-center gap-2.5">
                   <Phone className="w-5 h-5 fill-current" />
                   Contact Us
@@ -205,7 +205,7 @@ export function CombinedHeroSection() {
                 href={activity.url}
                 className="group block"
               >
-                <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-foreground/5 border border-border/60 hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
+                <div className="relative aspect-[4/5] overflow-hidden bg-foreground/5 border border-border/60 hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
                   <Image
                     src={activity.imgSrc}
                     alt={activity.name}
@@ -224,7 +224,7 @@ export function CombinedHeroSection() {
 
                   {/* Tag */}
                   <div className="absolute top-4 right-4 z-20">
-                    <span className="bg-white/90 backdrop-blur text-[10px] font-bold font-body uppercase tracking-wider text-foreground px-3 py-1.5 rounded-xl shadow-lg">
+                    <span className="bg-white/90 backdrop-blur text-[10px] font-bold font-body uppercase tracking-wider text-foreground px-3 py-1.5 shadow-lg">
                       {activity.tag}
                     </span>
                   </div>
@@ -239,7 +239,7 @@ export function CombinedHeroSection() {
                         {activity.des}
                       </p>
                       <div className="pt-1">
-                        <span className="inline-flex items-center gap-1.5 bg-primary text-white font-body text-[12px] px-4 py-1.5 rounded-2xl font-semibold shadow-lg shadow-primary/20 hover:brightness-110 transition-all">
+                        <span className="inline-flex items-center gap-1.5 font-body text-[12px] px-4 py-1.5 font-semibold transition-all text-primary hover:text-primary/80">
                           Book Now
                           <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                         </span>

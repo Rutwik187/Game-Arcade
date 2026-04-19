@@ -50,7 +50,8 @@ export async function POST(req: Request) {
       }
 
       const unitPrice = Number(pkg.price);
-      const itemSubtotal = pkg.pricingType === "per_person" 
+      const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(pkg.pricingType);
+      const itemSubtotal = isMultipliable 
         ? unitPrice * item.playerCount 
         : unitPrice;
 
