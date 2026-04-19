@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { useRef } from "react";
-import { ArrowRight, Play, Zap, Users, Trophy } from "lucide-react";
+import { ArrowRight, Play, Zap, Users, Trophy, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const siteActivities = [
@@ -162,9 +162,9 @@ export function CombinedHeroSection() {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="border-white/20 text-white bg-white/5 hover:bg-white/10 h-16 px-12 text-lg">
-                <Link href="/activities" className="flex items-center gap-2.5">
-                  <Play className="w-5 h-5 fill-current" />
-                  Explore Activities
+                <Link href="/contact" className="flex items-center gap-2.5">
+                  <Phone className="w-5 h-5 fill-current" />
+                  Contact Us
                 </Link>
               </Button>
             </TimelineContent>

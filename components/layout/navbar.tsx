@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -178,6 +178,7 @@ export function Navbar() {
               </Button>
             </SheetTrigger>
           <SheetContent side="right" className="bg-white border-border/40 pt-12">
+            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <nav className="flex flex-col gap-5">
               {NAV_LINKS.map((link, i) => {
                 const isActive = pathname === link.href;

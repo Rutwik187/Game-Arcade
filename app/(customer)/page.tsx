@@ -573,7 +573,7 @@ export default function HomePage() {
                   variant="outline"
                   className="border-white/20 text-white bg-white/5 hover:bg-white/10 font-display text-xl px-14 h-20 rounded-2xl shadow-xl hover:-translate-y-1.5 transition-all duration-300"
                 >
-                  <Link href="/activities">EXPLORE ACTIVITIES</Link>
+                  <Link href="/contact">CONTACT US</Link>
                 </Button>
               </div>
             </div>
