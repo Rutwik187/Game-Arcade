@@ -22,7 +22,7 @@ async function main() {
       type:        "go_karting" as const,
       description: "Experience high-speed thrills on our state-of-the-art 1.2km track. Sodi RTX electric karts with boost technology.",
       shortDesc:   "High-speed electric karting on a pro track.",
-      image:       "/images/go-karting.jpg",
+      image:       "/photos/go-karting/go-karting-1.jpg",
       rules:       "Must be 14+ years old\nFlat shoes required\nHelmet provided\nNo loose clothing",
       minPlayers:  1,
       maxPlayers:  12,
@@ -38,7 +38,7 @@ async function main() {
       type:        "bowling" as const,
       description: "Neon lights, pumping music, and 16 professional lanes. The ultimate social experience.",
       shortDesc:   "Neon lights and strike-worthy fun.",
-      image:       "/images/bowling.jpg",
+      image:       "/photos/bowling/bowling-1.png",
       rules:       "Bowling shoes provided\nMax 6 people per lane\nNo outside food",
       minPlayers:  1,
       maxPlayers:  6,
@@ -54,7 +54,7 @@ async function main() {
       type:        "paintball" as const,
       description: "Over 3 acres of immersive urban combat arenas. High-grade markers and protective gear.",
       shortDesc:   "Adrenaline-pumping urban combat.",
-      image:       "/images/paintball.jpg",
+      image:       "/photos/paintball/paintball-1.png",
       rules:       "Safety mask must be on at all times\nNo firing at close range (< 10ft)\nListen to marshals",
       minPlayers:  4,
       maxPlayers:  20,
@@ -70,7 +70,7 @@ async function main() {
       type:        "vr_multiplayer" as const,
       description: "State-of-the-art free-roam virtual reality gaming. Fully untethered VR experience with haptic response.",
       shortDesc:   "Immersive free-roam VR gaming.",
-      image:       "/images/vr-gaming.jpeg",
+      image:       "/photos/arcade/arcade-1.png",
       rules:       "VR headset provided\nListen to instructions carefully\nNot recommended for people with motion sickness",
       minPlayers:  1,
       maxPlayers:  4,
@@ -79,6 +79,22 @@ async function main() {
       difficulty:  "Medium",
       isActive:    true,
       sortOrder:   4,
+    },
+    {
+      name:        "Carnival",
+      slug:        "carnival",
+      type:        "carnival" as const,
+      description: "Fun-filled carnival rides and games for the whole family. Enjoy exciting rides, carnival games, and entertainment for all ages.",
+      shortDesc:   "Carnival rides and family fun.",
+      image:       "/photos/carnival/carnival-1.png",
+      rules:       "Children must be accompanied by adults\nFollow ride height requirements",
+      minPlayers:  1,
+      maxPlayers:  20,
+      minAge:      3,
+      durationMin: 60,
+      difficulty:  "Easy",
+      isActive:    true,
+      sortOrder:   5,
     }
   ]
 
@@ -109,6 +125,10 @@ async function main() {
       await db.insert(schema.gamePricing).values([
         { activityId: activity.id, label: "50 Pallets / 25 min", pricingType: "per_package", price: "700", quantity: 50, durationMinutes: 25, isActive: true },
         { activityId: activity.id, label: "100 Pallets / 50 min", pricingType: "per_package", price: "1200", quantity: 100, durationMinutes: 50, isActive: true },
+      ])
+    } else if (activity.type === "carnival") {
+      await db.insert(schema.gamePricing).values([
+        { activityId: activity.id, label: "Entry Pass", pricingType: "per_person", price: "399", quantity: null, durationMinutes: 60, isActive: true },
       ])
     } else {
       await db.insert(schema.gamePricing).values([

@@ -34,14 +34,14 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
       !isFullyBooked && "hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
     )}>
       {/* Image */}
-      <Link href={`/activities/${slug}`} className="block relative aspect-video overflow-hidden flex-shrink-0">
+      <Link href={`/activities/${slug}`} className="block relative aspect-[4/5] overflow-hidden flex-shrink-0">
         <Image
           src={image}
           alt={title}
           fill
           unoptimized
           className={cn(
-            "object-cover transition-transform duration-600 group-hover:scale-105",
+            "object-cover object-top transition-transform duration-600 group-hover:scale-105",
             isFullyBooked && "opacity-50 grayscale"
           )}
         />

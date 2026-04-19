@@ -8,7 +8,7 @@ import { relations } from "drizzle-orm"
 // ─── ENUMS ────────────────────────────────────────────────────────────────────
 
 export const activityTypeEnum = pgEnum("activity_type", [
-  "go_karting", "bowling", "paintball", "vr_multiplayer",
+  "go_karting", "bowling", "paintball", "vr_multiplayer", "carnival",
 ])
 
 export const pricingTypeEnum = pgEnum("pricing_type", [

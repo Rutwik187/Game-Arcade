@@ -62,6 +62,12 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     description:
       "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
   },
+  "carnival": {
+    description: "Fun-filled carnival rides and games for the whole family. Enjoy exciting rides, carnival games, and entertainment for all ages.",
+    rules: "Children must be accompanied by adults. Follow ride height requirements.",
+    hideAge: true,
+    hideDuration: true,
+  },
 };
 
 /**
@@ -130,30 +136,16 @@ export default function ActivityPage() {
 
   return (
     <div className="min-h-screen bg-background relative pb-24">
-      {/* Header Banner */}
-      <div className="h-[40vh] w-full relative">
-        <div className="absolute inset-0 bg-[#0A1220] overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-secondary/30 to-transparent mix-blend-multiply" />
-          <div className="absolute inset-0 sport-texture opacity-[0.03]" />
-          {activity.image && (
-            <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover opacity-60 mix-blend-overlay" />
-          )}
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
-        </div>
-        <div className="max-w-7xl mx-auto px-6 h-full flex items-end pb-8 relative z-10">
-          <div className="bg-white px-4 py-2 rounded-lg font-stat font-bold text-sm border-l-4 border-secondary shadow-lg inline-flex items-center gap-2">
-            <Flame className="w-4 h-4 text-secondary" /> {activity.difficulty} Level
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 w-full -mt-4 z-20 relative">
+      <div className="max-w-7xl mx-auto px-6 w-full pt-32 z-20 relative">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-10 items-start">
 
           {/* ── LEFT COLUMN ── */}
           <div className="space-y-10">
             {/* Title & Stats */}
             <div>
+              <div className="bg-secondary/10 px-4 py-2 rounded-lg font-stat font-bold text-sm text-secondary inline-flex items-center gap-2 mb-4">
+                <Flame className="w-4 h-4 text-secondary" /> {activity.difficulty} Level
+              </div>
               <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
                 {display.name}
               </h1>
@@ -186,10 +178,10 @@ export default function ActivityPage() {
             </div>
 
             {/* Gallery */}
-            <div>
-              <div className="aspect-video rounded-2xl overflow-hidden relative border-2 border-white shadow-xl bg-muted">
+            <div className="flex justify-center md:block">
+              <div className="w-full md:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-2xl overflow-hidden relative border-2 border-white shadow-xl bg-muted">
                 {activity.image ? (
-                  <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover" />
+                  <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover object-top" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <span className="font-display tracking-widest text-muted-foreground">No Image</span>

@@ -100,6 +100,12 @@ export default function ActivitiesPage() {
             >
               Combat
             </TabsTrigger>
+            <TabsTrigger
+              value="family"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-lg h-full"
+            >
+              Family
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="all" className="mt-0 outline-none">
@@ -162,6 +168,32 @@ export default function ActivitiesPage() {
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
               {activitiesData.filter(a => a.type === "paintball").map((activity) => (
+                <motion.div key={activity.id} variants={fadeUp}>
+                  <ActivityCard
+                    activity={{
+                      id: activity.id,
+                      title: activity.name,
+                      slug: activity.slug,
+                      price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
+                      image: activity.image || "",
+                      duration: getActivityDisplayData(activity).duration,
+                      capacity: getActivityDisplayData(activity).capacity,
+                      isFullyBooked: false,
+                    }}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="family" className="mt-0 outline-none">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {activitiesData.filter(a => a.type === "carnival" || a.type === "vr_multiplayer" || a.type === "arcade").map((activity) => (
                 <motion.div key={activity.id} variants={fadeUp}>
                   <ActivityCard
                     activity={{

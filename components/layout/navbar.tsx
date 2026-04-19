@@ -29,7 +29,12 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const [mounted, setMounted] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
   const { scrollY } = useScroll();
   const pathname = usePathname();
   const { data: session, isPending } = useSession();
@@ -164,13 +169,14 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       <div className="md:hidden">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-foreground">
-              <Menu className="w-6 h-6" />
-              <span className="sr-only">Toggle Menu</span>
-            </Button>
-          </SheetTrigger>
+        {mounted ? (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-foreground">
+                <Menu className="w-6 h-6" />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
           <SheetContent side="right" className="bg-white border-border/40 pt-12">
             <nav className="flex flex-col gap-5">
               {NAV_LINKS.map((link, i) => {
@@ -244,6 +250,12 @@ export function Navbar() {
             </nav>
           </SheetContent>
         </Sheet>
+        ) : (
+          <Button variant="ghost" size="icon" className="text-foreground">
+            <Menu className="w-6 h-6" />
+            <span className="sr-only">Toggle Menu</span>
+          </Button>
+        )}
       </div>
     </motion.header>
   );

@@ -9,7 +9,7 @@ const siteActivities = [
   {
     name: "Go-Karting",
     price: "499",
-    image: "/images/go-karting.jpg",
+    image: "/photos/go-karting/go-karting-1.jpg",
     href: "/activities/pro-go-karting",
     desc: "The only indoor go-karting track.",
     tag: "MOST POPULAR",
@@ -21,7 +21,7 @@ const siteActivities = [
   {
     name: "Bowling",
     price: "349",
-    image: "/images/bowling.jpg",
+    image: "/photos/bowling/bowling-1.png",
     href: "/activities/cosmic-bowling",
     desc: "Neon lights, music & perfect strikes.",
     tag: "GREAT FOR GROUPS",
@@ -33,7 +33,7 @@ const siteActivities = [
   {
     name: "Paintball",
     price: "599",
-    image: "/images/paintball.jpg",
+    image: "/photos/paintball/paintball-1.png",
     href: "/activities/tactical-paintball",
     desc: "The only indoor paintball arena.",
     tag: "ADRENALINE RUSH",
@@ -45,7 +45,7 @@ const siteActivities = [
   {
     name: "FEC Area",
     price: "499",
-    image: "/images/vr-gaming.jpeg",
+    image: "/photos/arcade/arcade-1.png",
     href: "/activities/vr-multiplayer",
     desc: "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
     tag: "IMMERSIVE",
@@ -53,6 +53,18 @@ const siteActivities = [
     accentColor: "bg-secondary/10",
     textAccent: "text-secondary",
     borderAccent: "border-secondary/20"
+  },
+  {
+    name: "Carnival",
+    price: "399",
+    image: "/photos/carnival/carnival-1.png",
+    href: "/activities/carnival",
+    desc: "Fun-filled carnival rides and games for all ages.",
+    tag: "NEW",
+    tagColor: "badge-action",
+    accentColor: "bg-primary/10",
+    textAccent: "text-primary",
+    borderAccent: "border-primary/20"
   },
 ]
 
@@ -107,21 +119,21 @@ export function ActivitiesSection() {
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-80px" }}
-        className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10 relative z-10"
+        className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mt-10 relative z-10"
       >
         {siteActivities.map((activity, i) => (
           <motion.div key={i} variants={fadeUp}>
             <Link href={activity.href} className="block group h-full">
-              <div className={`relative bg-white rounded-2xl overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[440px] flex flex-col group-hover:-translate-y-1`}>
+              <div className={`relative bg-white rounded-2xl overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
                 
                 {/* Image */}
-                <div className="relative h-[55%] w-full overflow-hidden flex-shrink-0">
+                <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
                   <Image
                     src={activity.image}
                     alt={activity.name}
                     fill
                     unoptimized
-                    className="object-cover group-hover:scale-108 transition-transform duration-600 ease-out"
+                    className="object-cover object-top group-hover:scale-108 transition-transform duration-600 ease-out"
                   />
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />

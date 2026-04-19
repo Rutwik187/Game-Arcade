@@ -14,7 +14,7 @@ export const siteActivities = [
     name: "Go-Karting",
     url: "/activities/pro-go-karting",
     des: "High-speed racing on our pro circuit.",
-    imgSrc: "/images/go-karting.jpg",
+    imgSrc: "/photos/go-karting/go-karting-1.jpg",
     tag: "Most Popular",
   },
   {
@@ -22,7 +22,7 @@ export const siteActivities = [
     name: "Cosmic Bowling",
     url: "/activities/cosmic-bowling",
     des: "Neon lights, music & perfect strikes.",
-    imgSrc: "/images/bowling.jpg",
+    imgSrc: "/photos/bowling/bowling-1.png",
     tag: "Groups",
   },
   {
@@ -30,16 +30,24 @@ export const siteActivities = [
     name: "Tactical Paintball",
     url: "/activities/tactical-paintball",
     des: "Tactical team combat in varied zones.",
-    imgSrc: "/images/paintball.jpg",
+    imgSrc: "/photos/paintball/paintball-1.png",
     tag: "Adrenaline",
   },
   {
-    id: "vr-gaming",
-    name: "VR Gaming",
+    id: "arcade",
+    name: "FEC Area",
     url: "/activities/vr-multiplayer",
-    des: "Step into new worlds with our state-of-the-art VR.",
-    imgSrc: "/images/vr-gaming.jpeg",
-    tag: "Immersive",
+    des: "Arcade games, VR, ticket redemption, FX1 simulator & more.",
+    imgSrc: "/photos/arcade/arcade-1.png",
+    tag: "Family Fun",
+  },
+  {
+    id: "carnival",
+    name: "Carnival",
+    url: "/activities/carnival",
+    des: "Fun-filled carnival rides and games for all ages.",
+    imgSrc: "/photos/carnival/carnival-1.png",
+    tag: "New",
   },
 ];
 
@@ -72,12 +80,12 @@ export function CombinedHeroSection() {
         {/* Full-bleed background image */}
         <div className="absolute inset-0">
           <Image
-            src="/images/go-karting.jpg"
+            src="/photos/go-karting/go-karting-1.jpg"
             alt="High Octane Racing"
             fill
             priority
             unoptimized
-            className="object-cover object-center"
+            className="object-cover object-top"
           />
           {/* Multi-layer overlay for depth and readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-[#070B14]/30" />
@@ -94,7 +102,7 @@ export function CombinedHeroSection() {
             {/* Announcement Badge */}
             <TimelineContent
               as="a"
-              href="/activities/vr-multiplayer"
+              href="/activities/carnival"
               animationNum={1}
               timelineRef={timelineRef}
               customVariants={revealVariants}
@@ -104,7 +112,7 @@ export function CombinedHeroSection() {
                 New
               </span>
               <span className="text-white/80 text-sm">
-                Introducing <span className="font-semibold text-white">VR Multiplayer</span>
+                Introducing <span className="font-semibold text-white">Carnival</span>
               </span>
               <ArrowRight className="w-3 h-3 text-white/60" />
             </TimelineContent>
@@ -183,7 +191,7 @@ export function CombinedHeroSection() {
           </div>
 
           {/* Activity Grid */}
-          <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-5">
+          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 grid-cols-1 gap-8">
             {siteActivities.map((activity, index) => (
               <TimelineContent
                 as="a"
@@ -199,7 +207,7 @@ export function CombinedHeroSection() {
                     alt={activity.name}
                     fill
                     unoptimized
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
 
                   {/* Progressive bottom blur */}
