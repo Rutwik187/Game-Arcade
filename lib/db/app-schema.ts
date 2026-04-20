@@ -126,6 +126,8 @@ export const bookings = pgTable("bookings", {
   pricingOptionId: uuid("pricing_option_id").notNull()
     .references(() => gamePricing.id),
   orderId:        uuid("order_id").references(() => orders.id),
+  comboId:        uuid("combo_id")
+    .references(() => combos.id, { onDelete: "set null" }),
   selectedOption: text("selected_option").notNull(),        // Snapshot string
   bookingDate:    text("booking_date").notNull(),           // "YYYY-MM-DD"
 
@@ -263,7 +265,9 @@ export const combos = pgTable("combos", {
   originalPrice:      decimal("original_price",    { precision: 10, scale: 2 }).notNull(),
   discountedPrice:    decimal("discounted_price",   { precision: 10, scale: 2 }).notNull(),
   discountPercent:    integer("discount_percent").notNull(),
-  activitiesIncluded: text("activities_included").notNull(),  // JSON: string[]
+  /** JSON: [{ activitySlug, pricingOptionId }] — source of truth for bundle lines */
+  bundleSpec:         text("bundle_spec").notNull().default("[]"),
+  activitiesIncluded: text("activities_included").notNull(),  // JSON: string[] (legacy / display)
   isActive:           boolean("is_active").default(true).notNull(),
   validUntil:         timestamp("valid_until"),
   sortOrder:          integer("sort_order").default(0),
@@ -301,8 +305,13 @@ export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   activity:      one(activities, { fields: [bookings.activityId], references: [activities.id] }),
   pricingOption: one(gamePricing,  { fields: [bookings.pricingOptionId], references: [gamePricing.id] }),
   order:         one(orders,      { fields: [bookings.orderId], references: [orders.id] }),
+  combo:         one(combos,      { fields: [bookings.comboId], references: [combos.id] }),
   payment:       one(payments,   { fields: [bookings.id],         references: [payments.bookingId] }),
   giftCardTransactions: many(giftCardTransactions),
+}))
+
+export const combosRelations = relations(combos, ({ many }) => ({
+  bookings: many(bookings),
 }))
 
 export const ordersRelations = relations(orders, ({ many }) => ({

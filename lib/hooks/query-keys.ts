@@ -11,5 +11,6 @@ export const queryKeys = {
   userGiftCards:    ()                                    => ["userGiftCards"]                  as const,
   reports:          (params: Record<string, unknown>)     => ["admin", "reports", params]       as const,
   combos:           ()                                    => ["combos"]                         as const,
+  adminCombos:      ()                                    => ["admin", "combos"]                as const,
   order:            (id: string)                          => ["orders", id]                     as const,
 }

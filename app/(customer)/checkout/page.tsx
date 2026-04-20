@@ -12,6 +12,7 @@ import {
   Ticket,
   Gift,
   Plus,
+  Minus,
   Info,
   AlertTriangle,
 } from "lucide-react";
@@ -32,9 +33,11 @@ import { useSession } from "@/lib/auth-client";
 
 import { useCartStore } from "@/lib/store/useCartStore";
 import { useCreateOrder } from "@/lib/hooks/use-orders";
-import { useValidateCoupon } from "@/lib/hooks/use-coupons";
 import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
-import { GIFT_CARD_RESTRICTIONS } from "@/lib/constants/gift-cards";
+import { useCombos } from "@/lib/hooks/use-activities";
+import { GIFT_CARD_RESTRICTIONS, comboHasGiftCardRestrictedActivity } from "@/lib/constants/gift-cards";
+import type { ComboDTO } from "@/lib/combo-server";
+import type { CreateOrderInput } from "@/lib/validations/order";
 
 export default function CheckoutPage() {
   const cart = useCartStore();
@@ -46,6 +49,27 @@ export default function CheckoutPage() {
   const [giftCardCode, setGiftCardCode] = React.useState("");
 
   const validateGiftCard = useValidateGiftCard();
+  const { data: combosList, isLoading: combosLoading } = useCombos();
+
+  const isComboCheckout = cart.pendingCombo != null;
+  const comboDetail = React.useMemo(() => {
+    if (!cart.pendingCombo || !combosList) return undefined;
+    return (combosList as ComboDTO[]).find((c) => c.id === cart.pendingCombo!.comboId);
+  }, [cart.pendingCombo, combosList]);
+
+  const comboSubtotal =
+    comboDetail && cart.pendingCombo
+      ? Number(comboDetail.discountedPrice) * cart.pendingCombo.playerCount
+      : 0;
+
+  const comboGiftRestricted = comboDetail
+    ? comboHasGiftCardRestrictedActivity(comboDetail.lines.map((l) => l.activity.type))
+    : false;
+
+  const comboAfterCoupon = Math.max(0, comboSubtotal - cart.couponDiscount);
+  const comboGiftApplicableCap = comboGiftRestricted ? 0 : comboAfterCoupon;
+  const comboEffectiveGiftDiscount = Math.min(cart.giftCardDiscount, comboGiftApplicableCap);
+  const comboTotalDisplay = Math.max(0, comboAfterCoupon - comboEffectiveGiftDiscount);
 
   // Sync session guest info to cart store once
   React.useEffect(() => {
@@ -60,17 +84,24 @@ export default function CheckoutPage() {
     }
   }, [session, cart]);
 
-  const hasRestrictedItems = cart.items.some(item =>
-    GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any)
-  );
+  const restrictedTypes = GIFT_CARD_RESTRICTIONS.nonApplicableTypes as readonly string[];
+  const hasRestrictedItems = cart.items.some((item) => restrictedTypes.includes(item.activityType));
 
   const handleApplyGiftCard = async () => {
     if (!giftCardCode) return;
 
-    const applicableSubtotal = cart.getGiftCardApplicableSubtotal();
+    const applicableSubtotal = isComboCheckout
+      ? comboGiftRestricted
+        ? 0
+        : Math.max(0, comboSubtotal - cart.couponDiscount)
+      : cart.getGiftCardApplicableSubtotal();
 
     if (applicableSubtotal <= 0) {
-      toast.error("Gift cards cannot be applied to Go-Karting or Paintball sessions.");
+      toast.error(
+        isComboCheckout && comboGiftRestricted
+          ? GIFT_CARD_RESTRICTIONS.disclaimer
+          : "Gift cards cannot be applied to Go-Karting or Paintball sessions."
+      );
       return;
     }
 
@@ -82,27 +113,31 @@ export default function CheckoutPage() {
         return;
       }
 
-      const res: any = await validateGiftCard.mutateAsync({
+      const res = (await validateGiftCard.mutateAsync({
         code: giftCardCode,
-        amount: remainingTaxableAmount
-      });
+        amount: remainingTaxableAmount,
+      })) as { remainingAmount: string | number };
 
       const discountToApply = Math.min(Number(res.remainingAmount), remainingTaxableAmount);
       cart.setGiftCard(giftCardCode, discountToApply);
 
-      if (hasRestrictedItems) {
+      if (hasRestrictedItems && !isComboCheckout) {
         toast.info("Gift card applied to eligible activities only.");
       } else {
         toast.success("Gift card applied!");
       }
-    } catch (e: any) {
-      toast.error(e.message || "Invalid gift card");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Invalid gift card");
     }
   };
 
   const handleCheckout = async () => {
-    if (cart.items.length === 0) {
+    if (!isComboCheckout && cart.items.length === 0) {
       toast.error("Your cart is empty.");
+      return;
+    }
+    if (isComboCheckout && !cart.pendingCombo) {
+      toast.error("Combo checkout is incomplete.");
       return;
     }
     if (!cart.guest.firstName || !cart.guest.email || !cart.guest.phone) {
@@ -112,20 +147,34 @@ export default function CheckoutPage() {
 
     setIsProcessing(true);
     try {
-      // 1. Create Order and Payment in DB
-      const orderRes = await createOrder.mutateAsync({
-        items: cart.items.map(item => ({
-          activityId: item.activityId,
-          pricingOptionId: item.pricingOptionId,
-          bookingDate: format(item.date, "yyyy-MM-dd"),
-          playerCount: item.players,
-        })),
-        customerName: `${cart.guest.firstName} ${cart.guest.lastName}`.trim(),
-        customerEmail: cart.guest.email,
-        customerPhone: cart.guest.phone,
-        couponCode: cart.couponCode || undefined,
-        giftCardCode: cart.giftCardCode || undefined,
-      });
+      const orderPayload = isComboCheckout
+        ? {
+            combo: {
+              comboId: cart.pendingCombo!.comboId,
+              bookingDate: format(cart.pendingCombo!.date, "yyyy-MM-dd"),
+              playerCount: cart.pendingCombo!.playerCount,
+            },
+            customerName: `${cart.guest.firstName} ${cart.guest.lastName}`.trim(),
+            customerEmail: cart.guest.email,
+            customerPhone: cart.guest.phone,
+            couponCode: cart.couponCode || undefined,
+            giftCardCode: cart.giftCardCode || undefined,
+          }
+        : {
+            items: cart.items.map((item) => ({
+              activityId: item.activityId,
+              pricingOptionId: item.pricingOptionId,
+              bookingDate: format(item.date, "yyyy-MM-dd"),
+              playerCount: item.players,
+            })),
+            customerName: `${cart.guest.firstName} ${cart.guest.lastName}`.trim(),
+            customerEmail: cart.guest.email,
+            customerPhone: cart.guest.phone,
+            couponCode: cart.couponCode || undefined,
+            giftCardCode: cart.giftCardCode || undefined,
+          };
+
+      const orderRes = await createOrder.mutateAsync(orderPayload as CreateOrderInput);
 
       const { orderId, paymentAmount } = orderRes;
 
@@ -167,7 +216,11 @@ export default function CheckoutPage() {
         name: env.NEXT_PUBLIC_APP_NAME,
         description: "Booking Payment",
         order_id: rzpOrder.id,
-        handler: async (response: any) => {
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
           try {
             const verifyRes = await fetch("/api/payments/verify", {
               method: "POST",
@@ -187,7 +240,7 @@ export default function CheckoutPage() {
             } else {
               toast.error("Verification failed. Contact support.");
             }
-          } catch (e) {
+          } catch {
             toast.error("Verification error");
           }
         },
@@ -199,10 +252,11 @@ export default function CheckoutPage() {
         theme: { color: "#2563EB" },
       };
 
-      const rzp = new (window as any).Razorpay(options);
+      const RazorpayCtor = (window as unknown as { Razorpay: new (opts: object) => { open: () => void } }).Razorpay;
+      const rzp = new RazorpayCtor(options);
       rzp.open();
-    } catch (e: any) {
-      toast.error(e.message || "Checkout failed");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Checkout failed");
     } finally {
       setIsProcessing(false);
     }
@@ -211,7 +265,7 @@ export default function CheckoutPage() {
   const handleGuestChange = (field: string, value: string) =>
     cart.setGuest({ ...cart.guest, [field]: value });
 
-  if (cart.items.length === 0) {
+  if (!isComboCheckout && cart.items.length === 0) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 pt-24">
         <div className="w-20 h-20 rounded-full bg-secondary/10 flex items-center justify-center mb-6">
@@ -219,10 +273,35 @@ export default function CheckoutPage() {
         </div>
         <h1 className="font-display text-4xl uppercase font-black text-foreground mb-4">Your cart is empty</h1>
         <p className="text-muted-foreground text-center max-w-sm mb-10">
-          Looks like you haven't added any activities yet. Head over to our catalog to start your adventure.
+          Looks like you have not added any activities yet. Head over to our catalog to start your adventure.
         </p>
         <Button asChild variant="cta" className="h-14 px-10 font-display tracking-widest text-xs uppercase">
           <Link href="/activities">Browse Activities</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (isComboCheckout && combosLoading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 pt-24">
+        <Loader2 className="h-12 w-12 animate-spin text-secondary" />
+      </div>
+    );
+  }
+
+  if (isComboCheckout && !comboDetail) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 pt-24">
+        <p className="text-muted-foreground mb-6 text-center">This combo is no longer available.</p>
+        <Button
+          variant="cta"
+          onClick={() => {
+            cart.clearPendingCombo();
+            router.push("/activities");
+          }}
+        >
+          Back to activities
         </Button>
       </div>
     );
@@ -253,79 +332,168 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Cart & Guest Details */}
           <div className="lg:col-span-8 space-y-12">
-            {/* Cart Items Review */}
+            {/* Cart / combo review */}
             <section>
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
                     <ShoppingCart className="w-4 h-4 text-secondary" />
                   </div>
-                  <h2 className="font-display text-xl uppercase font-black tracking-tight text-foreground">Review Cart</h2>
+                  <h2 className="font-display text-xl uppercase font-black tracking-tight text-foreground">
+                    {isComboCheckout ? "Combo bundle" : "Review Cart"}
+                  </h2>
                 </div>
-                <Badge variant="outline" className="font-mono text-[10px] rounded-md py-1 border-secondary/20">{cart.items.length} Items Selected</Badge>
+                <Badge variant="outline" className="font-mono text-[10px] rounded-md py-1 border-secondary/20">
+                  {isComboCheckout && cart.pendingCombo
+                    ? `${cart.pendingCombo.playerCount} guests · ${format(cart.pendingCombo.date, "MMM d")}`
+                    : `${cart.items.length} Items Selected`}
+                </Badge>
               </div>
 
-              <div className="space-y-4">
-                <AnimatePresence>
-                  {cart.items.map((item) => {
-                    const isRestricted = GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any);
-                    return (
-                      <motion.div
-                        key={item.id}
-                        layout
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                        className={cn(
-                          "group bg-card hover:bg-secondary/[0.02] border hover:border-secondary/30 transition-all rounded-xl relative overflow-hidden",
-                          isRestricted && "border-amber-500/20"
-                        )}
-                      >
-                        {isRestricted && (
-                          <div className="absolute top-0 right-0 py-1 px-3 bg-amber-500/10 text-amber-600 text-[9px] font-black uppercase tracking-widest rounded-bl-xl border-l border-b border-amber-500/10 flex items-center gap-1.5">
-                            <AlertTriangle className="w-2.5 h-2.5" /> Gift Card Locked
-                          </div>
-                        )}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-6">
-                          <div className="flex gap-5">
-                            <div>
-                              <h3 className="font-display text-xl uppercase font-black text-foreground tracking-tight">{item.activityName}</h3>
-                              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">{item.pricingLabel}</p>
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
-                                <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{format(new Date(item.date), "PPP")}</span>
-                                <span className="w-1 h-1 rounded-full bg-border" />
-                                <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">{item.players} Guests</span>
+              {isComboCheckout && comboDetail && cart.pendingCombo ? (
+                <div className="space-y-4">
+                  <div className="flex justify-end">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs font-bold uppercase tracking-wider"
+                      onClick={() => {
+                        cart.clearPendingCombo();
+                        router.push("/activities");
+                      }}
+                    >
+                      Change combo
+                    </Button>
+                  </div>
+                  <div className="space-y-4 rounded-xl border bg-card p-6">
+                    <h3 className="font-display text-lg font-black uppercase tracking-tight text-foreground">{comboDetail.name}</h3>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      {comboDetail.summaryLines.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap items-center gap-6 border-t border-border/60 pt-4">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Guests</span>
+                        <div className="flex items-center rounded-md border border-border bg-background px-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              cart.updatePendingCombo({
+                                playerCount: Math.max(1, cart.pendingCombo!.playerCount - 1),
+                              })
+                            }
+                          >
+                            <Minus className="h-4 w-4" />
+                          </Button>
+                          <span className="font-stat w-8 text-center text-lg">{cart.pendingCombo.playerCount}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              cart.updatePendingCombo({
+                                playerCount: Math.min(20, cart.pendingCombo!.playerCount + 1),
+                              })
+                            }
+                          >
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Visit date</span>
+                        <input
+                          type="date"
+                          className="h-9 rounded-md border border-border px-2 font-mono text-sm"
+                          value={format(cart.pendingCombo.date, "yyyy-MM-dd")}
+                          min={format(new Date(), "yyyy-MM-dd")}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            if (!v) return;
+                            cart.updatePendingCombo({ date: new Date(`${v}T12:00:00`) });
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-between border-t border-border/60 pt-4 font-stat text-xl font-black text-foreground">
+                      <span>Combo subtotal</span>
+                      <span className="text-secondary">₹{comboSubtotal}</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <AnimatePresence>
+                    {cart.items.map((item) => {
+                      const isRestricted = restrictedTypes.includes(item.activityType);
+                      return (
+                        <motion.div
+                          key={item.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                          className={cn(
+                            "group relative overflow-hidden rounded-xl border bg-card transition-all hover:border-secondary/30 hover:bg-secondary/[0.02]",
+                            isRestricted && "border-amber-500/20"
+                          )}
+                        >
+                          {isRestricted && (
+                            <div className="absolute right-0 top-0 flex items-center gap-1.5 rounded-bl-xl border-b border-l border-amber-500/10 bg-amber-500/10 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-amber-600">
+                              <AlertTriangle className="h-2.5 w-2.5" /> Gift Card Locked
+                            </div>
+                          )}
+                          <div className="flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center">
+                            <div className="flex gap-5">
+                              <div>
+                                <h3 className="font-display text-xl font-black uppercase tracking-tight text-foreground">{item.activityName}</h3>
+                                <p className="mt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.pricingLabel}</p>
+                                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                                    {format(new Date(item.date), "PPP")}
+                                  </span>
+                                  <span className="h-1 w-1 rounded-full bg-border" />
+                                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{item.players} Guests</span>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-10">
-                            <div className="text-right">
-                              <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest mb-1">Subtotal</p>
-                              <p className="font-stat text-2xl font-black text-foreground">₹{item.subtotal}</p>
+                            <div className="flex items-center justify-between gap-6 sm:justify-end sm:gap-10">
+                              <div className="text-right">
+                                <p className="mb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">Subtotal</p>
+                                <p className="font-stat text-2xl font-black text-foreground">₹{item.subtotal}</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => cart.removeItem(item.id)}
+                                className="group/btn flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/5 text-destructive/40 transition-all hover:bg-destructive/10 hover:text-destructive"
+                                title="Remove item"
+                              >
+                                <Trash2 className="h-5 w-5 transition-transform group-hover/btn:scale-110" />
+                              </button>
                             </div>
-                            <button
-                              onClick={() => cart.removeItem(item.id)}
-                              className="w-12 h-12 rounded-xl bg-destructive/5 hover:bg-destructive/10 text-destructive/40 hover:text-destructive flex items-center justify-center transition-all group/btn"
-                              title="Remove item"
-                            >
-                              <Trash2 className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
-                            </button>
                           </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
+              )}
 
-              <div className="mt-8 flex justify-center">
-                <Button asChild variant="ghost" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-secondary group">
-                  <Link href="/activities" className="flex items-center gap-2">
-                    <Plus className="w-3.5 h-3.5" />
-                    Add More Activities
-                  </Link>
-                </Button>
-              </div>
+              {!isComboCheckout && (
+                <div className="mt-8 flex justify-center">
+                  <Button asChild variant="ghost" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-secondary group">
+                    <Link href="/activities" className="flex items-center gap-2">
+                      <Plus className="w-3.5 h-3.5" />
+                      Add More Activities
+                    </Link>
+                  </Button>
+                </div>
+              )}
             </section>
 
             {/* Guest Details Form */}
@@ -405,8 +573,12 @@ export default function CheckoutPage() {
 
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-sm font-body">
-                    <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">Subtotal ({cart.items.length} items)</span>
-                    <span className="font-mono font-bold text-foreground">₹{cart.getSubtotal()}</span>
+                    <span className="text-muted-foreground uppercase tracking-widest font-bold text-[10px]">
+                      {isComboCheckout ? "Subtotal (combo)" : `Subtotal (${cart.items.length} items)`}
+                    </span>
+                    <span className="font-mono font-bold text-foreground">
+                      ₹{isComboCheckout ? comboSubtotal : cart.getSubtotal()}
+                    </span>
                   </div>
 
                   {cart.couponDiscount > 0 && (
@@ -438,9 +610,13 @@ export default function CheckoutPage() {
                   <div className="flex justify-between items-end">
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase font-black tracking-[0.2em] mb-1">Total Payable</p>
-                      <p className="font-stat text-5xl font-black text-foreground leading-none">₹{cart.getTotal()}</p>
+                      <p className="font-stat text-5xl font-black text-foreground leading-none">
+                      ₹{isComboCheckout ? comboTotalDisplay : cart.getTotal()}
+                    </p>
                     </div>
-                    {cart.getTotal() > 0 && <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest mb-1.5">Inc. Taxes</span>}
+                    {(isComboCheckout ? comboTotalDisplay : cart.getTotal()) > 0 && (
+                      <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest mb-1.5">Inc. Taxes</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -472,7 +648,7 @@ export default function CheckoutPage() {
                   <Label className="text-sm uppercase font-black tracking-widest text-secondary">Have a Gift Card?</Label>
                 </div>
 
-                {hasRestrictedItems && (
+                {(hasRestrictedItems || (isComboCheckout && comboGiftRestricted)) && (
                   <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex gap-3 items-start animate-in fade-in zoom-in-95 duration-300">
                     <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <p className="text-[10px] text-amber-700 font-bold uppercase tracking-wider leading-relaxed">

@@ -8,7 +8,6 @@ import {
   CalendarDays,
   CreditCard,
   Settings,
-  Grid,
   QrCode,
   Ticket,
   FileText,
@@ -17,6 +16,7 @@ import {
   Users,
   LogOut,
   MessageSquare,
+  Boxes,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -30,6 +30,7 @@ const NAV_ITEMS = [
   { name: "Entry Scanner", href: "/admin/scan", icon: QrCode },
   { name: "Bookings", href: "/admin/bookings", icon: CalendarDays },
   { name: "Pricing Setup", href: "/admin/pricing", icon: CreditCard },
+  { name: "Combos", href: "/admin/combos", icon: Boxes },
   { name: "Gift Cards", href: "/admin/gift-cards", icon: Ticket },
   { name: "Payments", href: "/admin/payments", icon: Banknote },
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },

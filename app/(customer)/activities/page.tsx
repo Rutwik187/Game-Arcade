@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { ActivityCard } from "@/components/activity/activity-card";
+import { ComboEntryCard } from "@/components/combo/combo-entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useActivities } from "@/lib/hooks/use-activities";
 import { Loader2 } from "lucide-react";
@@ -30,9 +31,14 @@ export default function ActivitiesPage() {
 
   let activitiesData = (activities as unknown as any[]) || [];
   activitiesData = activitiesData
-    .filter((a: any) => !(a.name && a.name.toLowerCase().includes('laser tag')))
+    .filter((a: any) => !(a.name && a.name.toLowerCase().includes("laser tag")))
     .map((a: any) => {
-      if (a.name && (a.name.toLowerCase().includes('vr multiplayer') || a.name.toLowerCase() === 'vr gaming' || a.name.toLowerCase().includes('multiplayer arena'))) {
+      if (
+        a.name &&
+        (a.name.toLowerCase().includes("vr multiplayer") ||
+          a.name.toLowerCase() === "vr gaming" ||
+          a.name.toLowerCase().includes("multiplayer arena"))
+      ) {
         return { ...a, name: "FEC Area" };
       }
       return a;
@@ -42,25 +48,33 @@ export default function ActivitiesPage() {
     let duration = `${activity.durationMin} Mins`;
     let capacity = `${activity.minPlayers}-${activity.maxPlayers} Players`;
 
-    if (activity.slug === 'cosmic-bowling' || (activity.name && activity.name.toLowerCase().includes('bowl'))) {
-       duration = "";
-    } else if (activity.slug === 'tactical-paintball' || (activity.name && activity.name.toLowerCase().includes('paintball'))) {
-       duration = "";
-    } else if (activity.slug === 'pro-go-karting' || (activity.name && activity.name.toLowerCase().includes('kart'))) {
-       capacity = "";
+    if (activity.slug === "cosmic-bowling" || (activity.name && activity.name.toLowerCase().includes("bowl"))) {
+      duration = "";
+    } else if (activity.slug === "tactical-paintball" || (activity.name && activity.name.toLowerCase().includes("paintball"))) {
+      duration = "";
+    } else if (activity.slug === "pro-go-karting" || (activity.name && activity.name.toLowerCase().includes("kart"))) {
+      capacity = "";
     }
 
     return { duration, capacity };
   };
 
+  const renderComboCard = (tab: string) => (
+    <motion.div key={`combo-entry-${tab}`} variants={fadeUp}>
+      <ComboEntryCard />
+    </motion.div>
+  );
+
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
       <div className="bg-background-secondary border-b border-secondary/10 pt-28 pb-16 px-6 relative overflow-hidden">
-        {/* Background elements */}
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-secondary/10 pointer-events-none" style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }} />
+        <div
+          className="absolute top-0 right-0 w-1/3 h-full bg-secondary/10 pointer-events-none"
+          style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
+        />
         <div className="absolute inset-0 sport-texture opacity-[0.03] pointer-events-none" />
-        
+
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -122,7 +136,8 @@ export default function ActivitiesPage() {
                       id: activity.id,
                       title: activity.name,
                       slug: activity.slug,
-                      price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
+                      type: activity.type,
+                      price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
                       image: activity.image || "",
                       duration: getActivityDisplayData(activity).duration,
                       capacity: getActivityDisplayData(activity).capacity,
@@ -131,6 +146,7 @@ export default function ActivitiesPage() {
                   />
                 </motion.div>
               ))}
+              {renderComboCard("all")}
             </motion.div>
           </TabsContent>
 
@@ -141,22 +157,26 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {activitiesData.filter(a => a.type === "go_karting").map((activity) => (
-                <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard
-                    activity={{
-                      id: activity.id,
-                      title: activity.name,
-                      slug: activity.slug,
-                      price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
-                      image: activity.image || "",
-                      duration: getActivityDisplayData(activity).duration,
-                      capacity: getActivityDisplayData(activity).capacity,
-                      isFullyBooked: false,
-                    }}
-                  />
-                </motion.div>
-              ))}
+              {activitiesData
+                .filter((a) => a.type === "go_karting")
+                .map((activity) => (
+                  <motion.div key={activity.id} variants={fadeUp}>
+                    <ActivityCard
+                      activity={{
+                        id: activity.id,
+                        title: activity.name,
+                        slug: activity.slug,
+                        type: activity.type,
+                        price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
+                        image: activity.image || "",
+                        duration: getActivityDisplayData(activity).duration,
+                        capacity: getActivityDisplayData(activity).capacity,
+                        isFullyBooked: false,
+                      }}
+                    />
+                  </motion.div>
+                ))}
+              {renderComboCard("racing")}
             </motion.div>
           </TabsContent>
 
@@ -167,22 +187,26 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {activitiesData.filter(a => a.type === "paintball").map((activity) => (
-                <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard
-                    activity={{
-                      id: activity.id,
-                      title: activity.name,
-                      slug: activity.slug,
-                      price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
-                      image: activity.image || "",
-                      duration: getActivityDisplayData(activity).duration,
-                      capacity: getActivityDisplayData(activity).capacity,
-                      isFullyBooked: false,
-                    }}
-                  />
-                </motion.div>
-              ))}
+              {activitiesData
+                .filter((a) => a.type === "paintball")
+                .map((activity) => (
+                  <motion.div key={activity.id} variants={fadeUp}>
+                    <ActivityCard
+                      activity={{
+                        id: activity.id,
+                        title: activity.name,
+                        slug: activity.slug,
+                        type: activity.type,
+                        price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
+                        image: activity.image || "",
+                        duration: getActivityDisplayData(activity).duration,
+                        capacity: getActivityDisplayData(activity).capacity,
+                        isFullyBooked: false,
+                      }}
+                    />
+                  </motion.div>
+                ))}
+              {renderComboCard("combat")}
             </motion.div>
           </TabsContent>
 
@@ -193,22 +217,26 @@ export default function ActivitiesPage() {
               animate="show"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {activitiesData.filter(a => a.type === "carnival" || a.type === "vr_multiplayer" || a.type === "arcade").map((activity) => (
-                <motion.div key={activity.id} variants={fadeUp}>
-                  <ActivityCard
-                    activity={{
-                      id: activity.id,
-                      title: activity.name,
-                      slug: activity.slug,
-                      price: `₹${activity.gamePricing?.[0]?.price || '0'}`,
-                      image: activity.image || "",
-                      duration: getActivityDisplayData(activity).duration,
-                      capacity: getActivityDisplayData(activity).capacity,
-                      isFullyBooked: false,
-                    }}
-                  />
-                </motion.div>
-              ))}
+              {activitiesData
+                .filter((a) => a.type === "carnival" || a.type === "vr_multiplayer" || a.type === "arcade")
+                .map((activity) => (
+                  <motion.div key={activity.id} variants={fadeUp}>
+                    <ActivityCard
+                      activity={{
+                        id: activity.id,
+                        title: activity.name,
+                        slug: activity.slug,
+                        type: activity.type,
+                        price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
+                        image: activity.image || "",
+                        duration: getActivityDisplayData(activity).duration,
+                        capacity: getActivityDisplayData(activity).capacity,
+                        isFullyBooked: false,
+                      }}
+                    />
+                  </motion.div>
+                ))}
+              {renderComboCard("family")}
             </motion.div>
           </TabsContent>
         </Tabs>

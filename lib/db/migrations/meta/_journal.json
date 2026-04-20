@@ -15,6 +15,13 @@
       "when": 1775893925280,
       "tag": "0001_elite_wallop",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776000000000,
+      "tag": "0002_combo_bundle_spec",
+      "breakpoints": true
     }
   ]
 }

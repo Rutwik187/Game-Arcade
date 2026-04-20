@@ -1,120 +1,278 @@
 import { db } from "@/lib/db";
-import { 
-  orders, 
-  bookings, 
-  payments, 
-  activities, 
-  gamePricing, 
-  giftCards, 
-  coupons 
+import {
+  orders,
+  bookings,
+  payments,
+  activities,
+  gamePricing,
+  giftCards,
+  coupons,
+  combos,
 } from "@/lib/db/app-schema";
 import { apiSuccess, apiError } from "@/lib/api-response";
 import { createOrderSchema } from "@/lib/validations/order";
 import { generateBookingCode, generateOrderCode } from "@/lib/utils/booking";
 import { generateQRCode } from "@/lib/utils/qr";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, gt, isNull, or } from "drizzle-orm";
+import type { NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth-helpers";
+import { parseBundleSpec } from "@/lib/combo-spec";
+import { allocateProportionalCents, catalogLineWeightPerPerson } from "@/lib/combo-server";
+import { comboHasGiftCardRestrictedActivity, GIFT_CARD_RESTRICTIONS } from "@/lib/constants/gift-cards";
 
-export async function POST(req: Request) {
-  const session = await getSessionFromRequest(req as any);
+type ValidatedCartLine = {
+  activityId: string;
+  pricingOptionId: string;
+  bookingDate: string;
+  playerCount: number;
+  activity: (typeof activities.$inferSelect);
+  pkg: (typeof gamePricing.$inferSelect);
+  unitPrice: number;
+  itemSubtotal: number;
+  comboId: string | null;
+  selectedOptionLabel: string;
+};
+
+export async function POST(req: NextRequest) {
+  const session = await getSessionFromRequest(req);
   try {
     const body = await req.json();
     const result = createOrderSchema.safeParse(body);
-    
+
     if (!result.success) {
       return apiError("Validation failed", 400, result.error.flatten());
     }
 
-    const { items, customerName, customerEmail, customerPhone, giftCardCode, couponCode } = result.data;
+    const {
+      items: rawItems,
+      combo: comboPayload,
+      customerName,
+      customerEmail,
+      customerPhone,
+      giftCardCode,
+      couponCode,
+    } = result.data;
+    const items = rawItems ?? [];
 
-    // 1. Bulk fetch activities and pricing options
-    const activityIds = items.map(i => i.activityId);
-    const pricingIds = items.map(i => i.pricingOptionId);
+    let validatedLines: ValidatedCartLine[];
+
+    if (comboPayload) {
+      const now = new Date();
+      const comboRow = await db.query.combos.findFirst({
+        where: and(
+          eq(combos.id, comboPayload.comboId),
+          eq(combos.isActive, true),
+          or(isNull(combos.validUntil), gt(combos.validUntil, now))
+        ),
+      });
+      if (!comboRow) {
+        throw new Error("Combo not found or not available");
+      }
+
+      const bundleLines = parseBundleSpec(comboRow.bundleSpec);
+      if (!bundleLines.length) {
+        throw new Error("Combo bundle is not configured");
+      }
+
+      const pricingIds = bundleLines.map((l) => l.pricingOptionId);
+      const slugSet = [...new Set(bundleLines.map((l) => l.activitySlug))];
+
+      const pricingData = await db.query.gamePricing.findMany({
+        where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true)),
+      });
+      const activitiesData = await db.query.activities.findMany({
+        where: and(inArray(activities.slug, slugSet), eq(activities.isActive, true)),
+      });
+      const bySlug = new Map(activitiesData.map((a) => [a.slug, a]));
+      const byPriceId = new Map(pricingData.map((p) => [p.id, p]));
+
+      const resolved: Array<{
+        activity: (typeof activities.$inferSelect);
+        pkg: (typeof gamePricing.$inferSelect);
+      }> = [];
+      for (const line of bundleLines) {
+        const act = bySlug.get(line.activitySlug);
+        const pkg = byPriceId.get(line.pricingOptionId);
+        if (!act || !pkg || pkg.activityId !== act.id) {
+          throw new Error("Combo references invalid activity or pricing");
+        }
+        resolved.push({ activity: act, pkg });
+      }
+
+      const activityTypes = resolved.map((r) => r.activity.type);
+      if (giftCardCode && comboHasGiftCardRestrictedActivity(activityTypes)) {
+        throw new Error(GIFT_CARD_RESTRICTIONS.disclaimer);
+      }
+
+      const playerCount = comboPayload.playerCount;
+      const bookingDate = comboPayload.bookingDate;
+      const orderSubtotal = Number(comboRow.discountedPrice) * playerCount;
+
+      const weights = resolved.map(
+        (r) =>
+          catalogLineWeightPerPerson(r.pkg.pricingType, Number(r.pkg.price)) * playerCount
+      );
+      const totalCents = Math.round(orderSubtotal * 100);
+      const centsParts = allocateProportionalCents(totalCents, weights);
+
+      validatedLines = resolved.map((r, i) => {
+        const itemSubtotal = centsParts[i]! / 100;
+        const unitPrice = playerCount > 0 ? itemSubtotal / playerCount : itemSubtotal;
+        return {
+          activityId: r.activity.id,
+          pricingOptionId: r.pkg.id,
+          bookingDate,
+          playerCount,
+          activity: r.activity,
+          pkg: r.pkg,
+          unitPrice,
+          itemSubtotal,
+          comboId: comboRow.id,
+          selectedOptionLabel: `${r.pkg.label} (Combo)`,
+        };
+      });
+
+      const finalOrder = await finalizeOrderTransaction({
+        sessionUserId: session?.user?.id,
+        customerName,
+        customerEmail,
+        customerPhone,
+        giftCardCode,
+        couponCode,
+        orderSubtotal,
+        validatedLines,
+      });
+
+      return apiSuccess(finalOrder);
+    }
+
+    // ——— Cart checkout (existing behavior) ———
+    const activityIds = items.map((i) => i.activityId);
+    const pricingIds = items.map((i) => i.pricingOptionId);
 
     const activitiesData = await db.query.activities.findMany({
-      where: and(inArray(activities.id, activityIds), eq(activities.isActive, true))
+      where: and(inArray(activities.id, activityIds), eq(activities.isActive, true)),
     });
 
     const pricingData = await db.query.gamePricing.findMany({
-      where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true))
+      where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true)),
     });
 
-    // Match items with their data and calculate subtotals
     let orderSubtotal = 0;
-    const validatedItems = items.map(item => {
-      const activity = activitiesData.find(a => a.id === item.activityId);
-      const pkg = pricingData.find(p => p.id === item.pricingOptionId);
-      
+    validatedLines = items.map((item) => {
+      const activity = activitiesData.find((a) => a.id === item.activityId);
+      const pkg = pricingData.find((p) => p.id === item.pricingOptionId);
+
       if (!activity || !pkg) {
         throw new Error(`Activity or Pricing Option not found for item: ${item.activityId}`);
       }
 
       const unitPrice = Number(pkg.price);
       const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(pkg.pricingType);
-      const itemSubtotal = isMultipliable 
-        ? unitPrice * item.playerCount 
-        : unitPrice;
+      const itemSubtotal = isMultipliable ? unitPrice * item.playerCount : unitPrice;
 
       orderSubtotal += itemSubtotal;
 
       return {
-        ...item,
+        activityId: item.activityId,
+        pricingOptionId: item.pricingOptionId,
+        bookingDate: item.bookingDate,
+        playerCount: item.playerCount,
         activity,
         pkg,
         unitPrice,
         itemSubtotal,
+        comboId: null,
+        selectedOptionLabel: pkg.label,
       };
     });
 
-    // 2. Wrap everything in a transaction
-    const finalOrder = await db.transaction(async (tx) => {
-      let couponDiscount = 0;
-      let giftCardDiscount = 0;
+    const finalOrder = await finalizeOrderTransaction({
+      sessionUserId: session?.user?.id,
+      customerName,
+      customerEmail,
+      customerPhone,
+      giftCardCode,
+      couponCode,
+      orderSubtotal,
+      validatedLines,
+    });
 
-      // 2.1 Handle Coupon Validation
-      if (couponCode) {
-        const coupon = await tx.query.coupons.findFirst({
-          where: and(eq(coupons.code, couponCode), eq(coupons.isActive, true))
-        });
+    return apiSuccess(finalOrder);
+  } catch (error: unknown) {
+    console.error("Order Creation Error:", error);
+    const message = error instanceof Error ? error.message : "Order failed";
+    return apiError(message, 500);
+  }
+}
 
-        if (coupon) {
-          if (coupon.minOrderAmount && orderSubtotal < Number(coupon.minOrderAmount)) {
-            throw new Error(`Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon`);
-          }
+async function finalizeOrderTransaction(args: {
+  sessionUserId: string | undefined;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  giftCardCode: string | undefined;
+  couponCode: string | undefined;
+  orderSubtotal: number;
+  validatedLines: ValidatedCartLine[];
+}) {
+  const {
+    sessionUserId,
+    customerName,
+    customerEmail,
+    customerPhone,
+    giftCardCode,
+    couponCode,
+    orderSubtotal,
+    validatedLines,
+  } = args;
 
-          if (coupon.discountType === "percentage") {
-            couponDiscount = (orderSubtotal * Number(coupon.discountValue)) / 100;
-            if (coupon.maxDiscount) couponDiscount = Math.min(couponDiscount, Number(coupon.maxDiscount));
-          } else {
-            couponDiscount = Number(coupon.discountValue);
-          }
-          
-          // Increment coupon usage
-          await tx.update(coupons)
-            .set({ usedCount: (coupon.usedCount || 0) + 1 })
-            .where(eq(coupons.id, coupon.id));
+  return db.transaction(async (tx) => {
+    let couponDiscount = 0;
+    let giftCardDiscount = 0;
+
+    if (couponCode) {
+      const coupon = await tx.query.coupons.findFirst({
+        where: and(eq(coupons.code, couponCode), eq(coupons.isActive, true)),
+      });
+
+      if (coupon) {
+        if (coupon.minOrderAmount && orderSubtotal < Number(coupon.minOrderAmount)) {
+          throw new Error(`Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon`);
         }
-      }
 
-      const subtotalAfterCoupon = Math.max(0, orderSubtotal - couponDiscount);
-
-      // 2.2 Handle Gift Card Validation
-      if (giftCardCode) {
-        const gc = await tx.query.giftCards.findFirst({
-          where: and(eq(giftCards.code, giftCardCode), eq(giftCards.status, "active"))
-        });
-        if (gc) {
-          giftCardDiscount = Math.min(Number(gc.remainingAmount), subtotalAfterCoupon);
-          // Balance deduction happens in verify/webhook, not here (similar to existing booking flow)
+        if (coupon.discountType === "percentage") {
+          couponDiscount = (orderSubtotal * Number(coupon.discountValue)) / 100;
+          if (coupon.maxDiscount) couponDiscount = Math.min(couponDiscount, Number(coupon.maxDiscount));
+        } else {
+          couponDiscount = Number(coupon.discountValue);
         }
+
+        await tx
+          .update(coupons)
+          .set({ usedCount: (coupon.usedCount || 0) + 1 })
+          .where(eq(coupons.id, coupon.id));
       }
+    }
 
-      const finalTotal = Math.max(0, subtotalAfterCoupon - giftCardDiscount);
+    const subtotalAfterCoupon = Math.max(0, orderSubtotal - couponDiscount);
 
-      // 2.3 Create Order
-      const [newOrder] = await tx.insert(orders).values({
+    if (giftCardCode) {
+      const gc = await tx.query.giftCards.findFirst({
+        where: and(eq(giftCards.code, giftCardCode), eq(giftCards.status, "active")),
+      });
+      if (gc) {
+        giftCardDiscount = Math.min(Number(gc.remainingAmount), subtotalAfterCoupon);
+      }
+    }
+
+    const finalTotal = Math.max(0, subtotalAfterCoupon - giftCardDiscount);
+
+    const [newOrder] = await tx
+      .insert(orders)
+      .values({
         orderCode: generateOrderCode(),
-        userId: session?.user?.id,
+        userId: sessionUserId,
         customerName,
         customerEmail,
         customerPhone,
@@ -125,61 +283,57 @@ export async function POST(req: Request) {
         giftCardDiscount: giftCardDiscount.toString(),
         totalAmount: finalTotal.toString(),
         status: "pending",
-      }).returning();
+      })
+      .returning();
 
-      // 2.4 Create Bookings for each item
-      const bookingPromises = validatedItems.map(async (vItem) => {
-        const bCode = generateBookingCode();
-        const qrData = JSON.stringify({ code: bCode, activityId: vItem.activityId, date: vItem.bookingDate });
-        const qrCode = await generateQRCode(qrData); // Generate QR code string
+    const bookingPromises = validatedLines.map(async (vItem) => {
+      const bCode = generateBookingCode();
+      const qrData = JSON.stringify({ code: bCode, activityId: vItem.activityId, date: vItem.bookingDate });
+      await generateQRCode(qrData);
 
-        const [newBooking] = await tx.insert(bookings).values({
+      const [newBooking] = await tx
+        .insert(bookings)
+        .values({
           bookingCode: bCode,
-          qrData, // Store the raw data, UI can render it if needed or use the QRDisplay component
+          qrData,
           orderId: newOrder.id,
           activityId: vItem.activityId,
           pricingOptionId: vItem.pricingOptionId,
-          selectedOption: vItem.pkg.label,
+          comboId: vItem.comboId,
+          selectedOption: vItem.selectedOptionLabel,
           bookingDate: vItem.bookingDate,
           customerName,
           customerEmail,
           customerPhone,
           playerCount: vItem.playerCount,
-          unitPrice: vItem.unitPrice.toString(),
-          subtotal: vItem.itemSubtotal.toString(),
-          discountAmount: "0", // We track discount at order level mostly, but could split it if needed. For now, order level is fine.
-          totalAmount: vItem.itemSubtotal.toString(), // Individual totals before order-level discounts
-          userId: session?.user?.id,
+          unitPrice: vItem.unitPrice.toFixed(2),
+          subtotal: vItem.itemSubtotal.toFixed(2),
+          discountAmount: "0",
+          totalAmount: vItem.itemSubtotal.toFixed(2),
+          userId: sessionUserId,
           status: "pending",
           paymentStatus: "pending",
-        }).returning();
+        })
+        .returning();
 
-        return newBooking.id;
-      });
-
-      const bookingIds = await Promise.all(bookingPromises);
-
-      // 2.5 Create Payment record
-      await tx.insert(payments).values({
-        orderId: newOrder.id,
-        amount: finalTotal.toString(),
-        status: "pending",
-        isMocked: true,
-      });
-
-      return {
-        orderId: newOrder.id,
-        orderCode: newOrder.orderCode,
-        totalAmount: finalTotal,
-        paymentAmount: finalTotal,
-        bookingIds,
-      };
+      return newBooking.id;
     });
 
-    return apiSuccess(finalOrder);
+    const bookingIds = await Promise.all(bookingPromises);
 
-  } catch (error: any) {
-    console.error("Order Creation Error:", error);
-    return apiError(error.message, 500);
-  }
+    await tx.insert(payments).values({
+      orderId: newOrder.id,
+      amount: finalTotal.toString(),
+      status: "pending",
+      isMocked: true,
+    });
+
+    return {
+      orderId: newOrder.id,
+      orderCode: newOrder.orderCode,
+      totalAmount: finalTotal,
+      paymentAmount: finalTotal,
+      bookingIds,
+    };
+  });
 }

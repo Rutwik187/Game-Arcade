@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { useRef } from "react";
-import { ArrowRight, Play, Zap, Users, Trophy, Phone } from "lucide-react";
+import { ArrowRight, Play, Zap, Users, Trophy, Phone, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const siteActivities = [
@@ -48,6 +48,14 @@ export const siteActivities = [
     des: "Fun-filled carnival rides and games for all ages.",
     imgSrc: "/photos/carnival/carnival-1.png",
     tag: "New",
+  },
+  {
+    id: "combo",
+    name: "Combo",
+    url: "/activities/combos",
+    des: "Bundle multiple experiences at a better per-person price.",
+    imgSrc: "/photos/bowling/bowling-1.png",
+    tag: "Save",
   },
 ];
 
@@ -199,53 +207,83 @@ export function CombinedHeroSection() {
 
           {/* Activity Grid */}
           <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 grid-cols-1 gap-8">
-            {siteActivities.map((activity, index) => (
-              <TimelineContent
-                as="a"
-                animationNum={index + 7}
-                timelineRef={timelineRef}
-                key={activity.id}
-                href={activity.url}
-                className="group block"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden bg-foreground/5 border border-border/60 hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
-                  <Image
-                    src={activity.imgSrc}
-                    alt={activity.name}
-                    fill
-                    unoptimized
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
+            {siteActivities.map((activity, index) => {
+              const isCombo = activity.id === "combo";
+              return (
+                <TimelineContent
+                  as="a"
+                  animationNum={index + 7}
+                  timelineRef={timelineRef}
+                  key={activity.id}
+                  href={activity.url}
+                  className="group block"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden bg-foreground/5 border border-border/60 hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
+                    {isCombo ? (
+                      <>
+                        <Image
+                          src="/photos/go-karting/go-karting-1.jpg"
+                          alt="Indoor go-karting at High Octane"
+                          fill
+                          unoptimized
+                          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <div
+                          className="absolute inset-0 bg-gradient-to-br from-secondary/45 via-secondary/15 to-primary/10 mix-blend-multiply"
+                          aria-hidden
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" aria-hidden />
+                        <div className="absolute left-3 top-3 z-[15] flex items-center gap-2">
+                          <span className="bg-primary px-2.5 py-1 font-display text-[10px] font-black uppercase tracking-widest text-primary-foreground shadow-md">
+                            {activity.tag}
+                          </span>
+                          <span className="flex h-8 w-8 items-center justify-center border border-white/35 bg-black/45 text-white shadow-md">
+                            <Layers className="h-4 w-4" strokeWidth={2} aria-hidden />
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <Image
+                        src={activity.imgSrc}
+                        alt={activity.name}
+                        fill
+                        unoptimized
+                        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                    )}
 
-                  {/* Progressive bottom blur */}
-                  <ProgressiveBlur
-                    className="pointer-events-none absolute bottom-0 left-0 h-[60%] w-full z-10"
-                    blurIntensity={1.2}
-                    blurLayers={6}
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 opacity-70 group-hover:opacity-100 transition-opacity" />
+                    {/* Progressive bottom blur */}
+                    <ProgressiveBlur
+                      className="pointer-events-none absolute bottom-0 left-0 h-[60%] w-full z-10"
+                      blurIntensity={1.2}
+                      blurLayers={6}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 opacity-70 transition-opacity group-hover:opacity-100" />
 
-
-                  {/* Bottom content */}
-                  <div className="absolute bottom-5 left-5 right-5 z-20">
-                    <div className="flex flex-col gap-2 transition-transform duration-300 group-hover:-translate-y-1">
-                      <h3 className="font-display text-2xl font-bold text-white leading-tight">
-                        {activity.name}
-                      </h3>
-                      <p className="font-body text-sm text-white/70 line-clamp-2 pr-4">
-                        {activity.des}
-                      </p>
-                      <div className="pt-1">
-                        <span className="inline-flex items-center gap-1.5 font-body text-[12px] px-4 py-1.5 font-semibold transition-all text-primary hover:text-primary/80">
-                          Book Now
-                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                        </span>
+                    {/* Bottom content */}
+                    <div className="absolute bottom-5 left-5 right-5 z-20">
+                      <div className="flex flex-col gap-2 transition-transform duration-300 group-hover:-translate-y-1">
+                        <h3 className="font-display text-2xl font-bold leading-tight text-white">{activity.name}</h3>
+                        <p className="line-clamp-2 pr-4 font-body text-sm text-white/70">{activity.des}</p>
+                        <div className="pt-1">
+                          {isCombo ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-none border border-white/40 bg-white/10 px-4 py-2 font-body text-[12px] font-bold uppercase tracking-wide text-white backdrop-blur-[2px] transition-colors hover:border-white/60 hover:bg-white/15">
+                              View offers
+                              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 font-body text-[12px] font-semibold text-primary transition-all hover:text-primary/80">
+                              Book Now
+                              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </TimelineContent>
-            ))}
+                </TimelineContent>
+              );
+            })}
           </div>
 
           {/* Mobile "View All" link */}

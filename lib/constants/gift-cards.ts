@@ -25,3 +25,8 @@ export const GIFT_CARD_RESTRICTIONS = {
   nonApplicableTypes: ["go_karting", "paintball"] as const,
   disclaimer: "Gift cards are not applicable for Go-Karting and Paintball activities.",
 };
+
+export function comboHasGiftCardRestrictedActivity(activityTypes: string[]): boolean {
+  const set = new Set(GIFT_CARD_RESTRICTIONS.nonApplicableTypes);
+  return activityTypes.some((t) => set.has(t as (typeof GIFT_CARD_RESTRICTIONS.nonApplicableTypes)[number]));
+}

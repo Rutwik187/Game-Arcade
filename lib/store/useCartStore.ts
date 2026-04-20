@@ -17,8 +17,16 @@ export interface CartItem {
   subtotal: number;
 }
 
+export interface PendingComboCheckout {
+  comboId: string;
+  playerCount: number;
+  date: Date;
+}
+
 interface CartState {
   items: CartItem[];
+  /** Combo checkout replaces cart items for this session (v1: no mixing). */
+  pendingCombo: PendingComboCheckout | null;
   guest: { 
     firstName: string; 
     lastName: string; 
@@ -38,6 +46,9 @@ interface CartState {
   setGuest: (guest: CartState["guest"]) => void;
   setCoupon: (code: string | null, discount: number) => void;
   setGiftCard: (code: string | null, discount: number) => void;
+  setPendingCombo: (payload: PendingComboCheckout) => void;
+  updatePendingCombo: (partial: Partial<Pick<PendingComboCheckout, "playerCount" | "date">>) => void;
+  clearPendingCombo: () => void;
   getSubtotal: () => number;
   getGiftCardApplicableSubtotal: () => number;
   getTotal: () => number;
@@ -49,6 +60,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      pendingCombo: null,
       guest: {
         firstName: "",
         lastName: "",
@@ -73,6 +85,7 @@ export const useCartStore = create<CartState>()(
         };
         
         set((state) => ({
+          pendingCombo: null,
           items: [...state.items, newItem],
         }));
       },
@@ -116,13 +129,37 @@ export const useCartStore = create<CartState>()(
         set({ giftCardCode: code, giftCardDiscount: discountValue });
       },
 
+      setPendingCombo: (payload) => {
+        set({
+          pendingCombo: payload,
+          items: [],
+          couponCode: null,
+          couponDiscount: 0,
+          giftCardCode: null,
+          giftCardDiscount: 0,
+        });
+      },
+
+      updatePendingCombo: (partial) => {
+        set((state) => {
+          if (!state.pendingCombo) return state;
+          return {
+            pendingCombo: { ...state.pendingCombo, ...partial },
+          };
+        });
+      },
+
+      clearPendingCombo: () => set({ pendingCombo: null }),
+
       getSubtotal: () => {
         return get().items.reduce((total, item) => total + item.subtotal, 0);
       },
 
       getGiftCardApplicableSubtotal: () => {
         return get().items.reduce((total, item) => {
-          const isRestricted = GIFT_CARD_RESTRICTIONS.nonApplicableTypes.includes(item.activityType as any);
+          const isRestricted = (GIFT_CARD_RESTRICTIONS.nonApplicableTypes as readonly string[]).includes(
+            item.activityType
+          );
           return isRestricted ? total : total + item.subtotal;
         }, 0);
       },
@@ -141,6 +178,7 @@ export const useCartStore = create<CartState>()(
       clearCart: () => {
         set({
           items: [],
+          pendingCombo: null,
           couponCode: null,
           couponDiscount: 0,
           giftCardCode: null,
@@ -151,6 +189,7 @@ export const useCartStore = create<CartState>()(
       reset: () => {
         set({
           items: [],
+          pendingCombo: null,
           guest: { firstName: "", lastName: "", email: "", phone: "" },
           couponCode: null,
           couponDiscount: 0,
@@ -169,6 +208,12 @@ export const useCartStore = create<CartState>()(
             ...item,
             date: new Date(item.date),
           }));
+          if (state.pendingCombo?.date) {
+            state.pendingCombo = {
+              ...state.pendingCombo,
+              date: new Date(state.pendingCombo.date as unknown as string),
+            };
+          }
         }
       },
     }

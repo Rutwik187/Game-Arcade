@@ -7,6 +7,7 @@ import { AlertCircle, FileText, Loader2, Clock, Users, Flame } from "lucide-reac
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { BookingWidget } from "@/components/booking/booking-widget";
+import { ComboOffersSection } from "@/components/combo/combo-offers-section";
 import { useActivity } from "@/lib/hooks/use-activities";
 
 /* ─────────────────────────────────────────────
@@ -141,6 +142,8 @@ export default function ActivityPage() {
 
           {/* ── LEFT COLUMN ── */}
           <div className="space-y-10">
+            <ComboOffersSection filterActivitySlug={activity.slug} showIntro={false} surface="panel" />
+
             {/* Title & Stats */}
             <div>
               <div className="bg-secondary/10 px-4 py-2 rounded-lg font-stat font-bold text-sm text-secondary inline-flex items-center gap-2 mb-4">
