@@ -33,6 +33,7 @@ export function useCreatePricingOption() {
     onSuccess: (res, variables) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "pricing"] })
       queryClient.invalidateQueries({ queryKey: ["pricing"] })
+      queryClient.invalidateQueries({ queryKey: ["activities"] })
       toast.success("Pricing option added")
     },
     onError: (err: Error) => toast.error(err.message),
@@ -48,6 +49,7 @@ export function useUpdatePricingOption() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "pricing"] })
       queryClient.invalidateQueries({ queryKey: ["pricing"] })
+      queryClient.invalidateQueries({ queryKey: ["activities"] })
       toast.success("Pricing updated")
     },
     onError: (err: Error) => toast.error(err.message),
@@ -63,6 +65,7 @@ export function useDeletePricingOption() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "pricing"] })
       queryClient.invalidateQueries({ queryKey: ["pricing"] })
+      queryClient.invalidateQueries({ queryKey: ["activities"] })
       toast.success("Pricing option deleted")
     },
     onError: (err: Error) => toast.error(err.message),

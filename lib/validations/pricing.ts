@@ -11,6 +11,7 @@ export const createPricingOptionSchema = z.object({
   durationMinutes: z.number().positive().nullable().optional(),
   description:     z.string().max(500).nullable().optional(),
   isActive:        z.boolean().default(true),
+  isMostPopular:   z.boolean().default(false),
 })
 
 export const updatePricingOptionSchema = createPricingOptionSchema.partial().extend({

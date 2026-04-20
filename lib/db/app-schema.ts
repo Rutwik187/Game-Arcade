@@ -86,6 +86,7 @@ export const gamePricing = pgTable("game_pricing", {
   durationMinutes: integer("duration_minutes"),
   description:     text("description"),
   isActive:        boolean("is_active").default(true).notNull(),
+  isMostPopular:   boolean("is_most_popular").default(false).notNull(),
   sortOrder:       integer("sort_order").default(0),
   createdAt:       timestamp("created_at").defaultNow().notNull(),
   updatedAt:       timestamp("updated_at").defaultNow().notNull(),

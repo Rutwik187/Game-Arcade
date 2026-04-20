@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Edit2, Save, Trash2, Plus, Loader2 } from "lucide-react";
+import { Trash2, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useActivities } from "@/lib/hooks/use-activities";
 import {
   usePricing,
@@ -82,6 +83,7 @@ export default function PricingPage() {
       quantity: newRow.quantity ? parseInt(newRow.quantity) : null,
       durationMinutes: newRow.durationMinutes ? parseInt(newRow.durationMinutes) : null,
       isActive: true,
+      isMostPopular: false,
     });
     setIsAdding(false);
     setNewRow({ ...newRow, label: "", price: "", quantity: "", durationMinutes: "" });
@@ -146,6 +148,9 @@ export default function PricingPage() {
             className="h-8 text-sm w-24 ml-auto text-right"
           />
         </TableCell>
+        <TableCell className="text-center">
+          <span className="text-muted-foreground text-xs">—</span>
+        </TableCell>
         <TableCell className="text-right space-x-2">
           <Button size="sm" variant="ghost" onClick={() => setIsAdding(false)}>Cancel</Button>
           <Button size="sm" variant="cta" onClick={handleAddSubmit} disabled={createPricing.isPending}>
@@ -199,6 +204,7 @@ export default function PricingPage() {
               <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Qty / Laps</TableHead>
               <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4 text-center">Duration</TableHead>
               <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Price</TableHead>
+              <TableHead className="text-center font-body uppercase text-xs tracking-widest text-muted-foreground py-4 w-[120px]">Most popular</TableHead>
               <TableHead className="w-[100px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -225,6 +231,21 @@ export default function PricingPage() {
                   <TableCell className="text-right py-4 font-mono text-secondary">
                     ₹{item.price}
                   </TableCell>
+                  <TableCell className="text-center py-4">
+                    <div className="flex justify-center">
+                      <Checkbox
+                        checked={Boolean(item.isMostPopular)}
+                        disabled={updatePricing.isPending}
+                        onCheckedChange={(v) =>
+                          updatePricing.mutate({
+                            id: item.id,
+                            isMostPopular: v === true,
+                          })
+                        }
+                        aria-label={`Mark ${item.label} as most popular`}
+                      />
+                    </div>
+                  </TableCell>
                   <TableCell className="text-right py-4">
                     <Button 
                       variant="ghost" 
@@ -240,7 +261,7 @@ export default function PricingPage() {
               ))
             ) : !isAdding ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center font-body text-muted-foreground">
+                <TableCell colSpan={7} className="h-24 text-center font-body text-muted-foreground">
                   {loadingPricing ? "Loading packages..." : "No packages configured for this activity."}
                 </TableCell>
               </TableRow>

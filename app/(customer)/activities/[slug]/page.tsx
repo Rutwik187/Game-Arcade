@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { AlertCircle, FileText, Loader2, Clock, Users, Flame } from "lucide-react";
+import { AlertCircle, FileText, Loader2, Clock, Users, Flame, Star } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { BookingWidget } from "@/components/booking/booking-widget";
@@ -40,6 +41,7 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
   "pro-go-karting": {
     description: "Strap in. Hit the throttle. Conquer Pune’s only indoor 270m racing track—blast through sharp turns, chase pure speed, and race head-to-head with your family and friends in High Octane karts.",
     hideAge: true,
+    hideDuration: true,
     hideCapacity: true,
     excludePricingLabels: ["10-minute", "10 min"],
   },
@@ -59,6 +61,8 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     excludePricingLabels: ["25-shot", "25 shot"],
   },
   "vr-multiplayer": {
+    hideDuration:true,
+    hideAge: true,
     displayName: "FEC Area",
     description:
       "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
@@ -142,8 +146,6 @@ export default function ActivityPage() {
 
           {/* ── LEFT COLUMN ── */}
           <div className="space-y-10">
-            <ComboOffersSection filterActivitySlug={activity.slug} showIntro={false} surface="panel" />
-
             {/* Title & Stats */}
             <div>
               <div className="bg-secondary/10 px-4 py-2 rounded-lg font-stat font-bold text-sm text-secondary inline-flex items-center gap-2 mb-4">
@@ -217,7 +219,20 @@ export default function ActivityPage() {
                     <TableBody>
                       {display.pricing.map((p: any) => (
                         <TableRow key={p.id} className="border-border/40 hover:bg-secondary/5 transition-colors">
-                          <TableCell className="font-body text-foreground py-4 font-semibold">{p.label}</TableCell>
+                          <TableCell className="font-body text-foreground py-4 font-semibold">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span>{p.label}</span>
+                              {p.isMostPopular ? (
+                                <Badge
+                                  variant="outline"
+                                  className="font-body text-[10px] uppercase tracking-widest border-secondary/40 bg-secondary/10 text-secondary gap-1 pl-1.5 pr-2 py-0.5"
+                                >
+                                  <Star className="w-3 h-3 shrink-0 fill-secondary/30" aria-hidden />
+                                  Most popular
+                                </Badge>
+                              ) : null}
+                            </div>
+                          </TableCell>
                           <TableCell className="font-body text-foreground-muted py-4 text-center uppercase text-xs tracking-widest">
                             <span className="bg-background-secondary px-2 py-1 rounded border border-border/40">{p.dayType}</span>
                           </TableCell>
@@ -275,6 +290,10 @@ export default function ActivityPage() {
             />
           </div>
 
+        </div>
+
+        <div className="mt-14 border-t border-border/60 pt-14 lg:mt-16 lg:pt-16">
+          <ComboOffersSection filterActivitySlug={activity.slug} showIntro={false} surface="panel" />
         </div>
       </div>
     </div>
