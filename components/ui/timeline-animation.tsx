@@ -43,7 +43,7 @@ export const TimelineContent = forwardRef<any, TimelineContentProps>(
         ref={ref}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, margin: "0px" }}
+        viewport={{ once: true, margin: "80px" }}
         variants={variants}
         custom={animationNum}
         {...props}

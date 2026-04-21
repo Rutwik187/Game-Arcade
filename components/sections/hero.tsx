@@ -69,14 +69,14 @@ export function CombinedHeroSection() {
       opacity: 1,
       filter: "blur(0px)",
       transition: {
-        delay: i * 0.15,
-        duration: 0.7,
+        delay: i * 0.1,
+        duration: 0.5,
         ease: [0.25, 0.4, 0.25, 1],
       },
     }),
     hidden: {
       filter: "blur(12px)",
-      y: 30,
+      y: 20,
       opacity: 0,
     },
   };
@@ -135,7 +135,7 @@ export function CombinedHeroSection() {
               animationNum={2}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="font-display text-6xl sm:text-7xl lg:text-8xl xl:text-[8rem] font-black leading-[0.85] tracking-tighter text-white mb-8 drop-shadow-2xl"
+              className="font-display text-6xl sm:text-7xl lg:text-8xl xl:text-[8rem] font-black leading-[1] tracking-tighter text-white mb-8 drop-shadow-2xl"
             >
               Experience the
               <br />
@@ -192,7 +192,7 @@ export function CombinedHeroSection() {
               <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
                 ⚡ PICK YOUR ADRENALINE
               </span>
-              <h2 className="font-display text-4xl md:text-5xl font-black text-foreground tracking-tightest">
+              <h2 className="font-display text-4xl md:text-5xl font-black text-foreground tracking-tightest leading-[1.1]">
                 Our Activities
               </h2>
             </div>
@@ -212,7 +212,7 @@ export function CombinedHeroSection() {
               return (
                 <TimelineContent
                   as="a"
-                  animationNum={index + 7}
+                  animationNum={index}
                   timelineRef={timelineRef}
                   key={activity.id}
                   href={activity.url}
@@ -225,7 +225,7 @@ export function CombinedHeroSection() {
                           src="/photos/go-karting/go-karting-1.jpg"
                           alt="Indoor go-karting at High Octane"
                           fill
-                          unoptimized
+                          priority={index < 3}
                           className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                         <div
@@ -247,7 +247,7 @@ export function CombinedHeroSection() {
                         src={activity.imgSrc}
                         alt={activity.name}
                         fill
-                        unoptimized
+                        priority={index < 3}
                         className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     )}
@@ -287,7 +287,7 @@ export function CombinedHeroSection() {
           </div>
 
           {/* Mobile "View All" link */}
-          <div className="sm:hidden mt-8 text-center">
+          <div className="sm:hidden mt-8">
             <Link
               href="/activities"
               className="inline-flex items-center gap-2 font-body font-semibold text-primary text-sm"

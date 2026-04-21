@@ -112,7 +112,7 @@ export default function HomePage() {
       y: 0,
       opacity: 1,
       filter: "blur(0px)",
-      transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
+      transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
     }),
     hidden: { filter: "blur(10px)", y: 20, opacity: 0 },
   };
@@ -127,23 +127,23 @@ export default function HomePage() {
     >
       <HeroSection />
 
+      <EventsPromo />
+      
       <InteractiveImageBentoGallery 
         imageItems={galleryImages}
         title="High Octane Gallery"
         description="Explore the moments of pure adrenaline captured across our different activity zones."
       />
 
-      <EventsPromo />
-
       {/* --- CTA BANNER --- */}
-      <section className="py-16 md:py-20 bg-background text-center">
-        <div className="max-w-7xl mx-auto px-6">
+      <section className="py-16 md:py-20 bg-background text-left">
+        <div className="mx-auto px-6">
           <TimelineContent
             as="div"
-            animationNum={9}
+            animationNum={0}
             timelineRef={timelineRef}
             customVariants={revealVariants}
-            className="bg-foreground rounded-none py-20 px-8 relative overflow-hidden shadow-2xl"
+            className="bg-foreground rounded-none py-20 px-8 md:px-16 lg:px-24 relative overflow-hidden shadow-2xl"
           >
             <div className="absolute inset-0 sport-texture opacity-10" />
             <div className="absolute top-[-50%] right-[-10%] w-[800px] h-[800px] bg-secondary/15 blur-[100px] rounded-full pointer-events-none" />
@@ -152,13 +152,13 @@ export default function HomePage() {
               <span className="bg-white/10 text-white border border-white/20 text-xs px-5 py-2 rounded-none font-bold uppercase tracking-[0.2em] inline-flex">
                 Ready to Race?
               </span>
-              <h2 className="font-display text-6xl md:text-[7.5rem] text-white tracking-tightest uppercase leading-[0.85] font-black drop-shadow-2xl">
+              <h2 className="font-display text-4xl sm:text-5xl md:text-[7.5rem] text-white tracking-tightest uppercase leading-[1.1] font-black drop-shadow-2xl">
                 BOOK YOUR <br className="md:hidden" /><span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/40">ADVENTURE</span>
               </h2>
-              <p className="font-body text-white/70 max-w-2xl mx-auto text-xl leading-relaxed">
+              <p className="font-body text-white/70 max-w-2xl mx-0 text-xl leading-relaxed">
                 Join 10,000+ thrill-seekers who have experienced the ultimate rush at High Octane. Secure your slot today.
               </p>
-              <div className="flex flex-col sm:flex-row gap-6 justify-center pt-4">
+              <div className="flex flex-col sm:flex-row gap-6 justify-start pt-4">
                 <Button
                   asChild
                   className="font-display text-xl h-20 shadow-2xl shadow-primary/30"

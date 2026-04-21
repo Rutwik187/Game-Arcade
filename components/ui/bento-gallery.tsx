@@ -135,15 +135,15 @@ export const InteractiveImageBentoGallery: React.FC<
 
       <motion.div
         style={{ opacity, y }}
-        className="container mx-auto px-6 text-center mb-12"
+        className="container mx-auto px-6 text-left mb-12"
       >
-        <span className="badge-sport badge-navy mb-3 inline-flex uppercase font-black tracking-widest text-[9px]">
-           Captured Moments
+        <span className="badge-sport badge-action mb-3 inline-flex text-[10px]">
+           ⚡ Captured Moments
         </span>
-        <h2 className="font-display text-4xl md:text-5xl font-black tracking-tightest text-foreground uppercase leading-[0.85] mb-4">
+        <h2 className="font-display text-4xl md:text-5xl font-black tracking-tightest text-foreground uppercase leading-[1.1] mb-4">
           {title}
         </h2>
-        <p className="mx-auto max-w-xl font-body text-base text-muted-foreground leading-relaxed">
+        <p className="max-w-xl font-body text-base text-muted-foreground leading-relaxed">
           {description}
         </p>
       </motion.div>
