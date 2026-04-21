@@ -116,8 +116,8 @@ function ContactForm() {
                   <div>
                     <h3 className="font-display uppercase text-sm font-bold text-foreground tracking-widest">Location</h3>
                     <p className="font-body text-sm text-muted-foreground mt-1">
-                      High Octane Arena,<br />
-                      Pune, Maharashtra, India
+                      LG Floor, Clover Hills Plaza,<br />
+                      NIBM - Undri Road, Kondhwa, Pune 411048
                     </p>
                   </div>
                 </CardContent>
@@ -131,8 +131,8 @@ function ContactForm() {
                   <div>
                     <h3 className="font-display uppercase text-sm font-bold text-foreground tracking-widest">Phone</h3>
                     <p className="font-body text-sm text-muted-foreground mt-1">
-                      +91 98765 43210<br />
-                      +91 98765 43211
+                      +91 86000 63778<br />
+                      +91 97639 39392
                     </p>
                   </div>
                 </CardContent>
@@ -146,8 +146,7 @@ function ContactForm() {
                   <div>
                     <h3 className="font-display uppercase text-sm font-bold text-foreground tracking-widest">Email</h3>
                     <p className="font-body text-sm text-muted-foreground mt-1">
-                      info@highoctane.in<br />
-                      bookings@highoctane.in
+                      info@highoctane.in
                     </p>
                   </div>
                 </CardContent>
@@ -161,8 +160,8 @@ function ContactForm() {
                   <div>
                     <h3 className="font-display uppercase text-sm font-bold text-foreground tracking-widest">Hours</h3>
                     <p className="font-body text-sm text-muted-foreground mt-1">
-                      Mon–Fri: 10 AM – 10 PM<br />
-                      Sat–Sun: 9 AM – 11 PM
+                      Mon–Fri: 1.00 PM – 9.30 PM<br />
+                      Sat–Sun: 1.00 PM – 10.00 PM
                     </p>
                   </div>
                 </CardContent>
@@ -172,7 +171,7 @@ function ContactForm() {
             {/* Map */}
             <div className="aspect-video rounded-xl overflow-hidden border border-border/10 bg-background-elevated">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.204!2d73.8567!3d18.5204!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTjCsDMxJzEzLjQiTiA3M8KwNTEnMjQuMSJF!5e0!3m2!1sen!2sin!4v1234567890"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3784.356899904741!2d73.9017116!3d18.4674861!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2eb09bc24676d%3A0x586549f184e65875!2sHigh%20Octane%20Amusement%20Limited!5e0!3m2!1sen!2sin!4v1776793064242!5m2!1sen!2sin"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

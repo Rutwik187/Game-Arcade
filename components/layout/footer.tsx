@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, Phone, Mail, Flame, Instagram, Facebook, Twitter } from "lucide-react";
+import Image from "next/image";
+import { MapPin, Phone, Mail, Instagram, Facebook, Linkedin } from "lucide-react";
 
 export function Footer() {
   return (
@@ -19,24 +20,31 @@ export function Footer() {
         {/* Brand */}
         <div className="space-y-4 md:col-span-1">
           <Link href="/" className="flex items-center gap-2 w-fit group">
-            <div className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform shadow-lg shadow-secondary/20">
-              <Flame className="w-5 h-5 text-white fill-white" />
-            </div>
-            <span className="font-display text-2xl text-white tracking-wide">
-              High Octane
-            </span>
+            <Image 
+              src="/logo.png" 
+              alt="High Octane" 
+              width={180} 
+              height={50} 
+              className="h-10 md:h-12 w-auto object-contain brightness-0 invert"
+            />
           </Link>
           <p className="font-body text-sm text-white/50 leading-relaxed pr-4">
-            Premium Arcade & Adventure booking platform. Go-Karting, Bowling, Paintball & VR Gaming in Raipur.
+            Premium Arcade & Adventure Booking Platform in Pune — Bowling, Go-Karting, Paintball, Amusement Rides, VR Gaming & More.
           </p>
           <div className="flex gap-3 pt-1">
-            {[Instagram, Facebook, Twitter].map((Icon, i) => (
+            {[
+              { Icon: Instagram, href: "https://www.instagram.com/highoctaneindia/" },
+              { Icon: Facebook, href: "https://www.facebook.com/HighOctaneIndia/" },
+              { Icon: Linkedin, href: "https://in.linkedin.com/company/high-octane-pune" },
+            ].map((item, i) => (
               <a
                 key={i}
-                href="#"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-8 h-8 rounded-lg bg-white/8 hover:bg-secondary/20 flex items-center justify-center text-white/50 hover:text-secondary transition-all"
               >
-                <Icon className="w-4 h-4" />
+                <item.Icon className="w-4 h-4" />
               </a>
             ))}
           </div>
@@ -47,12 +55,13 @@ export function Footer() {
           <h4 className="font-display text-sm tracking-widest text-white/40 uppercase">Activities</h4>
           <ul className="space-y-2.5">
             {[
-              { label: "Go-Karting", href: "/activities/pro-go-karting" },
-              { label: "Bowling", href: "/activities/cosmic-bowling" },
-              { label: "Paintball", href: "/activities/tactical-paintball" },
-              { label: "VR Gaming", href: "/activities/vr-multiplayer" },
+              { label: "Pro Go-Karting", href: "/activities/pro-go-karting" },
+              { label: "Cosmic Bowling", href: "/activities/cosmic-bowling" },
+              { label: "Tactical Paintball", href: "/activities/tactical-paintball" },
+              { label: "VR Multiplayer", href: "/activities/vr-multiplayer" },
+              { label: "Amusement Rides", href: "/activities/carnival" },
             ].map((item) => (
-              <li key={item.href}>
+              <li key={item.href + item.label}>
                 <Link
                   href={item.href}
                   className="text-white/60 hover:text-secondary transition-colors text-sm font-body flex items-center gap-1.5 group"
@@ -94,15 +103,18 @@ export function Footer() {
           <ul className="space-y-3.5">
             <li className="flex items-start gap-3 text-white/60 text-sm font-body">
               <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
-              <span>123 Racing Circuit Rd, Sector 4<br />Raipur, Chhattisgarh 492001</span>
+              <span>LG Floor, Clover Hills Plaza, NIBM - Undri Road,<br />Kondhwa, Pune 411048</span>
             </li>
             <li className="flex items-center gap-3 text-white/60 text-sm font-body">
               <Phone className="w-4 h-4 text-secondary shrink-0" />
-              <a href="tel:+919876543210" className="hover:text-secondary transition-colors">+91 98765 43210</a>
+              <div className="flex flex-col">
+                <a href="tel:+918600063778" className="hover:text-secondary transition-colors">+91 86000 63778</a>
+                <a href="tel:+919763939392" className="hover:text-secondary transition-colors">+91 97639 39392</a>
+              </div>
             </li>
             <li className="flex items-center gap-3 text-white/60 text-sm font-body">
               <Mail className="w-4 h-4 text-secondary shrink-0" />
-              <a href="mailto:contact@highoctane.in" className="hover:text-secondary transition-colors">contact@highoctane.in</a>
+              <a href="mailto:info@highoctane.in" className="hover:text-secondary transition-colors">info@highoctane.in</a>
             </li>
           </ul>
         </div>

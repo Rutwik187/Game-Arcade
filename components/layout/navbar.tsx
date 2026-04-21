@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Flame, Gift, ShoppingCart } from "lucide-react";
+import { Menu, LogOut, User as UserIcon, CalendarDays, Shield, Gift, ShoppingCart } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
@@ -65,12 +66,14 @@ export function Navbar() {
     >
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-        <div className="w-8 h-8 bg-secondary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm shadow-secondary/20">
-          <Flame className="w-5 h-5 text-white fill-white" />
-        </div>
-        <span className="font-display text-2xl text-foreground tracking-wide leading-none">
-          High Octane
-        </span>
+        <Image 
+          src="/logo.png" 
+          alt="High Octane" 
+          width={150} 
+          height={40} 
+          className="h-8 md:h-10 w-auto object-contain"
+          priority
+        />
       </Link>
 
       {/* Desktop Nav */}

@@ -35,7 +35,7 @@ const siteActivities = [
     price: "599",
     image: "/photos/paintball/paintball-1.png",
     href: "/activities/tactical-paintball",
-    desc: "The only indoor paintball arena.",
+    desc: "Squad Up. Step In. Own the Arena — Pune’s Only Indoor Paintball War Zone.",
     tag: "ADRENALINE RUSH",
     tagColor: "badge-accent", // Custom variant or logic here
     accentColor: "bg-warning/20",
@@ -93,7 +93,7 @@ export function ActivitiesSection() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <span className="badge-sport badge-action mb-3 inline-flex">
-              ⚡ Choose Your Thrill
+              ⚡ PICK YOUR ADRENALINE
             </span>
             <h2 className="font-display text-5xl md:text-6xl text-foreground tracking-wide font-bold">
               Our Activities
@@ -125,7 +125,7 @@ export function ActivitiesSection() {
           <motion.div key={i} variants={fadeUp}>
             <Link href={activity.href} className="block group h-full">
               <div className={`relative bg-white rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
-                
+
                 {/* Image */}
                 <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
                   <Image
@@ -137,12 +137,12 @@ export function ActivitiesSection() {
                   />
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                  
+
                   {/* Tag badge */}
                   <div className="absolute top-3 left-3">
                     <span className={`badge-sport ${activity.tagColor}`}>{activity.tag}</span>
                   </div>
-                  
+
                   {/* Price */}
                   <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
                     From ₹{activity.price}
@@ -157,7 +157,7 @@ export function ActivitiesSection() {
                   <p className="font-body text-sm text-muted-foreground mt-1.5 flex-1 line-clamp-2">
                     {activity.desc}
                   </p>
-                  
+
                   <div className={`flex items-center gap-1.5 mt-4 ${activity.textAccent} font-body text-sm font-bold`}>
                     <span>Book Now</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />

@@ -155,7 +155,7 @@ export function CombinedHeroSection() {
               customVariants={revealVariants}
               className="font-body text-white/60 text-lg sm:text-xl max-w-2xl leading-relaxed mb-12"
             >
-              The ultimate destination for adrenaline seekers. Pro-level Go-Karting, Bowling, Paintball & VR Gaming under one roof.
+              Premium Arcade & Adventure Booking Platform in Pune — Bowling, Go-Karting, Paintball, Amusement Rides, VR Gaming & More.
             </TimelineContent>
 
             {/* CTA Buttons */}
@@ -190,7 +190,7 @@ export function CombinedHeroSection() {
           <div className="flex items-center justify-between mb-10">
             <div>
               <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
-                ⚡ Choose Your Thrill
+                ⚡ PICK YOUR ADRENALINE
               </span>
               <h2 className="font-display text-4xl md:text-5xl font-black text-foreground tracking-tightest">
                 Our Activities

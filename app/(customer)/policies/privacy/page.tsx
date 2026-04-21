@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <p>You have the right to access, correct, or delete your personal data. Contact us at privacy@highoctane.in for any data-related requests.</p>
 
         <h2>7. Contact</h2>
-        <p>For privacy-related questions, reach us at privacy@highoctane.in or +91 98765 43210.</p>
+        <p>For privacy-related questions, reach us at info@highoctane.in or +91 86000 63778.</p>
 
         <p className="text-muted-foreground text-sm">Last updated: March 2026</p>
       </div>

@@ -201,8 +201,7 @@ export function ComboOffersSection({
                 Adventure <span className="text-secondary">combos</span>
               </h2>
               <p className="mt-2 max-w-xl font-body text-sm leading-relaxed text-muted-foreground">
-                One visit date for every bundle below. Sport names show what is included; package lines describe the ticket
-                type.
+                All-Out Action Starts Here. Experience High Octane Combos.
               </p>
             </div>
           </div>

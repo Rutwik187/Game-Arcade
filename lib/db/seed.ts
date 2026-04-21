@@ -39,7 +39,7 @@ async function main() {
       name: "Cosmic Bowling",
       slug: "cosmic-bowling",
       type: "bowling" as const,
-      description: "Neon lights, pumping music, and 16 professional lanes. The ultimate social experience.",
+      description: "Neon lights, pumping music, and 4 professional lanes. The ultimate social experience.",
       shortDesc: "Neon lights and strike-worthy fun.",
       image: "/photos/bowling/bowling-1.png",
       rules: "Bowling shoes provided\nMax 6 people per lane\nNo outside food",
@@ -47,7 +47,7 @@ async function main() {
       maxPlayers: 6,
       minAge: 5,
       durationMin: 60,
-      difficulty: "Easy",
+      difficulty: "",
       isActive: true,
       sortOrder: 2,
     },
@@ -58,7 +58,7 @@ async function main() {
       description: "Over 3 acres of immersive urban combat arenas. High-grade markers and protective gear.",
       shortDesc: "Adrenaline-pumping urban combat.",
       image: "/photos/paintball/paintball-1.png",
-      rules: "Safety mask must be on at all times\nNo firing at close range (< 10ft)\nListen to marshals",
+      rules: "Heads Up: Your paintball booking secures your entry into the arena; however, matches are scheduled on arrival. During busy hours, a short waiting time may apply. Each game requires a minimum of 2 players and allows a maximum of 10 players at a time.",
       minPlayers: 4,
       maxPlayers: 20,
       minAge: 12,
@@ -95,7 +95,7 @@ async function main() {
       maxPlayers: 20,
       minAge: 3,
       durationMin: 60,
-      difficulty: "Easy",
+      difficulty: "",
       isActive: true,
       sortOrder: 5,
     }
@@ -180,60 +180,60 @@ async function main() {
     bundleSpec: string
     sortOrder: number
   }> = [
-    {
-      name: "Combo 1 — Bowling + Paintball (50 shots)",
-      description: "Bowling session plus 50-shot paintball package, per person.",
-      originalPrice: String(bowlingPrice + paintPrice),
-      discountedPrice: "900",
-      discountPercent: pct(bowlingPrice + paintPrice, 900),
-      activitiesIncluded: JSON.stringify(["cosmic-bowling", "tactical-paintball"]),
-      bundleSpec: JSON.stringify([
-        { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
-        { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
-      ] satisfies ComboBundleLine[]),
-      sortOrder: 1,
-    },
-    {
-      name: "Combo 2 — Bowling + Go-Kart (10 laps)",
-      description: "Bowling session plus 10 laps go-karting, per person.",
-      originalPrice: String(bowlingPrice + kartPrice),
-      discountedPrice: "850",
-      discountPercent: pct(bowlingPrice + kartPrice, 850),
-      activitiesIncluded: JSON.stringify(["cosmic-bowling", "pro-go-karting"]),
-      bundleSpec: JSON.stringify([
-        { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
-        { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
-      ] satisfies ComboBundleLine[]),
-      sortOrder: 2,
-    },
-    {
-      name: "Combo 3 — Bowling + Paintball + Go-Kart",
-      description: "Bowling, 50-shot paintball, and 10 laps go-karting, per person.",
-      originalPrice: String(bowlingPrice + paintPrice + kartPrice),
-      discountedPrice: "1400",
-      discountPercent: pct(bowlingPrice + paintPrice + kartPrice, 1400),
-      activitiesIncluded: JSON.stringify(["cosmic-bowling", "tactical-paintball", "pro-go-karting"]),
-      bundleSpec: JSON.stringify([
-        { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
-        { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
-        { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
-      ] satisfies ComboBundleLine[]),
-      sortOrder: 3,
-    },
-    {
-      name: "Combo 4 — Paintball (50) + Go-Kart (10 laps)",
-      description: "50-shot paintball package plus 10 laps go-karting, per person.",
-      originalPrice: String(paintPrice + kartPrice),
-      discountedPrice: "1100",
-      discountPercent: pct(paintPrice + kartPrice, 1100),
-      activitiesIncluded: JSON.stringify(["tactical-paintball", "pro-go-karting"]),
-      bundleSpec: JSON.stringify([
-        { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
-        { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
-      ] satisfies ComboBundleLine[]),
-      sortOrder: 4,
-    },
-  ]
+      {
+        name: "Combo 1 — Bowling + Paintball (50 shots)",
+        description: "Bowling session plus 50-shot paintball package, per person.",
+        originalPrice: String(bowlingPrice + paintPrice),
+        discountedPrice: "900",
+        discountPercent: pct(bowlingPrice + paintPrice, 900),
+        activitiesIncluded: JSON.stringify(["cosmic-bowling", "tactical-paintball"]),
+        bundleSpec: JSON.stringify([
+          { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
+          { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
+        ] satisfies ComboBundleLine[]),
+        sortOrder: 1,
+      },
+      {
+        name: "Combo 2 — Bowling + Go-Kart (10 laps)",
+        description: "Bowling session plus 10 laps go-karting, per person.",
+        originalPrice: String(bowlingPrice + kartPrice),
+        discountedPrice: "850",
+        discountPercent: pct(bowlingPrice + kartPrice, 850),
+        activitiesIncluded: JSON.stringify(["cosmic-bowling", "pro-go-karting"]),
+        bundleSpec: JSON.stringify([
+          { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
+          { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
+        ] satisfies ComboBundleLine[]),
+        sortOrder: 2,
+      },
+      {
+        name: "Combo 3 — Bowling + Paintball + Go-Kart",
+        description: "Bowling, 50-shot paintball, and 10 laps go-karting, per person.",
+        originalPrice: String(bowlingPrice + paintPrice + kartPrice),
+        discountedPrice: "1400",
+        discountPercent: pct(bowlingPrice + paintPrice + kartPrice, 1400),
+        activitiesIncluded: JSON.stringify(["cosmic-bowling", "tactical-paintball", "pro-go-karting"]),
+        bundleSpec: JSON.stringify([
+          { activitySlug: "cosmic-bowling", pricingOptionId: bowlingStd },
+          { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
+          { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
+        ] satisfies ComboBundleLine[]),
+        sortOrder: 3,
+      },
+      {
+        name: "Combo 4 — Paintball (50) + Go-Kart (10 laps)",
+        description: "50-shot paintball package plus 10 laps go-karting, per person.",
+        originalPrice: String(paintPrice + kartPrice),
+        discountedPrice: "1100",
+        discountPercent: pct(paintPrice + kartPrice, 1100),
+        activitiesIncluded: JSON.stringify(["tactical-paintball", "pro-go-karting"]),
+        bundleSpec: JSON.stringify([
+          { activitySlug: "tactical-paintball", pricingOptionId: paint50 },
+          { activitySlug: "pro-go-karting", pricingOptionId: kart10 },
+        ] satisfies ComboBundleLine[]),
+        sortOrder: 4,
+      },
+    ]
 
   await db.insert(schema.combos).values(comboRows)
 

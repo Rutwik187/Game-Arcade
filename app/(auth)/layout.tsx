@@ -1,4 +1,5 @@
 import React from "react"
+import Image from "next/image"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,10 +9,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[120px]" />
       
       <div className="w-full max-w-md z-10">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-black tracking-tighter text-foreground mb-2 italic">
-            HIGH <span className="text-secondary">OCTANE</span>
-          </h1>
+        <div className="text-center mb-8 flex flex-col items-center">
+          <Image 
+            src="/logo.png" 
+            alt="High Octane" 
+            width={240} 
+            height={60} 
+            className="h-16 w-auto object-contain mb-4"
+            priority
+          />
           <p className="text-foreground-muted text-sm uppercase tracking-widest font-bold">
             Adventure Park & Racing
           </p>

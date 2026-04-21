@@ -83,7 +83,7 @@ export default function ActivitiesPage() {
           >
             <span className="badge-sport badge-blue w-fit shadow-sm shadow-secondary/10">⚡ All Experiences</span>
             <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
-              CHOOSE YOUR <span className="text-secondary">THRILL</span>
+              PICK YOUR <span className="text-secondary">ADRENALINE</span>
             </h1>
             <p className="font-body text-muted-foreground max-w-2xl text-lg mt-2">
               From high-speed tracks to strategic combat, explore all the heart-pumping activities waiting for you at High Octane.

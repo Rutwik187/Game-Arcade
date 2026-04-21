@@ -542,7 +542,7 @@ export default function CheckoutPage() {
                   <Input
                     value={cart.guest.phone}
                     onChange={(e) => handleGuestChange("phone", e.target.value)}
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 86000 63778"
                     className="h-14 transition-all"
                   />
                 </div>

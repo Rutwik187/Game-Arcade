@@ -18,6 +18,10 @@ import { useActivity } from "@/lib/hooks/use-activities";
  * Only the fields you specify are overridden —
  * everything else falls through from the API.
  * ───────────────────────────────────────────── */
+
+const UNIVERSAL_RULES =
+  "Online booking secures your spot at the venue but does not guarantee a fixed time slot for activities. All games operate on a first-come, first-served basis, and waiting time may apply.";
+
 interface SlugOverride {
   /** Override the display name shown in the UI */
   displayName?: string;
@@ -35,6 +39,8 @@ interface SlugOverride {
   hideCapacity?: boolean;
   /** Pricing labels (lowercased) to filter out */
   excludePricingLabels?: string[];
+  /** Hide the Difficulty Level badge */
+  hideDifficulty?: boolean;
 }
 
 const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
@@ -50,18 +56,19 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     rules: "T&C apply.",
     hideAge: true,
     hideDuration: true,
+    hideDifficulty: true,
     excludePricingLabels: ["standard admission"],
   },
   "tactical-paintball": {
     description: "The only indoor paintball arena.",
-    rules: "Minimum 2 players and maximum 10 players.",
+    rules: "Heads Up: Your paintball booking secures your entry into the arena; however, matches are scheduled on arrival. During busy hours, a short waiting time may apply. Each game requires a minimum of 2 players and allows a maximum of 10 players at a time.",
     hideAge: true,
     hideDuration: true,
     hideCapacity: true,
     excludePricingLabels: ["25-shot", "25 shot"],
   },
   "vr-multiplayer": {
-    hideDuration:true,
+    hideDuration: true,
     hideAge: true,
     displayName: "FEC Area",
     description:
@@ -72,6 +79,7 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     rules: "Children must be accompanied by adults. Follow ride height requirements.",
     hideAge: true,
     hideDuration: true,
+    hideDifficulty: true,
   },
 };
 
@@ -109,6 +117,7 @@ function applyOverrides(act: any) {
     showAge: !config.hideAge,
     showDuration: !config.hideDuration,
     showCapacity: !config.hideCapacity,
+    showDifficulty: !config.hideDifficulty,
   };
 }
 
@@ -148,9 +157,11 @@ export default function ActivityPage() {
           <div className="space-y-10">
             {/* Title & Stats */}
             <div>
-              <div className="bg-secondary/10 px-4 py-2 rounded-lg font-stat font-bold text-sm text-secondary inline-flex items-center gap-2 mb-4">
-                <Flame className="w-4 h-4 text-secondary" /> {activity.difficulty} Level
-              </div>
+              {display.showDifficulty && activity.difficulty && (
+                <div className="bg-secondary/10 px-4 py-2 rounded-lg font-stat font-bold text-sm text-secondary inline-flex items-center gap-2 mb-4">
+                  <Flame className="w-4 h-4 text-secondary" /> {activity.difficulty} Level
+                </div>
+              )}
               <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
                 {display.name}
               </h1>
@@ -258,6 +269,14 @@ export default function ActivityPage() {
                   </AccordionTrigger>
                   <AccordionContent className="font-body text-foreground-muted whitespace-pre-wrap pb-4 leading-relaxed">
                     {display.rules}
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="terms" className="border-b border-border/40 px-4">
+                  <AccordionTrigger className="font-display text-lg uppercase tracking-widest text-foreground hover:text-secondary hover:no-underline py-4">
+                    Terms & Conditions
+                  </AccordionTrigger>
+                  <AccordionContent className="font-body text-foreground-muted whitespace-pre-wrap pb-4 leading-relaxed">
+                    {UNIVERSAL_RULES}
                   </AccordionContent>
                 </AccordionItem>
                 {display.showCapacity && (
