@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 
 export default function CustomerLayout({
   children,
@@ -11,6 +12,7 @@ export default function CustomerLayout({
       <Navbar />
       <main className="flex-1 pt-[72px] md:pt-[72px]">{children}</main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 }

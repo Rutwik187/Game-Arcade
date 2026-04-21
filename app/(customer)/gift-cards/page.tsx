@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Gift, Loader2, CheckCircle2, Copy, Sparkles, CreditCard, ChevronRight, Info, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import { toast } from "sonner";
 import Script from "next/script";
@@ -219,26 +220,26 @@ export default function GiftCardsPage() {
   const presetWithHighestPay = configs.length > 0 ? configs[configs.length - 1] : null;
 
   return (
-    <div className="min-h-screen bg-background relative py-20 px-6 overflow-hidden">
+    <div className="min-h-screen bg-background relative pt-6 md:pt-12 pb-16 md:pb-20 px-4 sm:px-6 overflow-hidden">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
       {/* Background aesthetics */}
       <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-secondary/5 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-secondary/5 rounded-full blur-[150px] mix-blend-screen pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
         {/* Left Col - 3D Card Preview */}
-        <div className="flex flex-col items-center gap-12">
+        <div className="flex flex-col items-center gap-8 lg:gap-12">
           <div
-            className="perspective-1000 flex justify-center items-center h-[350px] w-full"
+            className="perspective-1000 flex justify-center items-center h-[260px] sm:h-[350px] w-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
           >
             <motion.div
               style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
               className={cn(
-                "w-full max-w-sm aspect-[1.58/1] rounded-2xl shadow-2xl relative p-8 flex flex-col justify-between overflow-hidden border border-white/10 transition-colors duration-500 bg-gradient-to-br",
+                "w-full max-w-[20rem] sm:max-w-sm aspect-[1.58/1] rounded-2xl shadow-2xl relative p-5 sm:p-8 flex flex-col justify-between overflow-hidden border border-white/10 transition-colors duration-500 bg-gradient-to-br",
                 currentPreset.gradient
               )}
             >
@@ -247,20 +248,24 @@ export default function GiftCardsPage() {
               <div className="absolute bottom-0 left-0 w-32 h-full bg-black/20 -skew-x-12 -translate-x-16 blur-xl" />
 
               <div className="flex justify-between items-start relative z-10" style={{ transform: "translateZ(30px)" }}>
-                <div className="flex flex-col">
-                  <span className="font-display text-2xl font-black text-white uppercase tracking-tight leading-none">
-                    High Octane
-                  </span>
-                  <p className="font-display text-[10px] uppercase tracking-[0.2em] text-white/70 font-bold mt-1">
+                <div className="flex flex-col gap-1">
+                  <Image
+                    src="/logo.png"
+                    alt="High Octane"
+                    width={160}
+                    height={32}
+                    className="h-7 w-auto brightness-0 invert drop-shadow-md"
+                  />
+                  <p className="font-display text-[10px] uppercase tracking-[0.2em] text-white/70 font-bold">
                     {currentPreset.label} Gift Pass
                   </p>
                 </div>
-                <Gift className="w-8 h-8 text-white/90 drop-shadow-md" />
+                <Gift className="w-7 h-7 text-white/80 drop-shadow-md" />
               </div>
 
               <div className="relative z-10 mt-6" style={{ transform: "translateZ(50px)" }}>
                 <div className="flex items-center gap-3">
-                  <h2 className="font-stat text-5xl font-black text-white drop-shadow-xl tracking-tighter">
+                  <h2 className="font-stat text-3xl sm:text-5xl font-black text-white drop-shadow-xl tracking-tighter">
                     ₹{totalBalance.toLocaleString("en-IN")}
                   </h2>
                   {bonusAmount > 0 && (
@@ -283,17 +288,12 @@ export default function GiftCardsPage() {
                     {isGifting ? (form.recipientPhone || "Phone Number") : (form.purchasedByPhone || "Phone Number")}
                   </span>
                 </div>
-                <div className="flex flex-col items-end text-right">
-                  <span className="font-mono text-[8px] text-white/70 tracking-[0.2em]">VALID FOR 1 YEAR</span>
-                  <div className="w-12 h-8 mt-2 bg-gradient-to-br from-white/40 to-white/10 rounded-md backdrop-blur-md border border-white/20 shadow-inner flex items-center justify-center">
-                    <div className="w-8 h-4 bg-white/20 rounded-sm" />
-                  </div>
-                </div>
+                <span className="font-mono text-[8px] text-white/60 tracking-[0.2em] bg-white/10 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">VALID 1 YEAR</span>
               </div>
             </motion.div>
           </div>
 
-          <div className="flex flex-col gap-4 w-full max-w-sm">
+          <div className="flex flex-col gap-4 w-full max-w-[20rem] sm:max-w-sm">
             <Label className="font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold text-center mb-2">Select Your Pass Tier</Label>
             <div className="grid grid-cols-2 gap-4">
               {configs.map((p: any) => (
@@ -327,16 +327,16 @@ export default function GiftCardsPage() {
         </div>
 
         {/* Right Col - Form */}
-        <div className="space-y-10">
+        <div className="space-y-8">
           <div>
 
-            <h1 className="font-display font-black text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-[0.9]">
+            <h1 className="font-display font-black text-3xl sm:text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-[0.9]">
               Speed, Play<br />& <span className="text-secondary">Recharge</span>
             </h1>
 
           </div>
 
-          <div className="space-y-6 max-w-md">
+          <div className="space-y-6 w-full max-w-md">
             <div className="bg-white border border-secondary/10 rounded-2xl p-6 relative overflow-hidden group shadow-md shadow-secondary/5">
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-secondary/30 to-transparent" />
               <h3 className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground-muted font-black mb-4">Order Summary</h3>
@@ -446,8 +446,8 @@ export default function GiftCardsPage() {
 
 
       {/* Terms & Conditions Section */}
-      <div className="max-w-6xl mx-auto w-full mt-32 relative z-10">
-        <div className="bg-background-secondary border border-border/10  p-8 md:p-12">
+      <div className="max-w-6xl mx-auto w-full mt-16 md:mt-32 relative z-10">
+        <div className="bg-background-secondary border border-border/10 p-5 sm:p-8 md:p-12">
           <div className="flex items-center gap-4 mb-8">
             <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-secondary" />

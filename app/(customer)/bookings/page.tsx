@@ -26,10 +26,10 @@ export default function UserBookingsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 space-y-12">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-8 md:space-y-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <h1 className="font-display text-4xl font-black uppercase tracking-tight text-foreground">My Bookings</h1>
+          <h1 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">My Bookings</h1>
           <p className="font-body text-muted-foreground mt-2">Manage your upcoming sessions and view past experiences.</p>
         </div>
         <Button asChild className="bg-secondary hover:bg-secondary/90 text-white font-display tracking-widest text-[11px] h-12 px-8 rounded-xl shadow-lg shadow-secondary/20 transition-all hover:-translate-y-0.5">

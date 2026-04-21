@@ -90,10 +90,10 @@ function ContactForm() {
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
-      <div className="bg-background-secondary border-b border-border/10 pt-20 pb-12 px-6">
+      <div className="bg-background-secondary border-b border-border/10 pt-8 md:pt-12 pb-10 md:pb-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="font-display font-black text-5xl md:text-7xl uppercase text-foreground">
+            <h1 className="font-display font-black text-3xl sm:text-5xl md:text-7xl uppercase text-foreground">
               Get In <span className="text-primary">Touch</span>
             </h1>
             <p className="font-body text-muted-foreground mt-2 max-w-2xl text-lg">
@@ -103,8 +103,8 @@ function ContactForm() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 md:mt-12 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Left - Contact Info & Map */}
           <div className="space-y-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

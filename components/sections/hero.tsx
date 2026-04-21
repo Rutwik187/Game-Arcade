@@ -107,7 +107,7 @@ export function CombinedHeroSection() {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1000px] h-[200px] bg-[#070B14] blur-[60px] rounded-full pointer-events-none" />
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-screen-xl mx-auto px-6 w-full pt-32 pb-12 flex flex-col items-center text-center">
+        <div className="relative z-10 max-w-screen-xl mx-auto px-4 sm:px-6 w-full pt-24 sm:pt-32 pb-12 flex flex-col items-center text-center">
           <div className="max-w-4xl flex flex-col items-center">
             <TimelineContent
               as="a"
@@ -135,7 +135,7 @@ export function CombinedHeroSection() {
               animationNum={2}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="font-display text-6xl sm:text-7xl lg:text-8xl xl:text-[8rem] font-black leading-[1] tracking-tighter text-white mb-8 drop-shadow-2xl"
+              className="font-display text-4xl sm:text-6xl lg:text-8xl xl:text-[8rem] font-black leading-[1] tracking-tighter text-white mb-6 sm:mb-8 drop-shadow-2xl"
             >
               Experience the
               <br />
@@ -153,7 +153,7 @@ export function CombinedHeroSection() {
               animationNum={3}
               timelineRef={timelineRef}
               customVariants={revealVariants}
-              className="font-body text-white/60 text-lg sm:text-xl max-w-2xl leading-relaxed mb-12"
+              className="font-body text-white/60 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed mb-8 sm:mb-12"
             >
               Premium Arcade & Adventure Booking Platform in Pune — Bowling, Go-Karting, Paintball, Amusement Rides, VR Gaming & More.
             </TimelineContent>
@@ -166,13 +166,13 @@ export function CombinedHeroSection() {
               customVariants={revealVariants}
               className="flex flex-wrap items-center justify-center gap-5"
             >
-              <Button asChild size="lg" className="h-16 px-12 text-lg font-bold">
+              <Button asChild size="lg" className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold w-full sm:w-auto">
                 <Link href="/activities" className="flex items-center gap-2.5">
                   Book Now
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="h-16 px-12 text-lg">
+              <Button asChild variant="outline" size="lg" className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg w-full sm:w-auto">
                 <Link href="/contact" className="flex items-center gap-2.5">
                   <Phone className="w-5 h-5 fill-current" />
                   Contact Us
@@ -185,7 +185,7 @@ export function CombinedHeroSection() {
 
       {/* ── ACTIVITY CARDS STRIP ── */}
       <section className="relative bg-background py-20 -mt-1">
-        <div className="max-w-screen-xl mx-auto px-6 relative z-10">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 relative z-10">
           {/* Section Label */}
           <div className="flex items-center justify-between mb-10">
             <div>
@@ -206,7 +206,7 @@ export function CombinedHeroSection() {
           </div>
 
           {/* Activity Grid */}
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 grid-cols-1 gap-8">
+          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 grid-cols-1 gap-4 sm:gap-8">
             {siteActivities.map((activity, index) => {
               const isCombo = activity.id === "combo";
               return (

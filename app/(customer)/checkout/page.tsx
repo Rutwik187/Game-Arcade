@@ -308,18 +308,18 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background relative pt-24 pb-20">
+    <div className="min-h-screen bg-background relative pt-8 md:pt-16 pb-16 md:pb-20">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
-      <div className="max-w-7xl mx-auto px-6">
-        <header className="mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <header className="mb-8 md:mb-12">
           <Link href="/activities" className="inline-flex items-center text-xs font-bold font-body text-muted-foreground hover:text-secondary uppercase tracking-widest transition-colors mb-4 group">
             <ArrowLeft className="w-3.5 h-3.5 mr-2 group-hover:-translate-x-1 transition-transform" />
             Continue Browsing
           </Link>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <h1 className="font-display font-black text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-none">
+              <h1 className="font-display font-black text-3xl sm:text-5xl md:text-7xl uppercase tracking-tighter text-foreground leading-none">
                 CHECK<span className="text-secondary">OUT</span>
               </h1>
               <p className="font-body text-muted-foreground mt-3 max-w-md text-base">
@@ -329,7 +329,7 @@ export default function CheckoutPage() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Cart & Guest Details */}
           <div className="lg:col-span-8 space-y-12">
             {/* Cart / combo review */}
@@ -497,7 +497,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Guest Details Form */}
-            <section className="bg-card text-card-foreground border rounded-xl p-8 md:p-12">
+            <section className="bg-card text-card-foreground border rounded-xl p-5 sm:p-8 md:p-12">
               <div className="flex items-center gap-4 mb-10">
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <User className="w-6 h-6 text-primary" />

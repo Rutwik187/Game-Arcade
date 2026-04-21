@@ -16,7 +16,7 @@ export function Footer() {
         style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 relative z-10">
         {/* Brand */}
         <div className="space-y-4 md:col-span-1">
           <Link href="/" className="flex items-center gap-2 w-fit group">
@@ -121,12 +121,12 @@ export function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-white/8 py-5 px-6 relative z-10">
+      <div className="border-t border-white/8 py-5 px-4 sm:px-6 relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
           <p className="text-xs font-body text-white/30">
             © {new Date().getFullYear()} High Octane. All rights reserved.
           </p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap justify-center md:justify-end gap-3 sm:gap-5">
             <Link href="/policies/privacy" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Privacy Policy</Link>
             <Link href="/policies/terms" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Terms & Conditions</Link>
             <Link href="/policies/cancellation" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Cancellation</Link>

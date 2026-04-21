@@ -168,11 +168,22 @@ export function Navbar() {
       </nav>
 
       {/* Mobile Nav */}
-      <div className="md:hidden">
+      <div className="md:hidden flex items-center gap-1">
+        {/* Mobile Cart Icon */}
+        <Link href="/checkout" className="relative group">
+          <div className="w-9 h-9 flex items-center justify-center">
+            <ShoppingCart className="w-5 h-5 text-foreground/70" />
+            {cartCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 min-w-[1rem] text-[9px] font-black bg-primary text-white rounded-full flex items-center justify-center leading-none">
+                {cartCount > 9 ? "9+" : cartCount}
+              </span>
+            )}
+          </div>
+        </Link>
         {mounted ? (
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-foreground">
+            <Button variant="ghost" size="icon" className="text-foreground relative">
                 <Menu className="w-6 h-6" />
                 <span className="sr-only">Toggle Menu</span>
               </Button>

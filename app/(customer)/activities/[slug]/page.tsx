@@ -150,8 +150,8 @@ export default function ActivityPage() {
 
   return (
     <div className="min-h-screen bg-background relative pb-24">
-      <div className="max-w-7xl mx-auto px-6 w-full pt-32 z-20 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-10 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full pt-8 md:pt-16 z-20 relative">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 lg:gap-10 items-start">
 
           {/* ── LEFT COLUMN ── */}
           <div className="space-y-10">
@@ -162,7 +162,7 @@ export default function ActivityPage() {
                   <Flame className="w-4 h-4 text-secondary" /> {activity.difficulty} Level
                 </div>
               )}
-              <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
+              <h1 className="font-display text-3xl sm:text-5xl md:text-7xl text-foreground tracking-wide uppercase">
                 {display.name}
               </h1>
 
@@ -194,8 +194,8 @@ export default function ActivityPage() {
             </div>
 
             {/* Gallery */}
-            <div className="flex justify-center md:block">
-              <div className="w-full flex-shrink-0 md:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-lg overflow-hidden relative border shadow-sm bg-muted">
+            <div className="flex justify-center lg:block">
+              <div className="w-full flex-shrink-0 lg:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-lg overflow-hidden relative border shadow-sm bg-muted">
                 {activity.image ? (
                   <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover object-top" />
                 ) : (
@@ -214,7 +214,7 @@ export default function ActivityPage() {
             {/* Pricing Table */}
             {display.pricing.length > 0 && (
               <div className="space-y-4">
-                <h3 className="font-display text-3xl uppercase flex items-center gap-2 text-foreground">
+                <h3 className="font-display text-xl sm:text-3xl uppercase flex items-center gap-2 text-foreground">
                   <FileText className="w-6 h-6 text-secondary" />
                   PRICING LAYOUT
                 </h3>
@@ -258,8 +258,8 @@ export default function ActivityPage() {
 
             {/* Rules Accordion */}
             <div className="space-y-4">
-              <h3 className="font-display text-3xl uppercase flex items-center gap-2 text-foreground">
-                <AlertCircle className="w-6 h-6 text-secondary" />
+              <h3 className="font-display text-xl sm:text-3xl uppercase flex items-center gap-2 text-foreground">
+                <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-secondary" />
                 RULES & REQUIREMENTS
               </h3>
               <Accordion type="single" collapsible className="w-full border rounded-lg bg-card p-2">
@@ -311,7 +311,7 @@ export default function ActivityPage() {
 
         </div>
 
-        <div className="mt-14 border-t border-border/60 pt-14 lg:mt-16 lg:pt-16">
+        <div className="mt-10 border-t border-border/60 pt-10 lg:mt-16 lg:pt-16">
           <ComboOffersSection filterActivitySlug={activity.slug} showIntro={false} surface="panel" />
         </div>
       </div>

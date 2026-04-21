@@ -32,11 +32,11 @@ export default function BlogIndexPage() {
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
-      <div className="bg-background-secondary border-b border-border/10 pt-20 pb-12 px-6">
+      <div className="bg-background-secondary border-b border-border/10 pt-8 md:pt-12 pb-10 md:pb-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col md:flex-row justify-between items-end gap-6">
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-              <h1 className="font-display font-black text-5xl md:text-7xl uppercase text-foreground">
+              <h1 className="font-display font-black text-3xl sm:text-5xl md:text-7xl uppercase text-foreground">
                 The <span className="text-secondary">Paddock</span>
               </h1>
               <p className="font-body text-muted-foreground mt-2 max-w-xl text-lg">
@@ -51,7 +51,7 @@ export default function BlogIndexPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 md:mt-12 w-full">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />

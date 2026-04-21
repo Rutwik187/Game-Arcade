@@ -25,19 +25,19 @@ export function EventsPromo() {
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-secondary/5 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 text-left">
           <div className="w-full space-y-3 mx-0">
             <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
               ⚡ Premium Bookings
             </span>
-            <h2 className="font-display text-5xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tightest leading-[1.1]">
+            <h2 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tightest leading-[1.1]">
               Host Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/40">Big Event</span>
             </h2>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
           {EVENT_TYPES.map((event, idx) => (
             <motion.div
               key={event.title}
@@ -45,7 +45,7 @@ export function EventsPromo() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "100px" }}
             transition={{ delay: idx * 0.1, duration: 0.5 }}
-              className="relative group h-[400px] overflow-hidden border border-border/10 bg-background-secondary/50 backdrop-blur-sm"
+              className="relative group h-[280px] sm:h-[350px] md:h-[400px] overflow-hidden border border-border/10 bg-background-secondary/50 backdrop-blur-sm"
             >
 
               {/* Image with overlay */}
@@ -62,7 +62,7 @@ export function EventsPromo() {
               {/* Content Containers */}
               <div className="absolute inset-0 z-10 p-8 flex flex-col items-start justify-end text-left">
                 <div className="space-y-6">
-                  <h3 className="font-display text-5xl md:text-6xl font-black text-white uppercase tracking-tightest drop-shadow-2xl">
+                  <h3 className="font-display text-3xl sm:text-5xl md:text-6xl font-black text-white uppercase tracking-tightest drop-shadow-2xl">
                     {event.title}
                   </h3>
                   

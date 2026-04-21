@@ -59,13 +59,13 @@ function ConfirmationContent() {
   const displayId = orderId || id || "";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-hero py-12 px-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-hero py-8 sm:py-12 px-4 sm:px-6">
       <div className="max-w-2xl w-full">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="bg-background-secondary border border-border/10 rounded-2xl p-8 md:p-12 shadow-2xl flex flex-col items-center text-center relative overflow-hidden"
+          className="bg-background-secondary border border-border/10 rounded-2xl p-5 sm:p-8 md:p-12 shadow-2xl flex flex-col items-center text-center relative overflow-hidden"
         >
           {/* Success Animation */}
           <motion.div
@@ -78,7 +78,7 @@ function ConfirmationContent() {
             <CheckCircle2 className="text-success w-24 h-24 relative z-10 bg-background-secondary rounded-full" />
           </motion.div>
 
-          <h1 className="font-display font-black text-4xl uppercase text-foreground">You're All Set!</h1>
+          <h1 className="font-display font-black text-2xl sm:text-4xl uppercase text-foreground">You're All Set!</h1>
           <p className="font-body text-muted-foreground mt-2 max-w-sm mx-auto">
             Check your inbox — your passes are waiting. See you on the track.
           </p>

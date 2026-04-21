@@ -10,11 +10,11 @@ export default function ActivityCombosPage() {
     <div className="min-h-screen bg-background pb-24 ">
      
 
-      <div className="mx-auto max-w-5xl px-6 pt-10 md:pt-12">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 md:pt-12">
         <ComboOffersSection surface="plain" showIntro />
 
         {/* Disclaimer Section */}
-        <div className="mt-16 rounded-none border border-border/60 bg-muted/20 p-6 md:p-8">
+        <div className="mt-12 md:mt-16 rounded-none border border-border/60 bg-muted/20 p-4 sm:p-6 md:p-8">
           <p className="font-display text-sm font-black uppercase tracking-widest text-foreground/80 mb-3">
             Disclaimer
           </p>

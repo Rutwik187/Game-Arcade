@@ -68,7 +68,7 @@ export default function ActivitiesPage() {
   return (
     <div className="min-h-screen bg-background relative pb-24">
       {/* Header */}
-      <div className="bg-background-secondary border-b border-secondary/10 pt-28 pb-16 px-6 relative overflow-hidden">
+      <div className="bg-background-secondary border-b border-secondary/10 pt-8 md:pt-12 pb-10 md:pb-14 px-4 sm:px-6 relative overflow-hidden">
         <div
           className="absolute top-0 right-0 w-1/3 h-full bg-secondary/10 pointer-events-none"
           style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
@@ -82,7 +82,7 @@ export default function ActivitiesPage() {
             className="flex flex-col gap-4"
           >
             <span className="badge-sport badge-blue w-fit shadow-sm shadow-secondary/10">⚡ All Experiences</span>
-            <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wide uppercase">
+            <h1 className="font-display text-3xl sm:text-5xl md:text-7xl text-foreground tracking-wide uppercase">
               PICK YOUR <span className="text-secondary">ADRENALINE</span>
             </h1>
             <p className="font-body text-muted-foreground max-w-2xl text-lg mt-2">
@@ -93,30 +93,30 @@ export default function ActivitiesPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 mt-12 w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 md:mt-12 w-full">
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-10 h-14 p-1 rounded-none w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
+          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-6 md:mb-10 h-11 md:h-14 p-1 rounded-none w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
             <TabsTrigger
               value="all"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 rounded-none h-full"
             >
               All Activities
             </TabsTrigger>
             <TabsTrigger
               value="racing"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 rounded-none h-full"
             >
               Racing
             </TabsTrigger>
             <TabsTrigger
               value="combat"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 rounded-none h-full"
             >
               Combat
             </TabsTrigger>
             <TabsTrigger
               value="family"
-              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-sm md:text-base px-6 md:px-8 rounded-none h-full"
+              className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 rounded-none h-full"
             >
               Family
             </TabsTrigger>
@@ -127,7 +127,7 @@ export default function ActivitiesPage() {
               variants={container}
               initial="hidden"
               animate="show"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
             >
               {activitiesData.map((activity) => (
                 <motion.div key={activity.id} variants={fadeUp}>
