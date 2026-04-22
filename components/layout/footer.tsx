@@ -16,9 +16,9 @@ export function Footer() {
         style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 relative z-10">
         {/* Brand */}
-        <div className="space-y-4 md:col-span-1">
+        <div className="space-y-4 lg:col-span-1">
           <Link href="/" className="flex items-center gap-2 w-fit group">
             <Image 
               src="/logo.png" 
@@ -82,7 +82,29 @@ export function Footer() {
               { label: "About Us", href: "/about" },
               { label: "Blog", href: "/blog" },
               { label: "Gift Cards", href: "/gift-cards" },
-              { label: "Contact", href: "/contact" },
+              { label: "Contact Us", href: "/contact" },
+            ].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-white/60 hover:text-secondary transition-colors text-sm font-body flex items-center gap-1.5 group"
+                >
+                  <span className="w-1 h-1 rounded-full bg-white/20 group-hover:bg-secondary transition-colors" />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Policies */}
+        <div className="space-y-4">
+          <h4 className="font-display text-sm tracking-widest text-white/40 uppercase">Policies</h4>
+          <ul className="space-y-2.5">
+            {[
+              { label: "Privacy Policy", href: "/policies/privacy" },
+              { label: "Terms & Conditions", href: "/policies/terms" },
+              { label: "Refund Policy", href: "/policies/cancellation" },
             ].map((item) => (
               <li key={item.href}>
                 <Link
@@ -124,12 +146,12 @@ export function Footer() {
       <div className="border-t border-white/8 py-5 px-4 sm:px-6 relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
           <p className="text-xs font-body text-white/30">
-            © {new Date().getFullYear()} High Octane. All rights reserved.
+            © {new Date().getFullYear()} High Octane Amusement Limited. All rights reserved.
           </p>
           <div className="flex flex-wrap justify-center md:justify-end gap-3 sm:gap-5">
             <Link href="/policies/privacy" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Privacy Policy</Link>
             <Link href="/policies/terms" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Terms & Conditions</Link>
-            <Link href="/policies/cancellation" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Cancellation</Link>
+            <Link href="/policies/cancellation" className="text-xs font-body text-white/30 hover:text-secondary transition-colors">Cancellation & Refund Policy</Link>
           </div>
         </div>
       </div>
