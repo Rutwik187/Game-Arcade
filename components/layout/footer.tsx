@@ -59,7 +59,7 @@ export function Footer() {
               { label: "Cosmic Bowling", href: "/activities/cosmic-bowling" },
               { label: "Tactical Paintball", href: "/activities/tactical-paintball" },
               { label: "VR Multiplayer", href: "/activities/vr-multiplayer" },
-              { label: "Amusement Rides", href: "/activities/carnival" },
+              { label: "Happy Hippo Carnival", href: "/activities/carnival" },
             ].map((item) => (
               <li key={item.href + item.label}>
                 <Link

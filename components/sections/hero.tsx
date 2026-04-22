@@ -43,7 +43,7 @@ export const siteActivities = [
   },
   {
     id: "carnival",
-    name: "Carnival",
+    name: "Happy Hippo Carnival",
     url: "/activities/carnival",
     des: "Fun-filled carnival rides and games for all ages.",
     imgSrc: "/photos/carnival/carnival-1.png",
@@ -124,7 +124,7 @@ export function CombinedHeroSection() {
                 New
               </span>
               <span className="relative z-10 text-white/90 text-sm font-medium tracking-wide">
-                Introducing <span className="font-bold text-white">Carnival</span>
+                Introducing <span className="font-bold text-white">Happy Hippo Carnival</span>
               </span>
               <ArrowRight className="relative z-10 w-4 h-4 text-white/70 group-hover:translate-x-1 transition-transform" />
             </TimelineContent>

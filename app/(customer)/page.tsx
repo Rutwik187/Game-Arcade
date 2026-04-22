@@ -86,7 +86,7 @@ const galleryImages = [
   },
   {
     id: "cn-1",
-    title: "Carnival Magic",
+    title: "Happy Hippo Carnival",
     desc: "Classic charm meets modern thrills in our enchanting carnival park.",
     url: "/photos/carnival/carnival-2.png",
   },

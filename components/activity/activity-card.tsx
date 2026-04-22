@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Users, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -12,8 +12,6 @@ export interface ActivityProps {
   type: string;
   price: string;
   image: string;
-  duration: string;
-  capacity: string;
   isFullyBooked?: boolean;
 }
 
@@ -26,7 +24,7 @@ function getAccent(title: string) {
 }
 
 export function ActivityCard({ activity }: { activity: ActivityProps }) {
-  const { title, slug, price, image, duration, capacity, isFullyBooked } = activity;
+  const { title, slug, price, image, isFullyBooked } = activity;
   const accent = getAccent(title);
 
   return (
@@ -68,20 +66,7 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
           {title}
         </h3>
 
-        <div className="flex items-center gap-4 mt-2 mb-4 text-sm font-body text-muted-foreground">
-          {duration && (
-            <div className="flex items-center gap-1.5">
-              <Clock className={cn("w-3.5 h-3.5", accent.text)} />
-              <span>{duration}</span>
-            </div>
-          )}
-          {capacity && (
-            <div className="flex items-center gap-1.5">
-              <Users className={cn("w-3.5 h-3.5", accent.text)} />
-              <span>{capacity}</span>
-            </div>
-          )}
-        </div>
+
 
         <div className="mt-auto">
           {isFullyBooked ? (

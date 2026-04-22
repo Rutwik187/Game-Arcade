@@ -44,20 +44,7 @@ export default function ActivitiesPage() {
       return a;
     });
 
-  const getActivityDisplayData = (activity: any) => {
-    let duration = `${activity.durationMin} Mins`;
-    let capacity = `${activity.minPlayers}-${activity.maxPlayers} Players`;
 
-    if (activity.slug === "cosmic-bowling" || (activity.name && activity.name.toLowerCase().includes("bowl"))) {
-      duration = "";
-    } else if (activity.slug === "tactical-paintball" || (activity.name && activity.name.toLowerCase().includes("paintball"))) {
-      duration = "";
-    } else if (activity.slug === "pro-go-karting" || (activity.name && activity.name.toLowerCase().includes("kart"))) {
-      capacity = "";
-    }
-
-    return { duration, capacity };
-  };
 
   const renderComboCard = (tab: string) => (
     <motion.div key={`combo-entry-${tab}`} variants={fadeUp}>
@@ -139,8 +126,6 @@ export default function ActivitiesPage() {
                       type: activity.type,
                       price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
                       image: activity.image || "",
-                      duration: getActivityDisplayData(activity).duration,
-                      capacity: getActivityDisplayData(activity).capacity,
                       isFullyBooked: false,
                     }}
                   />
@@ -169,8 +154,6 @@ export default function ActivitiesPage() {
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
                         image: activity.image || "",
-                        duration: getActivityDisplayData(activity).duration,
-                        capacity: getActivityDisplayData(activity).capacity,
                         isFullyBooked: false,
                       }}
                     />
@@ -199,8 +182,6 @@ export default function ActivitiesPage() {
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
                         image: activity.image || "",
-                        duration: getActivityDisplayData(activity).duration,
-                        capacity: getActivityDisplayData(activity).capacity,
                         isFullyBooked: false,
                       }}
                     />
@@ -229,8 +210,6 @@ export default function ActivitiesPage() {
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
                         image: activity.image || "",
-                        duration: getActivityDisplayData(activity).duration,
-                        capacity: getActivityDisplayData(activity).capacity,
                         isFullyBooked: false,
                       }}
                     />

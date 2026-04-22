@@ -55,7 +55,7 @@ const siteActivities = [
     borderAccent: "border-secondary/20"
   },
   {
-    name: "Carnival",
+    name: "Happy Hippo Carnival",
     price: "399",
     image: "/photos/carnival/carnival-1.png",
     href: "/activities/carnival",

@@ -115,7 +115,7 @@ export default function MyGiftCardsPage() {
           <div className="space-y-1 text-center md:text-left flex-1">
               <h4 className="font-display text-sm uppercase font-black tracking-widest text-foreground">Usage Restrictions</h4>
               <p className="text-xs text-muted-foreground leading-relaxed font-body">
-                  {GIFT_CARD_RESTRICTIONS.disclaimer} Redeemable for Bowling, VR Multiplayer, Carnival Rides, and FEC Arcade.
+                  {GIFT_CARD_RESTRICTIONS.disclaimer} Redeemable for Bowling, VR Multiplayer, Happy Hippo Carnival, and FEC Arcade.
               </p>
           </div>
           <Button variant="outline" size="sm" asChild className="shrink-0 h-10 px-6 font-display text-[10px] tracking-widest uppercase">
