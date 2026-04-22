@@ -89,7 +89,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                 {date ? format(date, "PPP") : <span className="font-semibold text-secondary">Pick a date</span>}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 bg-white border-border/60 shadow-lg" align="center">
+            <PopoverContent className="w-auto p-0 bg-background-elevated border-border/60 shadow-2xl" align="center">
               <Calendar
                 mode="single"
                 selected={date}
@@ -118,7 +118,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                     "py-3 px-4 text-sm font-display tracking-wider rounded-md transition-all text-left flex justify-between items-center group shadow-sm",
                     option.id === selectedOptionId 
                       ? "bg-secondary text-white border border-secondary scale-[1.02] shadow-lg shadow-secondary/20" 
-                      : "bg-white text-foreground border border-secondary/10 hover:border-secondary/40 hover:bg-secondary/5"
+                      : "bg-background-elevated/50 text-foreground border border-border/40 hover:border-primary/40 hover:bg-primary/5"
                   )}
                 >
                   <span className="font-semibold text-[15px]">{option.label}</span>
@@ -146,7 +146,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                 size="icon"
                 onClick={() => setPlayers(Math.max(1, players - 1))}
                 disabled={players <= 1}
-                className="text-foreground hover:bg-white hover:text-secondary rounded-lg h-9 w-9"
+                className="text-foreground hover:bg-background-elevated hover:text-primary rounded-lg h-9 w-9"
               >
                 <Minus className="w-4 h-4" />
               </Button>
@@ -155,7 +155,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
                 variant="ghost"
                 size="icon"
                 onClick={() => setPlayers(Math.min(20, players + 1))}
-                className="text-foreground hover:bg-white hover:text-secondary rounded-lg h-9 w-9"
+                className="text-foreground hover:bg-background-elevated hover:text-primary rounded-lg h-9 w-9"
               >
                 <Plus className="w-4 h-4" />
               </Button>

@@ -53,7 +53,7 @@ export function ComboEntryCard({ className }: { className?: string }) {
           <p className="mt-0.5 font-display text-2xl font-black uppercase tracking-wide text-white drop-shadow-sm">Combo</p>
         </div>
 
-        <div className="absolute bottom-3 right-3 z-10 bg-white px-3 py-1.5 font-stat text-xs font-bold text-secondary shadow-md">
+        <div className="absolute bottom-3 right-3 z-10 bg-background-elevated/90 backdrop-blur-sm px-3 py-1.5 font-stat text-xs font-bold text-primary shadow-md">
           4 offers
         </div>
       </div>

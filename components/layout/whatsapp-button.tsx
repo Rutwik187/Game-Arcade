@@ -55,10 +55,10 @@ export function WhatsAppButton() {
           width: 56px;
           height: 56px;
           border-radius: 50%;
-          background: #25d366;
-          color: #fff;
-          box-shadow: 0 4px 14px rgba(37, 211, 102, 0.45),
-            0 2px 6px rgba(0, 0, 0, 0.2);
+          background: hsl(195, 100%, 50%);
+          color: #0A0F1A;
+          box-shadow: 0 4px 14px rgba(0, 188, 212, 0.45),
+            0 2px 6px rgba(0, 0, 0, 0.4);
           cursor: pointer;
           transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
             box-shadow 0.25s ease;
@@ -70,8 +70,8 @@ export function WhatsAppButton() {
 
         .whatsapp-fab:hover {
           transform: scale(1.1);
-          box-shadow: 0 6px 20px rgba(37, 211, 102, 0.55),
-            0 4px 10px rgba(0, 0, 0, 0.25);
+          box-shadow: 0 6px 20px rgba(0, 188, 212, 0.55),
+            0 4px 10px rgba(0, 0, 0, 0.5);
         }
 
         .whatsapp-fab:active {
@@ -106,7 +106,7 @@ export function WhatsAppButton() {
           position: absolute;
           inset: 0;
           border-radius: 50%;
-          background: rgba(37, 211, 102, 0.35);
+          background: rgba(0, 188, 212, 0.35);
           animation: whatsapp-ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
 

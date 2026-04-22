@@ -84,7 +84,7 @@ export function CombinedHeroSection() {
   return (
     <main ref={timelineRef} className="relative overflow-hidden">
       {/* ── DARK IMMERSIVE HERO ── */}
-      <section className="relative min-h-[80vh] flex flex-col justify-center bg-[#070B14]">
+      <section className="relative min-h-[80vh] flex flex-col justify-center bg-background">
         {/* Full-bleed background video */}
         <div className="absolute inset-0">
           <video
@@ -98,13 +98,13 @@ export function CombinedHeroSection() {
             <source src="/hero-video.mp4" type="video/mp4" />
           </video>
           {/* Multi-layer overlay for depth and readability */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-[#070B14]/30" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#070B14] via-[#070B14]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/30" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/40 to-transparent" />
         </div>
 
         {/* Accent glow effects */}
         <div className="absolute top-[30%] left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/10 blur-[200px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1000px] h-[200px] bg-[#070B14] blur-[60px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1000px] h-[200px] bg-background blur-[60px] rounded-full pointer-events-none" />
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-screen-xl mx-auto px-4 sm:px-6 w-full pt-24 sm:pt-32 pb-12 flex flex-col items-center text-center">
@@ -140,7 +140,7 @@ export function CombinedHeroSection() {
               Experience the
               <br />
               <span className="relative inline-block mt-2">
-                <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-br from-white via-[#80C2FF] to-primary">
+                <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-br from-white via-[#00BCD4] to-secondary">
                   Ultimate Thrill
                 </span>
                 <span className="absolute inset-0 bg-primary/30 blur-[40px] -z-10" />

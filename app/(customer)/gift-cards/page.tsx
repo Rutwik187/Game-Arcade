@@ -139,7 +139,7 @@ export default function GiftCardsPage() {
           email: form.purchasedByEmail,
           contact: form.purchasedByPhone,
         },
-        theme: { color: "#1287D1" },
+        theme: { color: "#00BCD4" },
         modal: {
           ondismiss: () => setIsProcessing(false)
         }
@@ -187,7 +187,7 @@ export default function GiftCardsPage() {
             An email with the gift card details has been sent to <span className="text-foreground font-bold">{form.recipientEmail}</span>.
           </p>
 
-          <div className="bg-white border border-secondary/10 rounded-lg p-6 space-y-3 relative overflow-hidden group">
+          <div className="bg-background-elevated border border-border/40 rounded-lg p-6 space-y-3 relative overflow-hidden group">
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-secondary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             <p className="font-display text-xs uppercase tracking-widest text-foreground-muted relative z-10">Gift Card Code</p>
             <div className="flex items-center justify-center gap-3 relative z-10">
@@ -303,8 +303,8 @@ export default function GiftCardsPage() {
                   className={cn(
                     "h-24 rounded-2xl flex flex-col items-start justify-center px-5 border transition-all relative overflow-hidden group shadow-sm",
                     payAmount === Number(p.payAmount)
-                      ? "border-secondary/50 ring-2 ring-secondary/10 bg-white"
-                      : "border-secondary/10 bg-white hover:border-secondary/30"
+                      ? "border-primary/50 ring-2 ring-primary/10 bg-background-elevated"
+                      : "border-border/40 bg-background-elevated/40 hover:border-primary/30"
                   )}
                 >
                   {Number(p.bonusAmount) >= 3000 && (
@@ -337,7 +337,7 @@ export default function GiftCardsPage() {
           </div>
 
           <div className="space-y-6 w-full max-w-md">
-            <div className="bg-white border border-secondary/10 rounded-2xl p-6 relative overflow-hidden group shadow-md shadow-secondary/5">
+            <div className="bg-background-secondary border border-border/60 rounded-2xl p-6 relative overflow-hidden group shadow-xl">
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-secondary/30 to-transparent" />
               <h3 className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground-muted font-black mb-4">Order Summary</h3>
 

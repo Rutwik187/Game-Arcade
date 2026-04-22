@@ -6,9 +6,9 @@ import { MapPin, Phone, Mail, Instagram, Facebook, Linkedin } from "lucide-react
 
 export function Footer() {
   return (
-    <footer className="bg-foreground relative overflow-hidden">
+    <footer className="bg-[#050A15] relative overflow-hidden">
       {/* Speed divider top */}
-      <div className="speed-divider w-full" />
+      <div className="h-1 bg-gradient-to-r from-primary via-secondary to-transparent w-full" />
       
       {/* Decorative diagonal */}
       <div

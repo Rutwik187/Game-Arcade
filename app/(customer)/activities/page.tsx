@@ -82,7 +82,7 @@ export default function ActivitiesPage() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 md:mt-12 w-full">
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="bg-white border border-secondary/20 shadow-sm mb-6 md:mb-10 h-11 md:h-14 p-1 rounded-none w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar">
+          <TabsList className="bg-background-elevated/50 border border-border/60 shadow-xl mb-6 md:mb-10 h-11 md:h-14 p-1 rounded-none w-full sm:w-auto inline-flex overflow-x-auto justify-start sm:justify-center no-scrollbar backdrop-blur-sm">
             <TabsTrigger
               value="all"
               className="font-display tracking-wider data-[state=active]:bg-secondary data-[state=active]:text-white text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 rounded-none h-full"

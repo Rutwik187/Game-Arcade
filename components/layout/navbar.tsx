@@ -57,7 +57,7 @@ export function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 transition-all duration-300",
         scrolled
-          ? "bg-white/90 backdrop-blur-xl border-b border-primary/10 shadow-sm"
+          ? "bg-background/90 backdrop-blur-xl border-b border-primary/20 shadow-lg shadow-black/20"
           : "bg-transparent border-b border-transparent"
       )}
       initial={false}
@@ -110,7 +110,7 @@ export function Navbar() {
                 {initials}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-white border-border/60 shadow-lg text-foreground">
+            <DropdownMenuContent align="end" className="w-56 bg-background-elevated border-border/60 shadow-xl text-foreground">
               <div className="px-3 py-2">
                 <p className="font-body text-sm font-semibold text-foreground truncate">{session.user.name}</p>
                 <p className="font-body text-xs text-muted-foreground truncate">{session.user.email}</p>
@@ -188,7 +188,7 @@ export function Navbar() {
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-          <SheetContent side="right" className="bg-white border-border/40 pt-12">
+          <SheetContent side="right" className="bg-background-secondary border-border/20 pt-12">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <nav className="flex flex-col gap-5">
               {NAV_LINKS.map((link, i) => {

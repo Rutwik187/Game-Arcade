@@ -143,7 +143,7 @@ export default function HomePage() {
             animationNum={0}
             timelineRef={timelineRef}
             customVariants={revealVariants}
-            className="bg-foreground rounded-none py-12 sm:py-16 md:py-20 px-5 sm:px-8 md:px-16 lg:px-24 relative overflow-hidden shadow-2xl"
+            className="bg-black/40 backdrop-blur-xl rounded-none py-12 sm:py-16 md:py-20 px-5 sm:px-8 md:px-16 lg:px-24 relative overflow-hidden shadow-2xl border border-white/5"
           >
             <div className="absolute inset-0 sport-texture opacity-10" />
             <div className="absolute top-[-50%] right-[-10%] w-[800px] h-[800px] bg-secondary/15 blur-[100px] rounded-full pointer-events-none" />

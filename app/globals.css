@@ -58,54 +58,54 @@
 }
 
 :root {
-  /* ── Light Base — Professional Arctic Blue ── */
-  --background: 218 40% 98%;           /* #F4F7FA crisp light blue tint */
-  --background-secondary: 218 35% 94%; /* #E9EFF5 slightly deeper blue-grey */
-  --background-elevated: 218 30% 90%;  /* #DEE5EE elevated sections */
+  /* ── Ocean Blue Base — Deep Abyss ── */
+  --background: 222 47% 7%;            /* #0A0F1A deep midnight navy */
+  --background-secondary: 222 40% 10%;  /* #0F1628 slightly elevated navy */
+  --background-elevated: 222 35% 14%;   /* #152036 elevated sections */
 
   /* ── Foregrounds / Text ── */
-  --foreground: 220 50% 12%;        /* #0F172A deep slate navy */
-  --foreground-muted: 220 20% 45%;  /* #5C6A80 medium blue-grey */
-  --foreground-subtle: 220 15% 70%; /* #A1AFBF subtle blue-grey */
+  --foreground: 210 40% 96%;           /* #F1F5F9 crisp light blue-grey */
+  --foreground-muted: 215 20% 65%;     /* #94A3B8 medium blue-grey */
+  --foreground-subtle: 215 15% 45%;    /* #64748B subtle blue-grey */
 
-  /* ── Primary — Electric Velocity Blue ── */
-  --primary: 213 90% 55%;            /* #2563EB clean electric blue */
-  --primary-foreground: 0 0% 100%;
-  --primary-glow: 213 90% 55% / 0.25;
+  /* ── Primary — Luminous Cyan ── */
+  --primary: 195 100% 50%;             /* #00BCD4 vibrant neon cyan */
+  --primary-foreground: 222 47% 7%;
+  --primary-glow: 195 100% 50% / 0.35;
 
-  /* ── Secondary — Deep Oceanic Navy ── */
-  --secondary: 218 70% 38%;         /* #1E40AF deeper professional navy */
+  /* ── Secondary — Royal Ocean Blue ── */
+  --secondary: 217 91% 60%;            /* #3B82F6 electric royal blue */
   --secondary-foreground: 0 0% 100%;
 
   /* ── Semantic Colors ── */
-  --success: 155 85% 35%;           /* #0D9488 teal-success */
-  --warning: 35 90% 50%;            /* #F59E0B amber */
-  --destructive: 350 85% 55%;       /* #EF4444 red */
-  --destructive-foreground: 0 0% 100%;
+  --success: 160 90% 45%;              /* #10B981 seafoam success */
+  --warning: 45 93% 47%;               /* #D97706 oceanic amber */
+  --destructive: 0 84% 60%;            /* #EF4444 red */
+  --destructive-foreground: 210 40% 96%;
 
   /* ── shadcn/ui Required Tokens ── */
-  --card: 0 0% 100%;
-  --card-foreground: 220 50% 12%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 220 50% 12%;
-  --muted: 218 35% 94%;
-  --muted-foreground: 220 20% 45%;
-  --accent: 213 90% 55%;
-  --accent-foreground: 0 0% 100%;
+  --card: 222 40% 11%;
+  --card-foreground: 210 40% 96%;
+  --popover: 222 47% 9%;
+  --popover-foreground: 210 40% 96%;
+  --muted: 222 35% 14%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 195 100% 50% / 0.15;
+  --accent-foreground: 195 100% 50%;
   
-  --border-hsl: 218 20% 88%;
-  --border: 218 20% 88%;
-  --border-accent: 213 90% 55% / 0.3;
-  --input: 218 35% 94%;
-  --ring: 213 90% 55%;
+  --border-hsl: 222 30% 18%;
+  --border: 222 30% 18%;
+  --border-accent: 195 100% 50% / 0.3;
+  --input: 222 35% 16%;
+  --ring: 195 100% 50%;
   --radius: 0px;
 
-  /* ── Gradient Tokens (Velocity Blue Theme) ── */
-  --gradient-hero: linear-gradient(180deg, hsl(218 50% 92%) 0%, hsl(218 40% 98%) 100%);
-  --gradient-sky: linear-gradient(90deg, hsl(213 90% 55%) 0%, hsl(218 70% 38%) 100%);
-  --gradient-accent: linear-gradient(90deg, hsl(var(--primary)), hsl(218 70% 38%));
-  --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(218 40% 98%));
-  --gradient-blue: linear-gradient(135deg, hsl(213 90% 55%), hsl(218 70% 38%));
+  /* ── Gradient Tokens (Deep Abyss Theme) ── */
+  --gradient-hero: radial-gradient(circle at 50% -20%, hsl(195 100% 20% / 0.15) 0%, hsl(222 47% 7%) 80%);
+  --gradient-sky: linear-gradient(90deg, hsl(195 100% 50%) 0%, hsl(217 91% 60%) 100%);
+  --gradient-accent: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)));
+  --gradient-card: linear-gradient(145deg, hsl(222 40% 12%), hsl(222 47% 8%));
+  --gradient-blue: linear-gradient(135deg, hsl(195 100% 50%), hsl(210 80% 40%));
   --gradient-sporty: var(--gradient-sky);
 }
 

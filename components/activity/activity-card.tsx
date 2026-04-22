@@ -29,8 +29,8 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
 
   return (
     <div className={cn(
-      "group bg-white rounded-none overflow-hidden border border-border/60 shadow-sm transition-all duration-300 flex flex-col h-full",
-      !isFullyBooked && "hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
+      "group bg-card rounded-none overflow-hidden border border-border/60 shadow-sm transition-all duration-300 flex flex-col h-full",
+      !isFullyBooked && "hover:shadow-xl hover:-translate-y-1 hover:border-primary/20"
     )}>
       {/* Image */}
       <Link href={`/activities/${slug}`} className="block relative aspect-[4/5] overflow-hidden flex-shrink-0">
@@ -47,11 +47,11 @@ export function ActivityCard({ activity }: { activity: ActivityProps }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         
         {isFullyBooked ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
-            <span className="badge-sport bg-white/90 text-foreground px-4 py-1.5">FULLY BOOKED</span>
+          <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-[2px]">
+            <span className="badge-sport bg-background border-primary/40 text-primary px-4 py-1.5">FULLY BOOKED</span>
           </div>
         ) : (
-          <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
+          <div className="absolute bottom-3 right-3 bg-background-elevated/90 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
             From {price}
           </div>
         )}

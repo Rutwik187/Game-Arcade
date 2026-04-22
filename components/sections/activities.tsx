@@ -124,7 +124,7 @@ export function ActivitiesSection() {
         {siteActivities.map((activity, i) => (
           <motion.div key={i} variants={fadeUp}>
             <Link href={activity.href} className="block group h-full">
-              <div className={`relative bg-white rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
+              <div className={`relative bg-card rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
 
                 {/* Image */}
                 <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
@@ -144,13 +144,13 @@ export function ActivitiesSection() {
                   </div>
 
                   {/* Price */}
-                  <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-none font-stat text-sm font-bold text-foreground shadow-sm">
+                  <div className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-md px-3 py-1 rounded-none font-stat text-sm font-bold text-white shadow-sm">
                     From ₹{activity.price}
                   </div>
                 </div>
 
                 {/* Content */}
-                <div className={`flex-1 p-5 flex flex-col border-t-[3px] ${activity.borderAccent} bg-white`}>
+                <div className={`flex-1 p-5 flex flex-col border-t-[3px] ${activity.borderAccent} bg-card`}>
                   <h3 className={`font-display text-3xl tracking-wide text-foreground group-hover:${activity.textAccent} transition-colors`}>
                     {activity.name}
                   </h3>

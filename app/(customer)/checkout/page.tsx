@@ -249,7 +249,7 @@ export default function CheckoutPage() {
           email: cart.guest.email,
           contact: cart.guest.phone,
         },
-        theme: { color: "#2563EB" },
+        theme: { color: "#00BCD4" },
       };
 
       const RazorpayCtor = (window as unknown as { Razorpay: new (opts: object) => { open: () => void } }).Razorpay;
