@@ -12,7 +12,7 @@ export const GIFT_CARD_PRESETS = [
 ];
 
 export const GIFT_CARD_TERMS = [
-  "Card is not applicable on bowling and go kart, Bonus is not applicable on bowling, go kart, multiplayer, fx 1 and Ninja cut game",
+  "Card is not applicable on paintball and go kart, Bonus is not applicable on paintball, go kart, multiplayer, fx 1 and Ninja cut game",
   "This Card Cannot Be Exchanged For Cash, Transfer Or Sale",
   "High Octane Is Not Responsible For Lost, Stolen Or Damaged Card.",
   "This Is Not A Credit Card.",
@@ -23,8 +23,8 @@ export const GIFT_CARD_TERMS = [
 ];
 
 export const GIFT_CARD_RESTRICTIONS = {
-  nonApplicableTypes: ["go_karting", "bowling"] as const,
-  disclaimer: "Gift cards are not applicable for Go-Karting and Bowling activities.",
+  nonApplicableTypes: ["go_karting", "paintball"] as const,
+  disclaimer: "Gift cards are not applicable for Go-Karting and Paintball activities.",
 };
 
 export function comboHasGiftCardRestrictedActivity(activityTypes: string[]): boolean {
