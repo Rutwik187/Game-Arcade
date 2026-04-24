@@ -38,7 +38,7 @@ export default function UserBookingsPage() {
       </div>
 
       {bookings.length === 0 ? (
-        <Card className="bg-white border-dashed border-2 border-secondary/20 p-12 text-center  shadow-sm">
+        <Card className="bg-card border-dashed border-2 border-secondary/20 p-12 text-center shadow-none">
           <CardContent className="space-y-4">
             <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto">
               <Ticket className="w-8 h-8 text-secondary" />
@@ -59,7 +59,7 @@ export default function UserBookingsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.1 }}
             >
-              <Card className="group bg-white border-secondary/10 overflow-hidden hover:border-secondary/40 transition-all duration-300 shadow-sm hover:shadow-xl rounded-2xl">
+              <Card className="group bg-card border-secondary/10 overflow-hidden hover:border-secondary/30 transition-all duration-300 shadow-none hover:shadow-2xl hover:shadow-secondary/5 rounded-2xl">
                 <CardContent className="p-0">
                   <div className="flex flex-col md:flex-row">
                     <div className="p-6 md:p-8 flex-1 space-y-6">

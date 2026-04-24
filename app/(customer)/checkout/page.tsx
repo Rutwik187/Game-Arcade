@@ -37,7 +37,7 @@ import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
 import { useCombos } from "@/lib/hooks/use-activities";
 import { GIFT_CARD_RESTRICTIONS, comboHasGiftCardRestrictedActivity } from "@/lib/constants/gift-cards";
 import type { ComboDTO } from "@/lib/combo-server";
-import type { CreateOrderInput } from "@/lib/validations/order";
+import { createOrderSchema, type CreateOrderInput } from "@/lib/validations/order";
 
 export default function CheckoutPage() {
   const cart = useCartStore();
@@ -46,6 +46,7 @@ export default function CheckoutPage() {
   const createOrder = useCreateOrder();
 
   const [isProcessing, setIsProcessing] = React.useState(false);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [giftCardCode, setGiftCardCode] = React.useState("");
 
   const validateGiftCard = useValidateGiftCard();
@@ -148,6 +149,24 @@ export default function CheckoutPage() {
         giftCardCode: cart.giftCardCode || undefined,
       };
 
+      // Validate data using zod schema
+      const validation = createOrderSchema.safeParse(orderPayload);
+      if (!validation.success) {
+        const newErrors: Record<string, string> = {};
+        validation.error.issues.forEach((err) => {
+          const path = err.path[0] as string;
+          if (path === "customerEmail") newErrors.email = err.message;
+          else if (path === "customerPhone") newErrors.phone = err.message;
+          else if (path === "customerName") newErrors.firstName = err.message;
+          else newErrors[path] = err.message;
+        });
+        setErrors(newErrors);
+        toast.error("Please check the form for errors");
+        return;
+      }
+
+      setErrors({});
+
       const orderRes = await createOrder.mutateAsync(orderPayload as CreateOrderInput);
 
       const { orderId, paymentAmount } = orderRes;
@@ -236,8 +255,16 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleGuestChange = (field: string, value: string) =>
+  const handleGuestChange = (field: string, value: string) => {
     cart.setGuest({ ...cart.guest, [field]: value });
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
   if (isCartEmpty) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 pt-24">
@@ -518,8 +545,13 @@ export default function CheckoutPage() {
                     onChange={(e) => handleGuestChange("email", e.target.value)}
                     placeholder="john@example.com"
                     type="email"
-                    className="h-14 transition-all"
+                    className={cn("h-14 transition-all", errors.email && "border-destructive focus-visible:ring-destructive")}
                   />
+                  {errors.email && (
+                    <p className="text-[10px] font-bold text-destructive uppercase tracking-widest ml-1 animate-in fade-in slide-in-from-top-1">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2.5">
                   <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground ml-1 text-opacity-70">Phone Number</Label>
@@ -527,8 +559,13 @@ export default function CheckoutPage() {
                     value={cart.guest.phone}
                     onChange={(e) => handleGuestChange("phone", e.target.value)}
                     placeholder="+91 86000 63778"
-                    className="h-14 transition-all"
+                    className={cn("h-14 transition-all", errors.phone && "border-destructive focus-visible:ring-destructive")}
                   />
+                  {errors.phone && (
+                    <p className="text-[10px] font-bold text-destructive uppercase tracking-widest ml-1 animate-in fade-in slide-in-from-top-1">
+                      {errors.phone}
+                    </p>
+                  )}
                 </div>
               </div>
 
