@@ -24,6 +24,7 @@ import { useCartStore } from "@/lib/store/useCartStore";
 const NAV_LINKS = [
   { name: "Home", href: "/" },
   { name: "Activities", href: "/activities" },
+  { name: "About", href: "/about" },
   { name: "Gift Cards", href: "/gift-cards" },
   { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/contact" },
