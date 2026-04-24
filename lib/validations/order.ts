@@ -9,13 +9,19 @@ const orderItemSchema = z.object({
 
 export const createOrderSchema = z
   .object({
-    items: z.array(orderItemSchema).max(10, "Maximum 10 items per order").optional(),
-    combo: z
-      .object({
-        comboId: z.string().uuid("Invalid combo"),
-        bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
-        playerCount: z.number().int().min(1, "At least 1 player").max(30),
-      })
+    items: z
+      .array(orderItemSchema)
+      .max(10, "Maximum 10 items per order")
+      .optional(),
+    combos: z
+      .array(
+        z.object({
+          comboId: z.string().uuid("Invalid combo"),
+          bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+          playerCount: z.number().int().min(1, "At least 1 player").max(30),
+        })
+      )
+      .max(5, "Maximum 5 combos per order")
       .optional(),
 
     customerName: z.string().min(2, "Name too short").max(100),
@@ -27,19 +33,14 @@ export const createOrderSchema = z
   })
   .superRefine((data, ctx) => {
     const itemList = data.items ?? [];
+    const comboList = data.combos ?? [];
     const hasItems = itemList.length > 0;
-    const hasCombo = data.combo != null;
-    if (hasItems && hasCombo) {
+    const hasCombos = comboList.length > 0;
+
+    if (!hasItems && !hasCombos) {
       ctx.addIssue({
         code: "custom",
-        message: "Send either cart items or a combo checkout, not both",
-        path: ["combo"],
-      });
-    }
-    if (!hasItems && !hasCombo) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Cart cannot be empty: provide items or combo",
+        message: "Cart cannot be empty: provide items or combos",
         path: ["items"],
       });
     }

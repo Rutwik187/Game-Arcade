@@ -17,16 +17,24 @@ export interface CartItem {
   subtotal: number;
 }
 
-export interface PendingComboCheckout {
+export interface ComboCartItem {
+  id: string;
   comboId: string;
+  comboName: string;
   playerCount: number;
   date: Date;
+  unitPrice: number; 
+  subtotal: number;
+  lines: {
+    activityName: string;
+    packageLabel: string;
+    activityType: string;
+  }[];
 }
 
 interface CartState {
   items: CartItem[];
-  /** Combo checkout replaces cart items for this session (v1: no mixing). */
-  pendingCombo: PendingComboCheckout | null;
+  comboItems: ComboCartItem[];
   guest: { 
     firstName: string; 
     lastName: string; 
@@ -43,12 +51,16 @@ interface CartState {
   removeItem: (id: string) => void;
   updateItemPlayers: (id: string, players: number) => void;
   updateItemDate: (id: string, date: Date) => void;
+
+  addComboItem: (item: Omit<ComboCartItem, "id" | "subtotal">) => void;
+  removeComboItem: (id: string) => void;
+  updateComboItemPlayers: (id: string, playerCount: number) => void;
+  updateComboItemDate: (id: string, date: Date) => void;
+
   setGuest: (guest: CartState["guest"]) => void;
   setCoupon: (code: string | null, discount: number) => void;
   setGiftCard: (code: string | null, discount: number) => void;
-  setPendingCombo: (payload: PendingComboCheckout) => void;
-  updatePendingCombo: (partial: Partial<Pick<PendingComboCheckout, "playerCount" | "date">>) => void;
-  clearPendingCombo: () => void;
+  
   getSubtotal: () => number;
   getGiftCardApplicableSubtotal: () => number;
   getTotal: () => number;
@@ -60,7 +72,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
-      pendingCombo: null,
+      comboItems: [],
       guest: {
         firstName: "",
         lastName: "",
@@ -85,7 +97,6 @@ export const useCartStore = create<CartState>()(
         };
         
         set((state) => ({
-          pendingCombo: null,
           items: [...state.items, newItem],
         }));
       },
@@ -129,48 +140,70 @@ export const useCartStore = create<CartState>()(
         set({ giftCardCode: code, giftCardDiscount: discountValue });
       },
 
-      setPendingCombo: (payload) => {
-        set({
-          pendingCombo: payload,
-          items: [],
-          couponCode: null,
-          couponDiscount: 0,
-          giftCardCode: null,
-          giftCardDiscount: 0,
-        });
+      addComboItem: (item) => {
+        const newItem: ComboCartItem = {
+          ...item,
+          id: nanoid(),
+          subtotal: item.unitPrice * item.playerCount,
+        };
+        set((state) => ({
+          comboItems: [...state.comboItems, newItem],
+        }));
       },
 
-      updatePendingCombo: (partial) => {
-        set((state) => {
-          if (!state.pendingCombo) return state;
-          return {
-            pendingCombo: { ...state.pendingCombo, ...partial },
-          };
-        });
+      removeComboItem: (id) => {
+        set((state) => ({
+          comboItems: state.comboItems.filter((item) => item.id !== id),
+        }));
       },
 
-      clearPendingCombo: () => set({ pendingCombo: null }),
+      updateComboItemPlayers: (id, playerCount) => {
+        set((state) => ({
+          comboItems: state.comboItems.map((item) => 
+            item.id === id 
+              ? { ...item, playerCount, subtotal: item.unitPrice * playerCount } 
+              : item
+          ),
+        }));
+      },
+
+      updateComboItemDate: (id, date) => {
+        set((state) => ({
+          comboItems: state.comboItems.map((item) => 
+            item.id === id ? { ...item, date } : item
+          ),
+        }));
+      },
 
       getSubtotal: () => {
-        return get().items.reduce((total, item) => total + item.subtotal, 0);
+        const itemSubtotal = get().items.reduce((total, item) => total + item.subtotal, 0);
+        const comboSubtotal = get().comboItems.reduce((total, item) => total + item.subtotal, 0);
+        return itemSubtotal + comboSubtotal;
       },
 
       getGiftCardApplicableSubtotal: () => {
-        return get().items.reduce((total, item) => {
+        const itemsApplicable = get().items.reduce((total, item) => {
           const isRestricted = (GIFT_CARD_RESTRICTIONS.nonApplicableTypes as readonly string[]).includes(
             item.activityType
           );
           return isRestricted ? total : total + item.subtotal;
         }, 0);
+
+        const combosApplicable = get().comboItems.reduce((total, combo) => {
+          const hasRestricted = combo.lines.some(l => 
+            (GIFT_CARD_RESTRICTIONS.nonApplicableTypes as readonly string[]).includes(l.activityType)
+          );
+          return hasRestricted ? total : total + combo.subtotal;
+        }, 0);
+
+        return itemsApplicable + combosApplicable;
       },
 
       getTotal: () => {
         const subtotal = get().getSubtotal();
-        const applicableSubtotal = get().getGiftCardApplicableSubtotal();
+        const applicableSubtotalForGiftCard = get().getGiftCardApplicableSubtotal();
         
-        // Gift card discount can only apply to applicable items
-        const restrictedGiftCardDiscount = Math.min(get().giftCardDiscount, applicableSubtotal);
-        
+        const restrictedGiftCardDiscount = Math.min(get().giftCardDiscount, applicableSubtotalForGiftCard);
         const total = subtotal - get().couponDiscount - restrictedGiftCardDiscount;
         return Math.max(0, total);
       },
@@ -178,7 +211,7 @@ export const useCartStore = create<CartState>()(
       clearCart: () => {
         set({
           items: [],
-          pendingCombo: null,
+          comboItems: [],
           couponCode: null,
           couponDiscount: 0,
           giftCardCode: null,
@@ -189,7 +222,7 @@ export const useCartStore = create<CartState>()(
       reset: () => {
         set({
           items: [],
-          pendingCombo: null,
+          comboItems: [],
           guest: { firstName: "", lastName: "", email: "", phone: "" },
           couponCode: null,
           couponDiscount: 0,
@@ -204,16 +237,14 @@ export const useCartStore = create<CartState>()(
       // Handle Date serialization/deserialization
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.items = state.items.map((item) => ({
+          state.items = (state.items || []).map((item) => ({
             ...item,
             date: new Date(item.date),
           }));
-          if (state.pendingCombo?.date) {
-            state.pendingCombo = {
-              ...state.pendingCombo,
-              date: new Date(state.pendingCombo.date as unknown as string),
-            };
-          }
+          state.comboItems = (state.comboItems || []).map((item) => ({
+            ...item,
+            date: new Date(item.date),
+          }));
         }
       },
     }

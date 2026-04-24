@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
-import { Loader2, Minus, Plus, Sparkles, ArrowLeft, Tag } from "lucide-react";
+import { Loader2, Minus, Plus, Sparkles, ArrowLeft, Tag, CheckCircle2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -26,12 +26,15 @@ function ComboOfferCard({
   combo,
   orderDate,
   onBuy,
+  onAddToCart,
 }: {
   combo: ComboDTO;
   orderDate: Date;
   onBuy: (playerCount: number) => void;
+  onAddToCart: (playerCount: number) => void;
 }) {
   const [playerCount, setPlayerCount] = React.useState(1);
+  const [justAdded, setJustAdded] = React.useState(false);
   const orig = Number(combo.originalPrice);
   const disc = Number(combo.discountedPrice);
   const savePct = combo.discountPercent;
@@ -104,9 +107,34 @@ function ComboOfferCard({
             </div>
           </div>
 
-          <Button type="button" size="lg" className="h-12 w-full rounded-none font-display text-sm font-bold tracking-wider" onClick={() => onBuy(playerCount)}>
-            Buy now — ₹{disc}/-
-          </Button>
+          <div className="grid grid-cols-1 gap-2">
+            <Button type="button" size="lg" className="h-12 w-full rounded-none font-display text-sm font-bold tracking-wider" onClick={() => onBuy(playerCount)}>
+              Buy now — ₹{disc}/-
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="h-12 w-full rounded-none font-display text-sm font-bold tracking-wider"
+              onClick={() => {
+                onAddToCart(playerCount);
+                setJustAdded(true);
+                setTimeout(() => setJustAdded(false), 2000);
+              }}
+            >
+              {justAdded ? (
+                <>
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Added!
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="mr-2 h-4 w-4" />
+                  Add to Cart
+                </>
+              )}
+            </Button>
+          </div>
 
           <p className="text-center text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
             Visit date · {format(orderDate, "EEE, MMM d")}
@@ -150,13 +178,40 @@ export function ComboOffersSection({
       toast.error("Pick today or a future date.");
       return;
     }
-    cart.setPendingCombo({
+    cart.addComboItem({
       comboId: combo.id,
+      comboName: combo.name,
       playerCount,
       date: orderDate,
+      unitPrice: Number(combo.discountedPrice),
+      lines: combo.lines.map((l) => ({
+        activityName: l.activity.name,
+        packageLabel: l.packageLabel,
+        activityType: l.activity.type,
+      })),
     });
     toast.success("Combo added — complete checkout.");
     router.push("/checkout");
+  };
+
+  const handleAddToCart = (combo: ComboDTO, playerCount: number) => {
+    if (orderDate < new Date(new Date().setHours(0, 0, 0, 0))) {
+      toast.error("Pick today or a future date.");
+      return;
+    }
+    cart.addComboItem({
+      comboId: combo.id,
+      comboName: combo.name,
+      playerCount,
+      date: orderDate,
+      unitPrice: Number(combo.discountedPrice),
+      lines: combo.lines.map((l) => ({
+        activityName: l.activity.name,
+        packageLabel: l.packageLabel,
+        activityType: l.activity.type,
+      })),
+    });
+    toast.success(`${combo.name} added to cart!`);
   };
 
   if (isLoading) {
@@ -256,7 +311,13 @@ export function ComboOffersSection({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {filtered.map((combo) => (
-          <ComboOfferCard key={combo.id} combo={combo} orderDate={orderDate} onBuy={(players) => handleBuy(combo, players)} />
+          <ComboOfferCard
+            key={combo.id}
+            combo={combo}
+            orderDate={orderDate}
+            onBuy={(players) => handleBuy(combo, players)}
+            onAddToCart={(players) => handleAddToCart(combo, players)}
+          />
         ))}
       </div>
     </section>

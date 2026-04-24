@@ -41,8 +41,7 @@ export function Navbar() {
   const pathname = usePathname();
   const { data: session, isPending } = useSession();
   const { logout } = useAuth();
-  const cartItems = useCartStore(state => state.items);
-  const cartCount = cartItems.length;
+  const cartCount = useCartStore((state) => state.items.length + state.comboItems.length);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 20);

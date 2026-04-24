@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     const {
       items: rawItems,
-      combo: comboPayload,
+      combos: comboPayloads,
       customerName,
       customerEmail,
       customerPhone,
@@ -53,10 +53,58 @@ export async function POST(req: NextRequest) {
       couponCode,
     } = result.data;
     const items = rawItems ?? [];
+    const combosToProcess = comboPayloads ?? [];
 
-    let validatedLines: ValidatedCartLine[];
+    const validatedLines: ValidatedCartLine[] = [];
+    let orderSubtotal = 0;
 
-    if (comboPayload) {
+    // 1. Process Individual Items
+    const activityIds = items.map((i) => i.activityId);
+    const pricingIds = items.map((i) => i.pricingOptionId);
+
+    const [activitiesData, pricingData] = await Promise.all([
+      activityIds.length > 0
+        ? db.query.activities.findMany({
+            where: and(inArray(activities.id, activityIds), eq(activities.isActive, true)),
+          })
+        : Promise.resolve([]),
+      pricingIds.length > 0
+        ? db.query.gamePricing.findMany({
+            where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true)),
+          })
+        : Promise.resolve([]),
+    ]);
+
+    for (const item of items) {
+      const activity = activitiesData.find((a) => a.id === item.activityId);
+      const pkg = pricingData.find((p) => p.id === item.pricingOptionId);
+
+      if (!activity || !pkg) {
+        throw new Error(`Activity or Pricing Option not found for item: ${item.activityId}`);
+      }
+
+      const unitPrice = Number(pkg.price);
+      const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(pkg.pricingType);
+      const itemSubtotal = isMultipliable ? unitPrice * item.playerCount : unitPrice;
+
+      orderSubtotal += itemSubtotal;
+
+      validatedLines.push({
+        activityId: item.activityId,
+        pricingOptionId: item.pricingOptionId,
+        bookingDate: item.bookingDate,
+        playerCount: item.playerCount,
+        activity,
+        pkg,
+        unitPrice,
+        itemSubtotal,
+        comboId: null,
+        selectedOptionLabel: pkg.label,
+      });
+    }
+
+    // 2. Process Combos
+    for (const comboPayload of combosToProcess) {
       const now = new Date();
       const comboRow = await db.query.combos.findFirst({
         where: and(
@@ -66,29 +114,32 @@ export async function POST(req: NextRequest) {
         ),
       });
       if (!comboRow) {
-        throw new Error("Combo not found or not available");
+        throw new Error(`Combo ${comboPayload.comboId} not found or not available`);
       }
 
       const bundleLines = parseBundleSpec(comboRow.bundleSpec);
       if (!bundleLines.length) {
-        throw new Error("Combo bundle is not configured");
+        throw new Error(`Combo bundle ${comboRow.name} is not configured`);
       }
 
-      const pricingIds = bundleLines.map((l) => l.pricingOptionId);
+      const comboPricingIds = bundleLines.map((l) => l.pricingOptionId);
       const slugSet = [...new Set(bundleLines.map((l) => l.activitySlug))];
 
-      const pricingData = await db.query.gamePricing.findMany({
-        where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true)),
-      });
-      const activitiesData = await db.query.activities.findMany({
-        where: and(inArray(activities.slug, slugSet), eq(activities.isActive, true)),
-      });
-      const bySlug = new Map(activitiesData.map((a) => [a.slug, a]));
-      const byPriceId = new Map(pricingData.map((p) => [p.id, p]));
+      const [comboPricingData, comboActivitiesData] = await Promise.all([
+        db.query.gamePricing.findMany({
+          where: and(inArray(gamePricing.id, comboPricingIds), eq(gamePricing.isActive, true)),
+        }),
+        db.query.activities.findMany({
+          where: and(inArray(activities.slug, slugSet), eq(activities.isActive, true)),
+        }),
+      ]);
+
+      const bySlug = new Map(comboActivitiesData.map((a) => [a.slug, a]));
+      const byPriceId = new Map(comboPricingData.map((p) => [p.id, p]));
 
       const resolved: Array<{
-        activity: (typeof activities.$inferSelect);
-        pkg: (typeof gamePricing.$inferSelect);
+        activity: typeof activities.$inferSelect;
+        pkg: typeof gamePricing.$inferSelect;
       }> = [];
       for (const line of bundleLines) {
         const act = bySlug.get(line.activitySlug);
@@ -106,19 +157,19 @@ export async function POST(req: NextRequest) {
 
       const playerCount = comboPayload.playerCount;
       const bookingDate = comboPayload.bookingDate;
-      const orderSubtotal = Number(comboRow.discountedPrice) * playerCount;
+      const comboSubtotal = Number(comboRow.discountedPrice) * playerCount;
+      orderSubtotal += comboSubtotal;
 
       const weights = resolved.map(
-        (r) =>
-          catalogLineWeightPerPerson(r.pkg.pricingType, Number(r.pkg.price)) * playerCount
+        (r) => catalogLineWeightPerPerson(r.pkg.pricingType, Number(r.pkg.price)) * playerCount
       );
-      const totalCents = Math.round(orderSubtotal * 100);
+      const totalCents = Math.round(comboSubtotal * 100);
       const centsParts = allocateProportionalCents(totalCents, weights);
 
-      validatedLines = resolved.map((r, i) => {
+      resolved.forEach((r, i) => {
         const itemSubtotal = centsParts[i]! / 100;
         const unitPrice = playerCount > 0 ? itemSubtotal / playerCount : itemSubtotal;
-        return {
+        validatedLines.push({
           activityId: r.activity.id,
           pricingOptionId: r.pkg.id,
           bookingDate,
@@ -129,63 +180,9 @@ export async function POST(req: NextRequest) {
           itemSubtotal,
           comboId: comboRow.id,
           selectedOptionLabel: `${r.pkg.label} (Combo)`,
-        };
+        });
       });
-
-      const finalOrder = await finalizeOrderTransaction({
-        sessionUserId: session?.user?.id,
-        customerName,
-        customerEmail,
-        customerPhone,
-        giftCardCode,
-        couponCode,
-        orderSubtotal,
-        validatedLines,
-      });
-
-      return apiSuccess(finalOrder);
     }
-
-    // ——— Cart checkout (existing behavior) ———
-    const activityIds = items.map((i) => i.activityId);
-    const pricingIds = items.map((i) => i.pricingOptionId);
-
-    const activitiesData = await db.query.activities.findMany({
-      where: and(inArray(activities.id, activityIds), eq(activities.isActive, true)),
-    });
-
-    const pricingData = await db.query.gamePricing.findMany({
-      where: and(inArray(gamePricing.id, pricingIds), eq(gamePricing.isActive, true)),
-    });
-
-    let orderSubtotal = 0;
-    validatedLines = items.map((item) => {
-      const activity = activitiesData.find((a) => a.id === item.activityId);
-      const pkg = pricingData.find((p) => p.id === item.pricingOptionId);
-
-      if (!activity || !pkg) {
-        throw new Error(`Activity or Pricing Option not found for item: ${item.activityId}`);
-      }
-
-      const unitPrice = Number(pkg.price);
-      const isMultipliable = ["per_person", "per_laps", "per_minutes"].includes(pkg.pricingType);
-      const itemSubtotal = isMultipliable ? unitPrice * item.playerCount : unitPrice;
-
-      orderSubtotal += itemSubtotal;
-
-      return {
-        activityId: item.activityId,
-        pricingOptionId: item.pricingOptionId,
-        bookingDate: item.bookingDate,
-        playerCount: item.playerCount,
-        activity,
-        pkg,
-        unitPrice,
-        itemSubtotal,
-        comboId: null,
-        selectedOptionLabel: pkg.label,
-      };
-    });
 
     const finalOrder = await finalizeOrderTransaction({
       sessionUserId: session?.user?.id,
