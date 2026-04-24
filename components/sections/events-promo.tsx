@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const EVENT_TYPES = [
@@ -29,7 +29,7 @@ export function EventsPromo() {
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 text-left">
           <div className="w-full space-y-3 mx-0">
             <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
-              ⚡ Premium Bookings
+              <Crown className="w-3 h-3 mr-1.5 fill-current" /> Premium Bookings
             </span>
             <h2 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tightest leading-[1.1]">
               Host Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/40">Big Event</span>

@@ -7,14 +7,8 @@ import { MapPin, Phone, Mail, Instagram, Facebook, Linkedin } from "lucide-react
 export function Footer() {
   return (
     <footer className="bg-[#050A15] relative overflow-hidden">
-      {/* Speed divider top */}
-      <div className="h-1 bg-gradient-to-r from-primary via-secondary to-transparent w-full" />
-      
-      {/* Decorative diagonal */}
-      <div
-        className="absolute top-0 right-0 w-1/3 h-full bg-secondary/10 pointer-events-none"
-        style={{ clipPath: "polygon(20% 0, 100% 0, 100% 100%, 0 100%)" }}
-      />
+      {/* Top Border */}
+      <div className="h-px bg-white/5 w-full" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 relative z-10">
         {/* Brand */}

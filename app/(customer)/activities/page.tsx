@@ -6,7 +6,7 @@ import { ActivityCard } from "@/components/activity/activity-card";
 import { ComboEntryCard } from "@/components/combo/combo-entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useActivities } from "@/lib/hooks/use-activities";
-import { Loader2 } from "lucide-react";
+import { Loader2, Gauge } from "lucide-react";
 
 const container = {
   hidden: { opacity: 0 },
@@ -68,7 +68,7 @@ export default function ActivitiesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col gap-4"
           >
-            <span className="badge-sport badge-blue w-fit shadow-sm shadow-secondary/10">⚡ All Experiences</span>
+            <span className="badge-sport badge-blue w-fit shadow-sm shadow-secondary/10"><Gauge className="w-3 h-3 mr-1.5 fill-current" /> All Experiences</span>
             <h1 className="font-display text-3xl sm:text-5xl md:text-7xl text-foreground tracking-wide uppercase">
               PICK YOUR <span className="text-secondary">ADRENALINE</span>
             </h1>

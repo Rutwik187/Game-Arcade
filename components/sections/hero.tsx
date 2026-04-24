@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { useRef } from "react";
-import { ArrowRight, Play, Zap, Users, Trophy, Phone, Layers } from "lucide-react";
+import { ArrowRight, Play, Zap, Users, Trophy, Phone, Layers, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const siteActivities = [
@@ -190,7 +190,7 @@ export function CombinedHeroSection() {
           <div className="flex items-center justify-between mb-10">
             <div>
               <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
-                ⚡ PICK YOUR ADRENALINE
+                <Flame className="w-3 h-3 mr-1.5 fill-current" /> PICK YOUR ADRENALINE
               </span>
               <h2 className="font-display text-4xl md:text-5xl font-black text-foreground tracking-tightest leading-[1.1]">
                 Our Activities

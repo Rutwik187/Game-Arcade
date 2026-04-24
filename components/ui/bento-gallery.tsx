@@ -8,7 +8,7 @@ import {
   AnimatePresence,
 } from "framer-motion"
 import { cn } from "@/lib/utils"
-import { X, Maximize2 } from "lucide-react"
+import { X, Maximize2, Aperture } from "lucide-react"
 
 // Defines the structure for each image item in the gallery
 export type ImageItem = {
@@ -138,7 +138,7 @@ export const InteractiveImageBentoGallery: React.FC<
         className="container mx-auto px-6 text-left mb-12"
       >
         <span className="badge-sport badge-action mb-3 inline-flex text-[10px]">
-           ⚡ Captured Moments
+           <Aperture className="w-3 h-3 mr-1.5 fill-current" /> Captured Moments
         </span>
         <h2 className="font-display text-4xl md:text-5xl font-black tracking-tightest text-foreground uppercase leading-[1.1] mb-4">
           {title}

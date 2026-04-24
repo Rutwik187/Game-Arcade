@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, Variants } from "framer-motion"
-import { ArrowRight, Clock, Users } from "lucide-react"
+import { ArrowRight, Clock, Users, Flame } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -93,7 +93,7 @@ export function ActivitiesSection() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <span className="badge-sport badge-action mb-3 inline-flex">
-              ⚡ PICK YOUR ADRENALINE
+              <Flame className="w-3 h-3 mr-1.5 fill-current" /> PICK YOUR ADRENALINE
             </span>
             <h2 className="font-display text-5xl md:text-6xl text-foreground tracking-wide font-bold">
               Our Activities
