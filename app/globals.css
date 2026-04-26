@@ -113,6 +113,7 @@
   * {
     @apply border-border;
     box-sizing: border-box;
+    border-radius: 0px !important;
   }
   body {
     @apply bg-background text-foreground;

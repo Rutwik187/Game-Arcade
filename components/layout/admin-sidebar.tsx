@@ -37,7 +37,6 @@ const NAV_ITEMS = [
   { name: "Users", href: "/admin/users", icon: Users },
   { name: "Leads", href: "/admin/leads", icon: MessageSquare },
   { name: "Blog Posts", href: "/studio", icon: FileText },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export function AdminSidebar({ className, onItemClick }: { className?: string; onItemClick?: () => void }) {
@@ -57,85 +56,82 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
   };
 
   return (
-    <div className={cn("w-full bg-background-secondary/80 backdrop-blur-xl border-r border-border/10 h-full flex flex-col transition-all duration-300", className)}>
-      <div className="h-[72px] flex items-center px-6 border-b border-secondary/10">
+    <div className={cn("w-full bg-background relative border-r border-border/10 h-full flex flex-col transition-all duration-300", className)}>
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
+
+      <div className="h-[72px] flex items-center px-4 border-b border-border/5 relative z-10">
         <Link href="/admin/dashboard" className="flex items-center gap-3 group">
-          <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-white font-black shadow-lg shadow-secondary/20 group-hover:scale-110 transition-transform">
-            O
+          <div className="w-8 h-8 bg-primary flex items-center justify-center text-primary-foreground font-black shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform duration-300">
+            H
           </div>
-          <span className="font-display text-lg font-black text-foreground uppercase tracking-tighter">
-            High <span className="text-secondary">Octane</span>
+          <span className="font-display text-lg font-black text-foreground uppercase tracking-tightest">
+            OCTANE <span className="text-primary tracking-tighter opacity-80 italic">PRO</span>
           </span>
         </Link>
       </div>
-      
-      <div className="flex-1 overflow-y-auto py-8 px-4 space-y-6">
-        <div>
-          <div className="text-[10px] font-display font-bold text-muted-foreground uppercase tracking-[0.2em] pl-4 mb-4 opacity-50">
-            System Management
-          </div>
-          
-          <nav className="space-y-1.5 relative">
-            {NAV_ITEMS.map((item) => {
-              const isActive = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onItemClick}
-                  className={cn(
-                    "group relative flex items-center gap-3 px-4 py-2.5 rounded-xl font-body text-sm transition-all duration-200 outline-none overflow-hidden",
-                    isActive
-                      ? "text-secondary font-bold"
-                      : "text-foreground-muted hover:text-foreground hover:bg-secondary/5"
-                  )}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-pill"
-                      className="absolute inset-0 bg-secondary/5 border-l-4 border-secondary shadow-[inset_4px_0_12px_rgba(18,135,209,0.05)]"
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                    />
-                  )}
-                  
-                  <item.icon className={cn(
-                    "w-5 h-5 transition-transform duration-200 group-hover:scale-110 z-10",
-                    isActive ? "text-secondary" : "text-foreground-muted group-hover:text-foreground"
-                  )} />
-                  <span className="relative z-10">{item.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+
+      <div className="flex-1 overflow-y-auto px-2 py-4 relative z-10 custom-scrollbar">
+        <nav className="space-y-0.5 relative">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onItemClick}
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-3 font-body text-sm transition-all duration-200 outline-none overflow-hidden",
+                  isActive
+                    ? "text-primary font-bold bg-primary/10"
+                    : "text-foreground-muted hover:text-foreground hover:bg-white/5"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="active-nav-indicator"
+                    className="absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_12px_hsl(var(--primary))]"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+
+                <item.icon className={cn(
+                  "w-4 h-4 transition-transform duration-300 group-hover:scale-110 z-10",
+                  isActive ? "text-primary" : "text-foreground-subtle group-hover:text-foreground"
+                )} />
+                <span className="relative z-10 uppercase tracking-widest text-[10px] font-black">{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      <div className="p-4 mt-auto">
-        <div className="bg-background-elevated/40 backdrop-blur-sm rounded-2xl border border-border/5 p-4 space-y-4 shadow-xl">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Avatar className="h-11 w-11 border-2 border-secondary/20 p-0.5 shadow-sm">
-                <AvatarImage src={user?.image || ""} className="rounded-full" />
-                <AvatarFallback className="bg-secondary/10 text-secondary text-sm font-bold">
-                  {user?.name?.charAt(0).toUpperCase() || "A"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-background-elevated rounded-full" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-body text-sm font-bold text-foreground truncate">{user?.name || "Administrator"}</p>
-              <p className="font-body text-[10px] text-muted-foreground truncate uppercase tracking-widest">{user?.role || "Console Manager"}</p>
-            </div>
+      <div className="mt-auto relative z-10 border-t border-border/5 bg-white/5">
+        <div className="flex items-center gap-3 p-4 relative z-10 overflow-hidden group">
+          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          
+          <div className="relative shrink-0">
+            <Avatar className="h-9 w-9 border border-primary/20 p-0.5">
+              <AvatarImage src={user?.image || ""} className="object-cover" />
+              <AvatarFallback className="bg-primary/10 text-primary text-xs font-black">
+                {user?.name?.charAt(0).toUpperCase() || "A"}
+              </AvatarFallback>
+            </Avatar>
+            <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border border-background-elevated" />
           </div>
           
-          <Button 
-            variant="ghost" 
-            size="sm" 
+          <div className="flex-1 min-w-0">
+            <p className="font-display text-[11px] font-black text-foreground truncate uppercase tracking-tighter leading-none mb-1">{user?.name || "Administrator"}</p>
+            <p className="font-body text-[8px] text-primary/70 truncate uppercase tracking-widest font-black leading-none">{user?.role || "Console Manager"}</p>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleLogout}
-            className="w-full justify-start gap-3 h-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
+            className="h-8 w-8 text-foreground-subtle hover:text-destructive hover:bg-destructive/10 transition-all duration-300 border border-transparent hover:border-destructive/20 active:scale-90 shrink-0"
+            title="Terminate Session"
           >
-            <LogOut className="w-4 h-4" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Sign Out</span>
+            <LogOut className="w-3.5 h-3.5" />
           </Button>
         </div>
       </div>

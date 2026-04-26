@@ -24,12 +24,13 @@ function LoginForm() {
   }
 
   return (
-    <div className="bg-white/80 border border-white/40 p-8 rounded-2xl shadow-2xl backdrop-blur-xl">
-      <h2 className="text-2xl font-bold text-foreground mb-6">Welcome Back</h2>
+    <div className="bg-glass-dark p-8 rounded-2xl shadow-2xl backdrop-blur-xl border-border-accent">
+      <h2 className="text-3xl font-bold text-foreground mb-1 tracking-tighter">Welcome Back</h2>
+      <p className="text-foreground-muted text-sm mb-6">Login to your octane account</p>
       
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs uppercase tracking-wider text-foreground-muted font-bold mb-1.5 ml-1">
+          <label className="block text-[10px] uppercase tracking-widest text-foreground-subtle font-black mb-1.5 ml-1">
             Email Address
           </label>
           <input
@@ -37,13 +38,13 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-white border border-secondary/20 rounded-lg px-4 py-3 text-foreground focus:outline-none focus:border-secondary transition-colors"
+            className="w-full bg-background-elevated/50 border border-border rounded-lg px-4 py-3 text-foreground focus:outline-none focus:border-primary transition-all placeholder:text-foreground-subtle"
             placeholder="rider@highoctane.in"
           />
         </div>
 
         <div>
-          <label className="block text-xs uppercase tracking-wider text-foreground-muted font-bold mb-1.5 ml-1">
+          <label className="block text-[10px] uppercase tracking-widest text-foreground-subtle font-black mb-1.5 ml-1">
             Password
           </label>
           <input
@@ -51,13 +52,13 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full bg-white border border-secondary/20 rounded-lg px-4 py-3 text-foreground focus:outline-none focus:border-secondary transition-colors"
+            className="w-full bg-background-elevated/50 border border-border rounded-lg px-4 py-3 text-foreground focus:outline-none focus:border-primary transition-all placeholder:text-foreground-subtle"
             placeholder="••••••••"
           />
         </div>
 
-        <div className="flex items-center justify-between text-xs pt-1">
-          <Link href="#" className="text-foreground-muted hover:text-secondary transition-colors text-xs">
+        <div className="flex items-center justify-end text-xs pt-1">
+          <Link href="#" className="text-foreground-subtle hover:text-primary transition-colors text-xs font-medium">
             Forgot Password?
           </Link>
         </div>
@@ -65,7 +66,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-primary hover:brightness-110 text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-[0_8px_20px_hsl(var(--primary)/0.3)]"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black py-4 rounded-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-4 shadow-lg shadow-primary/20 tracking-widest text-xs"
         >
           {isLoading ? "VROOM VROOM..." : "SIGN IN"}
         </button>
@@ -73,7 +74,7 @@ function LoginForm() {
 
       <div className="mt-8 text-center text-sm text-foreground-muted">
         New to the track?{" "}
-        <Link href="/register" className="text-secondary font-bold hover:underline">
+        <Link href="/register" className="text-primary font-bold hover:underline transition-all">
           Create Account
         </Link>
       </div>
