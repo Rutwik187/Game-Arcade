@@ -119,6 +119,12 @@ export default function CheckoutPage() {
   };
 
   const handleCheckout = async () => {
+    if (!session) {
+      toast.info("Please sign in to proceed with payment.");
+      router.push("/login?redirect=/checkout");
+      return;
+    }
+
     if (isCartEmpty) {
       toast.error("Your cart is empty.");
       return;
@@ -652,7 +658,7 @@ export default function CheckoutPage() {
                   {isProcessing ? (
                     <Loader2 className="w-5 h-5 animate-spin mr-3" />
                   ) : (
-                    "PROCEED TO PAY"
+                    !session ? "LOGIN TO PAY" : "PROCEED TO PAY"
                   )}
                 </Button>
                 <p className="text-[9px] text-muted-foreground text-center mt-5 font-bold uppercase tracking-[0.2em]">

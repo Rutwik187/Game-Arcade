@@ -13,6 +13,8 @@ export const env = createEnv({
     RAZORPAY_KEY_ID:     z.string(),
     RAZORPAY_KEY_SECRET: z.string(),
     RAZORPAY_WEBHOOK_SECRET: z.string(),
+    GOOGLE_CLIENT_ID:    z.string(),
+    GOOGLE_CLIENT_SECRET: z.string(),
   },
   client: {
     NEXT_PUBLIC_APP_URL:         z.string().url(),
@@ -29,6 +31,8 @@ export const env = createEnv({
     RAZORPAY_KEY_ID:             process.env.RAZORPAY_KEY_ID,
     RAZORPAY_KEY_SECRET:         process.env.RAZORPAY_KEY_SECRET,
     RAZORPAY_WEBHOOK_SECRET:     process.env.RAZORPAY_WEBHOOK_SECRET,
+    GOOGLE_CLIENT_ID:            process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET:        process.env.GOOGLE_CLIENT_SECRET,
     NEXT_PUBLIC_APP_URL:         process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_APP_NAME:        process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,

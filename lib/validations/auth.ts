@@ -4,8 +4,7 @@ export const signUpSchema = z.object({
   name:     z.string().min(2).max(50),
   email:    z.string().email(),
   password: z.string()
-    .min(8, "Minimum 8 characters")
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "Need uppercase, lowercase, and number"),
+    .min(8, "Minimum 8 characters"),
 })
 
 export const signInSchema = z.object({

@@ -141,7 +141,7 @@ export function Navbar() {
           </DropdownMenu>
         ) : !isPending ? (
           <Button variant="outline" size="sm" asChild className="font-semibold text-xs uppercase tracking-wider">
-            <Link href="/login">Login</Link>
+            <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>Login</Link>
           </Button>
         ) : null}
 
@@ -243,7 +243,7 @@ export function Navbar() {
                 </>
               ) : (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_LINKS.length * 0.08 }}>
-                  <Link href="/login" className="text-2xl font-display tracking-wider border-l-4 border-secondary pl-4 block py-1 text-secondary">
+                  <Link href={`/login?redirect=${encodeURIComponent(pathname)}`} className="text-2xl font-display tracking-wider border-l-4 border-secondary pl-4 block py-1 text-secondary">
                     Login
                   </Link>
                 </motion.div>
