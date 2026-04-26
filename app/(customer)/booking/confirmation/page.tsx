@@ -32,6 +32,66 @@ function ConfirmationContent() {
     toast.success("ID copied to clipboard");
   };
 
+  const handleShare = async (booking: any) => {
+    const shareData = {
+      title: `Booking Confirmation - ${booking.activity?.name}`,
+      text: `I just booked ${booking.activity?.name} at High Octane! My booking code is ${booking.bookingCode}.`,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        toast.success("Shared successfully");
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success("Link copied to clipboard");
+      }
+    } catch (err: any) {
+      if (err.name !== "AbortError") {
+        toast.error("Failed to share");
+      }
+    }
+  };
+
+  const handleDownload = async (bookingId: string) => {
+    const element = document.getElementById(`booking-card-${bookingId}`);
+    if (!element) {
+      toast.error("Card not found");
+      return;
+    }
+
+    const toastId = toast.loading("Generating PDF...");
+
+    try {
+      const { toPng } = await import("html-to-image");
+      const jsPDF = (await import("jspdf")).jsPDF;
+
+      // Use html-to-image which has better support for modern CSS (oklch, oklab, etc.)
+      const dataUrl = await toPng(element, {
+        quality: 1,
+        pixelRatio: 2,
+        backgroundColor: "#0A0D11",
+        cacheBust: true,
+      });
+
+      const pdf = new jsPDF({
+        orientation: element.offsetWidth > element.offsetHeight ? "landscape" : "portrait",
+        unit: "px",
+        format: [element.offsetWidth, element.offsetHeight],
+      });
+
+      pdf.addImage(dataUrl, "PNG", 0, 0, element.offsetWidth, element.offsetHeight);
+      pdf.save(`booking-${bookingId}.pdf`);
+
+      toast.success("Downloaded successfully", { id: toastId });
+    } catch (error) {
+      console.error("PDF Error:", error);
+      toast.error("Failed to generate PDF. Please try again.");
+      toast.dismiss(toastId);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-hero">
@@ -98,7 +158,11 @@ function ConfirmationContent() {
 
             <div className="space-y-6">
               {items.map((b: any, index: number) => (
-                <Card key={b.id} className="w-full bg-background-elevated border-border/10 overflow-hidden text-left">
+                <Card 
+                  key={b.id} 
+                  id={`booking-card-${b.id}`}
+                  className="w-full bg-background-elevated border-border/10 overflow-hidden text-left"
+                >
                   <div className="flex flex-col md:flex-row">
                     <div className="p-6 md:p-8 flex-1">
                       <div className="flex justify-between items-start mb-4">
@@ -116,7 +180,7 @@ function ConfirmationContent() {
                       <div className="space-y-2 mb-6">
                         <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Date</span>
-                          <span className="font-bold">{format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
+                          <span className="font-bold">{b.bookingDate && format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
                         </div>
                         <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Package</span>
@@ -129,10 +193,20 @@ function ConfirmationContent() {
                       </div>
 
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="h-8 text-[10px] tracking-widest uppercase">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-8 text-[10px] tracking-widest uppercase"
+                          onClick={() => handleDownload(b.id)}
+                        >
                           <Download className="w-3 h-3 mr-1" /> PDF
                         </Button>
-                        <Button variant="outline" size="sm" className="h-8 text-[10px] tracking-widest uppercase">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-8 text-[10px] tracking-widest uppercase"
+                          onClick={() => handleShare(b)}
+                        >
                           <Share2 className="w-3 h-3 mr-1" /> Share
                         </Button>
                       </div>
