@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const page = parseInt(searchParams.get("page") || "1")
   const limit = parseInt(searchParams.get("limit") || "20")
   const status = searchParams.get("status")
+  const paymentStatus = searchParams.get("paymentStatus")
   const date = searchParams.get("date")
   const activityId = searchParams.get("activityId")
   const search = searchParams.get("search")
@@ -21,6 +22,7 @@ export async function GET(req: Request) {
   try {
     const filters = []
     if (status) filters.push(eq(bookings.status, status as any))
+    if (paymentStatus) filters.push(eq(bookings.paymentStatus, paymentStatus as any))
     if (date) filters.push(eq(bookings.bookingDate, date))
     if (activityId) filters.push(eq(bookings.activityId, activityId))
     if (search) {

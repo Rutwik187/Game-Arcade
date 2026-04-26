@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MessageSquare, Download, Filter } from "lucide-react";
+import { MessageSquare, Download } from "lucide-react";
 import { db } from "@/lib/db";
 import { leads } from "@/lib/db/app-schema";
 import { desc } from "drizzle-orm";
@@ -18,14 +18,8 @@ export default async function LeadsPage() {
           <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Lead Management</h1>
           <p className="font-body text-muted-foreground">Track and manage customer enquiries from your website.</p>
         </div>
-        
         <div className="flex gap-3">
-          <Button variant="outline" className="h-10 px-4 font-display text-[10px] uppercase tracking-widest font-black border-secondary/10 hover:bg-secondary/5 group">
-            <Filter className="w-4 h-4 mr-2 group-hover:rotate-180 transition-transform" /> Filter
-          </Button>
-          <Button className="h-10 px-4 font-display text-[10px] uppercase tracking-widest font-black group">
-            <Download className="w-4 h-4 mr-2 group-hover:translate-y-0.5 transition-transform" /> Export
-          </Button>
+
         </div>
       </div>
 

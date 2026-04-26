@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, Filter, MoreHorizontal, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Search, MoreHorizontal, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 
 import { Input } from "@/components/ui/input";
@@ -22,11 +22,27 @@ import { useAdminBookings, useUpdateBookingStatus } from "@/lib/hooks/use-admin-
 
 export default function BookingsPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState("all");
+  const [statusFilter, setStatusFilter] = React.useState("confirmed_paid");
+
+  // Map composite filter values to API params
+  const getFilterParams = (filter: string) => {
+    switch (filter) {
+      case "confirmed_paid":
+        return { status: "confirmed", paymentStatus: "paid" };
+      case "pending":
+        return { status: "pending" };
+      case "pending_payment":
+        return { paymentStatus: "pending" };
+      case "all":
+        return {};
+      default:
+        return { status: filter };
+    }
+  };
 
   const { data: bookingsRes, isLoading } = useAdminBookings({
     search: searchTerm,
-    status: statusFilter === "all" ? undefined : statusFilter,
+    ...getFilterParams(statusFilter),
   });
 
   const updateStatus = useUpdateBookingStatus();
@@ -61,19 +77,16 @@ export default function BookingsPage() {
               <SelectValue placeholder="Filter Status" />
             </SelectTrigger>
             <SelectContent className="bg-background-secondary border-border/20 text-foreground">
+              <SelectItem value="confirmed_paid">Confirmed & Paid</SelectItem>
               <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="pending">Pending Bookings</SelectItem>
+              <SelectItem value="pending_payment">Payment Pending</SelectItem>
               <SelectItem value="confirmed">Confirmed</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
               <SelectItem value="used">Used</SelectItem>
               <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <Button variant="outline" className="w-full md:w-auto h-10 border-border/20">
-          <Filter className="w-4 h-4 mr-2" />
-          More Filters
-        </Button>
       </div>
 
       {/* Table */}

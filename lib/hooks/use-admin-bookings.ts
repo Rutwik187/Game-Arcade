@@ -17,6 +17,7 @@ interface PaginatedResponse<T> {
 
 export type AdminBookingsFilters = {
   status?: string
+  paymentStatus?: string
   date?: string
   activityId?: string
   search?: string
