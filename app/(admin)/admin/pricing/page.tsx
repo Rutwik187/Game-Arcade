@@ -70,8 +70,14 @@ export default function PricingPage() {
   }, [selectedActivityId, selectedActivity]);
 
   const handleAddSubmit = async () => {
-    if (!newRow.label || !newRow.price) {
+    if (!newRow.label || newRow.price === "") {
       toast.error("Label and price are required");
+      return;
+    }
+
+    const parsedPrice = parseFloat(newRow.price);
+    if (isNaN(parsedPrice) || parsedPrice < 0) {
+      toast.error("Please enter a valid actual price (0 or more)");
       return;
     }
     
@@ -79,7 +85,7 @@ export default function PricingPage() {
       activityId: selectedActivityId,
       label: newRow.label,
       pricingType: newRow.pricingType as any,
-      price: parseFloat(newRow.price),
+      price: parsedPrice,
       quantity: newRow.quantity ? parseInt(newRow.quantity) : null,
       durationMinutes: newRow.durationMinutes ? parseInt(newRow.durationMinutes) : null,
       isActive: true,
