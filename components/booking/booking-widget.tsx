@@ -35,7 +35,7 @@ export function BookingWidget({ activity }: { activity: ActivityProps }) {
     }
   }, [pricingOptions, selectedOptionId]);
 
-  const isPerPerson = ["per_person", "per_laps", "per_minutes"].includes(selectedOption?.pricingType);
+  const isPerPerson = ["per_person", "per_laps", "per_minutes", "per_package"].includes(selectedOption?.pricingType);
   const unitPrice = selectedOption ? Number(selectedOption.price) : 0;
   const total = isPerPerson ? unitPrice * players : unitPrice;
 

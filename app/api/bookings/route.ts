@@ -68,7 +68,8 @@ export async function POST(req: Request) {
     const unitPrice = Number(pricingOption.price)
     
     // Per-person multiplies by playerCount, others are flat packages.
-    const subtotal = pricingOption.pricingType === "per_person" 
+    const isMultipliable = ["per_person", "per_laps", "per_minutes", "per_package"].includes(pricingOption.pricingType)
+    const subtotal = isMultipliable 
       ? unitPrice * data.playerCount 
       : unitPrice
 
