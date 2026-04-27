@@ -179,16 +179,24 @@ function ConfirmationContent() {
                       
                       <div className="space-y-2 mb-6">
                         <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Name</span>
+                          <span className="font-bold text-right truncate pl-4">{order?.customerName || booking?.customerName || b.customerName || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Email</span>
+                          <span className="font-bold text-right truncate pl-4 max-w-[180px] sm:max-w-[250px]" title={order?.customerEmail || booking?.customerEmail || b.customerEmail}>{order?.customerEmail || booking?.customerEmail || b.customerEmail || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Date</span>
-                          <span className="font-bold">{b.bookingDate && format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
+                          <span className="font-bold text-right pl-4">{b.bookingDate && format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
                         </div>
                         <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Package</span>
-                          <span className="font-bold">{b.pricingOption?.label}</span>
+                          <span className="font-bold text-right pl-4">{b.pricingOption?.label}</span>
                         </div>
                         <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Guests</span>
-                          <span className="font-bold">{b.playerCount}</span>
+                          <span className="font-bold text-right pl-4">{b.playerCount}</span>
                         </div>
                       </div>
 

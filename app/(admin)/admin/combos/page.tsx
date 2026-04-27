@@ -162,8 +162,8 @@ export default function AdminCombosPage() {
             )}
             {rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="max-w-[200px] align-top font-medium">{row.name}</TableCell>
-                <TableCell className="align-top text-sm text-muted-foreground">
+                <TableCell className="max-w-[200px] align-top font-medium whitespace-normal">{row.name}</TableCell>
+                <TableCell className="align-top text-sm text-muted-foreground whitespace-normal">
                   <ul className="list-disc space-y-1 pl-4">
                     {row.lines.map((l) => (
                       <li key={`${row.id}-${l.activity.id}-${l.packageLabel}`}>
