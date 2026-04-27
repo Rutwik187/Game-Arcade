@@ -15,7 +15,9 @@ export async function GET(
         eq(activities.isActive, true)
       ),
       with: {
-        gamePricing: true,
+        gamePricing: {
+          where: (pricing, { eq }) => eq(pricing.isDeleted, false)
+        },
       },
     })
 

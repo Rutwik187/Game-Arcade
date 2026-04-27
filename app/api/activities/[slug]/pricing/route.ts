@@ -16,7 +16,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     const pricingOptions = await db.query.gamePricing.findMany({
       where: and(
         eq(gamePricing.activityId, activity.id),
-        eq(gamePricing.isActive, true)
+        eq(gamePricing.isActive, true),
+        eq(gamePricing.isDeleted, false)
       ),
       orderBy: [asc(gamePricing.sortOrder), asc(gamePricing.price)],
     })

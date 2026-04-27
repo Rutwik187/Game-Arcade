@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { gamePricing, activities } from "@/lib/db/app-schema"
+import { gamePricing, activities, bookings } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { createPricingOptionSchema, updatePricingOptionSchema } from "@/lib/validations/pricing"
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
 
   try {
     const data = await db.query.gamePricing.findMany({
-      where: eq(gamePricing.activityId, activityId),
+      where: and(eq(gamePricing.activityId, activityId), eq(gamePricing.isDeleted, false)),
       orderBy: [asc(gamePricing.sortOrder), asc(gamePricing.price)],
     })
     return apiSuccess(data)
@@ -132,6 +132,24 @@ export async function DELETE(req: Request) {
   if (!id) return apiError("id required", 400)
 
   try {
+    // Check for associated bookings to prevent foreign key errors
+    const existingBookings = await db.query.bookings.findFirst({
+      where: eq(bookings.pricingOptionId, id)
+    })
+
+    if (existingBookings) {
+      // Soft delete if there are existing bookings
+      const [deletedPricing] = await db.update(gamePricing)
+        .set({ isDeleted: true, isActive: false, updatedAt: new Date() })
+        .where(eq(gamePricing.id, id))
+        .returning()
+      
+      if (deletedPricing) {
+        await db.update(activities).set({ updatedAt: new Date() }).where(eq(activities.id, deletedPricing.activityId))
+      }
+      return apiSuccess({ success: true, message: "Soft deleted" })
+    }
+
     const [deletedPricing] = await db.delete(gamePricing).where(eq(gamePricing.id, id)).returning()
     
     if (deletedPricing) {
@@ -140,6 +158,10 @@ export async function DELETE(req: Request) {
 
     return apiSuccess({ success: true })
   } catch (error: any) {
+    // Handle generic foreign key constraint violation (PostgreSQL code 23503)
+    if (error.code === '23503') {
+       return apiError("Cannot delete because this item is referenced by other records.", 400)
+    }
     return apiError(error.message, 500)
   }
 }
