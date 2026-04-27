@@ -46,13 +46,17 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
   const user = session?.user;
 
   const handleLogout = async () => {
-    try {
-      await authClient.signOut();
-      toast.success("Logged out successfully");
-      router.push("/");
-    } catch (error) {
-      toast.error("Failed to log out");
-    }
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Logged out successfully");
+          window.location.href = "/";
+        },
+        onError: (ctx) => {
+          toast.error(ctx.error.message || "Failed to log out");
+        }
+      }
+    });
   };
 
   return (
@@ -107,9 +111,9 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
 
       <div className="mt-auto relative z-10 border-t border-border/5 bg-white/5">
         <div className="flex items-center gap-3 p-4 relative z-10 overflow-hidden group">
-          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
           
-          <div className="relative shrink-0">
+          <div className="relative shrink-0 z-10">
             <Avatar className="h-9 w-9 border border-primary/20 p-0.5">
               <AvatarImage src={user?.image || ""} className="object-cover" />
               <AvatarFallback className="bg-primary/10 text-primary text-xs font-black">
@@ -119,7 +123,7 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
             <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border border-background-elevated" />
           </div>
           
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 relative z-10">
             <p className="font-display text-[11px] font-black text-foreground truncate uppercase tracking-tighter leading-none mb-1">{user?.name || "Administrator"}</p>
             <p className="font-body text-[8px] text-primary/70 truncate uppercase tracking-widest font-black leading-none">{user?.role || "Console Manager"}</p>
           </div>
@@ -128,7 +132,7 @@ export function AdminSidebar({ className, onItemClick }: { className?: string; o
             variant="ghost"
             size="icon"
             onClick={handleLogout}
-            className="h-8 w-8 text-foreground-subtle hover:text-destructive hover:bg-destructive/10 transition-all duration-300 border border-transparent hover:border-destructive/20 active:scale-90 shrink-0"
+            className="relative z-10 h-8 w-8 text-foreground-subtle hover:text-destructive hover:bg-destructive/10 transition-all duration-300 border border-transparent hover:border-destructive/20 active:scale-90 shrink-0"
             title="Terminate Session"
           >
             <LogOut className="w-3.5 h-3.5" />
