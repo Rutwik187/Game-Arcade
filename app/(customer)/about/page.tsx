@@ -8,7 +8,7 @@ import {
   Users, 
   ShieldCheck, 
   Trophy, 
-  Zap, 
+  Gamepad2, 
   Clock, 
   Phone, 
   Mail, 
@@ -35,8 +35,7 @@ const MILESTONES = [
 
 const STATS = [
   { label: "Elite Experience", value: "12+", icon: Trophy, suffix: "Years" },
-  { label: "Action Zones", value: "80+", icon: Zap, suffix: "Activities" },
-  { label: "Professional Team", value: "48+", icon: Users, suffix: "Trained Staff" },
+  { label: "Action Zones", value: "80+", icon: Gamepad2, suffix: "Activities" },
   { label: "Total Arena", value: "55k", icon: Target, suffix: "Sq. Ft." },
 ];
 
@@ -172,23 +171,31 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-4">
                 {STATS.map((stat, i) => (
                   <motion.div
                     key={stat.label}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
-                    className="p-8 bg-background-elevated/40 backdrop-blur-md border border-white/5 space-y-4 group hover:border-primary/20 transition-all duration-500"
+                    className="relative p-6 bg-background-elevated/40 backdrop-blur-md border border-white/5 group hover:border-primary/30 transition-all duration-500 flex items-center gap-6 overflow-hidden"
                   >
-                    <div className="w-12 h-12 bg-primary/10 flex items-center justify-center rounded-none group-hover:scale-110 transition-transform">
+                    {/* Hover Effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
+                    
+                    <div className="relative z-10 w-14 h-14 bg-primary/10 border border-primary/20 flex-shrink-0 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-500">
                        <stat.icon className="w-6 h-6 text-primary" />
                     </div>
-                    <div>
-                       <div className="font-display text-4xl font-black text-foreground uppercase tracking-tight">{stat.value}</div>
-                       <div className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em] mt-1">{stat.suffix}</div>
-                       <div className="font-body text-xs text-white/40 mt-3">{stat.label}</div>
+                    
+                    <div className="relative z-10 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                       <div>
+                         <div className="font-display text-4xl font-black text-foreground uppercase tracking-tight leading-none mb-1">{stat.value}</div>
+                         <div className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em]">{stat.suffix}</div>
+                       </div>
+                       <div className="font-body text-xs text-primary/80 font-medium uppercase tracking-widest bg-primary/5 px-4 py-2 border border-primary/20 self-start sm:self-auto group-hover:bg-primary/10 transition-colors">
+                         {stat.label}
+                       </div>
                     </div>
                   </motion.div>
                 ))}
@@ -314,11 +321,7 @@ export default function AboutPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#050A15] via-transparent to-transparent" />
                </div>
-               {/* Data Points */}
-               <div className="absolute -top-6 -right-6 p-8 bg-secondary shadow-[0_0_50px_rgba(59,130,246,0.3)] border border-white/20 hidden md:block">
-                  <div className="font-display text-5xl font-black text-white">48+</div>
-                  <p className="font-body text-[10px] uppercase tracking-[0.2em] text-white/60 mt-1">Certified Technicians</p>
-               </div>
+
             </motion.div>
           </div>
         </div>
@@ -335,7 +338,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {[
               { name: "Jitendra Mahendra Shringi", role: "Director" },
-              { name: "Manoj Mahendra Shringi", role: "Director" },
+              { name: "Prem Sunil Sharma", role: "Director" },
               { name: "Haresh Naresh Shringi", role: "Director" }
             ].map((director, i) => (
               <motion.div
@@ -438,11 +441,11 @@ export default function AboutPage() {
                       </div>
                       <div className="space-y-4">
                          <div className="flex justify-between items-center group">
-                            <span className="font-body text-white/40 text-sm">Weekdays</span>
-                            <span className="font-display font-bold text-white uppercase tracking-wider text-sm group-hover:text-primary transition-colors">1 PM - 10 PM</span>
+                            <span className="font-body text-white/40 text-sm">Mon - Fri</span>
+                            <span className="font-display font-bold text-white uppercase tracking-wider text-sm group-hover:text-primary transition-colors">1 PM - 9:30 PM</span>
                          </div>
                          <div className="flex justify-between items-center group">
-                            <span className="font-body text-white/40 text-sm">Weekends</span>
+                            <span className="font-body text-white/40 text-sm">Sat - Sun</span>
                             <span className="font-display font-bold text-white uppercase tracking-wider text-sm group-hover:text-primary transition-colors">1 PM - 10 PM</span>
                          </div>
                       </div>
@@ -460,11 +463,11 @@ export default function AboutPage() {
                             </div>
                             <span className="font-body text-white/80 font-medium group-hover:text-white transition-colors tracking-wide">+91 86000 63778</span>
                          </a>
-                         <a href="mailto:highoctanepunecity@gmail.com" className="flex items-center gap-4 group">
+                         <a href="mailto:info@highoctane.in" className="flex items-center gap-4 group">
                             <div className="w-10 h-10 bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                                <Mail className="w-4 h-4 text-white/60 group-hover:text-primary" />
                             </div>
-                            <span className="font-body text-white/80 font-medium group-hover:text-white transition-colors break-all text-xs lg:text-sm">highoctanepunecity@gmail.com</span>
+                            <span className="font-body text-white/80 font-medium group-hover:text-white transition-colors break-all text-xs lg:text-sm">info@highoctane.in</span>
                          </a>
                       </div>
                    </div>
