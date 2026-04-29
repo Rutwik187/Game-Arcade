@@ -38,16 +38,20 @@ interface SlugOverride {
   excludePricingLabels?: string[];
   /** Hide the Difficulty Level badge */
   hideDifficulty?: boolean;
+  /** Image override */
+  image?: string;
 }
 
 const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
-  "pro-go-karting": {
+    "pro-go-karting": {
+    image: "/photos/go-karting/go-karting-primary.jpg",
     description: "Strap in. Hit the throttle. Conquer Pune's only indoor 270m racing track—blast through sharp turns, chase pure speed, and race head-to-head with your family and friends in High Octane karts.",
     hideAge: true,
     rules: "Go Kart Basic Safety Rules\n\n\u2022 Minimum height & age required.\n\u2022 Not allowed for pregnant women or people with serious health issues.\n\u2022 Helmet is compulsory. Tie long hair & avoid loose clothing.\n\u2022 No bumping or hitting other karts or tires in the surrounding area.\n\u2022 Listen to marshals at all times, listen to marshals briefing carefully. Do not stop on track. Enter/exit only when told. Stay seated in the kart.\n\u2022 Keep hands on steering at all times. Report any issue immediately.",
     excludePricingLabels: ["10-minute", "10 min"],
   },
   "cosmic-bowling": {
+    image: "/photos/bowling/bowling-primary.jpg",
     descriptionSuffix: "\n\nFeatures: Professional 4 lanes.",
     rules: "General Rules\n\n\u2022 Bowling shoes are compulsory, keep shoes dry (avoid slipping).\n\u2022 Follow staff instructions, do not step on the lane. Stay behind the foul line.\n\u2022 One player at a time, don't throw 2 balls at a time.\n\u2022 Keep food & drinks away from lanes.\n\u2022 Children must be supervised.\n\u2022 Use a suitable ball weight. Do not sit or climb on machines.\n\nPlay Safe. Respect the Lane. Enjoy the Game!",
     hideAge: true,
@@ -55,6 +59,7 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     excludePricingLabels: ["standard admission"],
   },
   "tactical-paintball": {
+    image: "/photos/paintball/paintball-primary.jpg",
     description: "Squad Up. Step In. Own the Arena — Pune's Only Indoor Paintball War Zone.",
     rules: "Paintball Basic Safety Rules\n\n\u2022 Mask ON = Game ON & Mask OFF = Game STOP\n\u2022 Don't touch the trigger unless playing. Never point outside the field.\n\u2022 No shooting in safe zones. Follow referee instructions.\n\u2022 Don't shoot too close. If very near, say \"SURRENDER\".\n\u2022 Avoid shooting at close range. Any damage or injury caused will be your responsibility.\n\u2022 No pushing or fighting. No abusive language.\n\u2022 Follow the marshal's instructions and enjoy your game.",
     hideAge: true,
@@ -108,6 +113,7 @@ function applyOverrides(act: any) {
     pricing,
     showAge: !config.hideAge,
     showDifficulty: !config.hideDifficulty,
+    image: config.image ?? act.image ?? "",
   };
 }
 
@@ -176,8 +182,8 @@ export default function ActivityPage() {
             {/* Gallery */}
             <div className="flex justify-center lg:block">
               <div className="w-full flex-shrink-0 lg:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-lg overflow-hidden relative border shadow-sm bg-muted">
-                {activity.image ? (
-                  <Image src={activity.image} alt={display.name} fill unoptimized className="object-cover object-top" />
+                {display.image ? (
+                  <Image src={display.image} alt={display.name} fill unoptimized className="object-cover object-top" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <span className="font-display tracking-widest text-muted-foreground">No Image</span>
@@ -273,7 +279,7 @@ export default function ActivityPage() {
                 slug: activity.slug,
                 type: activity.type,
                 price: `₹${display.pricing[0]?.price ?? activity.gamePricing?.[0]?.price ?? "0"}`,
-                image: activity.image || "",
+                image: display.image || "",
               }}
             />
           </div>

@@ -9,7 +9,7 @@ const siteActivities = [
   {
     name: "Go-Karting",
     price: "499",
-    image: "/photos/go-karting/go-karting-1.jpg",
+    image: "/photos/go-karting/go-karting-primary.jpg",
     href: "/activities/pro-go-karting",
     desc: "The only indoor go-karting track.",
     tag: "MOST POPULAR",
@@ -21,7 +21,7 @@ const siteActivities = [
   {
     name: "Bowling",
     price: "349",
-    image: "/photos/bowling/bowling-1.png",
+    image: "/photos/bowling/bowling-primary.jpg",
     href: "/activities/cosmic-bowling",
     desc: "Neon lights, music & perfect strikes.",
     tag: "GREAT FOR GROUPS",
@@ -33,7 +33,7 @@ const siteActivities = [
   {
     name: "Paintball",
     price: "599",
-    image: "/photos/paintball/paintball-1.png",
+    image: "/photos/paintball/paintball-primary.jpg",
     href: "/activities/tactical-paintball",
     desc: "Squad Up. Step In. Own the Arena — Pune’s Only Indoor Paintball War Zone.",
     tag: "ADRENALINE RUSH",

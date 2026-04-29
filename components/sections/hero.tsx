@@ -14,7 +14,7 @@ export const siteActivities = [
     name: "Go-Karting",
     url: "/activities/pro-go-karting",
     des: "High-speed racing on our pro circuit.",
-    imgSrc: "/photos/go-karting/go-karting-1.jpg",
+    imgSrc: "/photos/go-karting/go-karting-primary.jpg",
     tag: "Most Popular",
   },
   {
@@ -22,7 +22,7 @@ export const siteActivities = [
     name: "Cosmic Bowling",
     url: "/activities/cosmic-bowling",
     des: "Neon lights, music & perfect strikes.",
-    imgSrc: "/photos/bowling/bowling-1.png",
+    imgSrc: "/photos/bowling/bowling-primary.jpg",
     tag: "Groups",
   },
   {
@@ -30,7 +30,7 @@ export const siteActivities = [
     name: "Tactical Paintball",
     url: "/activities/tactical-paintball",
     des: "Tactical team combat in varied zones.",
-    imgSrc: "/photos/paintball/paintball-1.png",
+    imgSrc: "/photos/paintball/paintball-primary.jpg",
     tag: "Adrenaline",
   },
   {
@@ -54,7 +54,7 @@ export const siteActivities = [
     name: "Combo",
     url: "/activities/combos",
     des: "Bundle multiple experiences at a better per-person price.",
-    imgSrc: "/photos/bowling/bowling-1.png",
+    imgSrc: "/photos/bowling/bowling-primary.jpg",
     tag: "Save",
   },
 ];
@@ -92,7 +92,7 @@ export function CombinedHeroSection() {
             muted
             loop
             playsInline
-            poster="/photos/go-karting/go-karting-1.jpg"
+            poster="/photos/go-karting/go-karting-primary.jpg"
             className="absolute inset-0 w-full h-full object-cover object-center"
           >
             <source src="/hero-video.mp4" type="video/mp4" />
@@ -222,7 +222,7 @@ export function CombinedHeroSection() {
                     {isCombo ? (
                       <>
                         <Image
-                          src="/photos/go-karting/go-karting-1.jpg"
+                          src="/photos/go-karting/go-karting-primary.jpg"
                           alt="Indoor go-karting at High Octane"
                           fill
                           priority={index < 3}

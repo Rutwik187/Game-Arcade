@@ -40,9 +40,9 @@ const STATS = [
 ];
 
 const GALLERY_IMAGES = [
-  { id: 1, title: "Go-Karting", desc: "Best-in-class Electric Go-Karts with advanced speed control.", url: "/photos/go-karting/go-karting-1.jpg" },
-  { id: 2, title: "Bowling", desc: "Premium Cosmic Bowling experience for friends and family.", url: "/photos/bowling/bowling-1.png" },
-  { id: 3, title: "Paintball", desc: "An all-season indoor Paintball arena with latest safety gear.", url: "/photos/paintball/paintball-1.png" },
+  { id: 1, title: "Go-Karting", desc: "Best-in-class Electric Go-Karts with advanced speed control.", url: "/photos/go-karting/go-karting-primary.jpg" },
+  { id: 2, title: "Bowling", desc: "Premium Cosmic Bowling experience for friends and family.", url: "/photos/bowling/bowling-primary.jpg" },
+  { id: 3, title: "Paintball", desc: "An all-season indoor Paintball arena with latest safety gear.", url: "/photos/paintball/paintball-primary.jpg" },
   { id: 4, title: "Arcade Games", desc: "A wide selection of classic and modern redemption games.", url: "/photos/arcade/arcade-1.png" },
 ];
 

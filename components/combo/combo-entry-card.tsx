@@ -6,7 +6,7 @@ import { Layers, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const COMBO_CARD_IMAGE = "/photos/go-karting/go-karting-1.jpg";
+const COMBO_CARD_IMAGE = "/photos/go-karting/go-karting-primary.jpg";
 
 /**
  * Sixth activity tile — mirrors {@link ActivityCard}: photo, gradient overlay, footer strip, then content.

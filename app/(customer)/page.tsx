@@ -16,7 +16,7 @@ const galleryImages = [
     id: "gk-1",
     title: "High-Speed Go-Karting",
     desc: "Unleash your inner racer on our professionally designed high-speed circuit.",
-    url: "/photos/go-karting/go-karting-1.jpg",
+    url: "/photos/go-karting/go-karting-primary.jpg",
   },
   {
     id: "gk-2",
@@ -64,7 +64,7 @@ const galleryImages = [
     id: "bw-3",
     title: "Perfect Frame",
     desc: "Celebrate every strike and spare in a vibrant, high-energy atmosphere.",
-    url: "/photos/bowling/bowling-1.png",
+    url: "/photos/bowling/bowling-primary.jpg",
   },
   {
     id: "bw-4",
@@ -82,7 +82,7 @@ const galleryImages = [
     id: "pb-1",
     title: "Tactical Paintball",
     desc: "Strategic team combat in our urban warfare inspired combat zones.",
-    url: "/photos/paintball/paintball-1.png",
+    url: "/photos/paintball/paintball-primary.jpg",
   },
   {
     id: "cn-1",
