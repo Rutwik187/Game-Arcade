@@ -118,6 +118,7 @@ export default function BookingsPage() {
                     <TableCell className="py-3">
                       <div className="font-body font-medium text-foreground">{booking.customerName}</div>
                       <div className="text-xs text-muted-foreground font-body">{booking.customerEmail}</div>
+                      <div className="text-xs text-muted-foreground font-body">{booking.customerPhone}</div>
                     </TableCell>
                     <TableCell className="py-3 text-sm text-foreground">
                       {booking.activity.name} <span className="text-muted-foreground">({booking.playerCount}p)</span>

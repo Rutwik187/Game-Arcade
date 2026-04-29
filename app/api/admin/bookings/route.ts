@@ -30,6 +30,7 @@ export async function GET(req: Request) {
         or(
           ilike(bookings.customerName, `%${search}%`),
           ilike(bookings.customerEmail, `%${search}%`),
+          ilike(bookings.customerPhone, `%${search}%`),
           ilike(bookings.bookingCode, `%${search}%`)
         )
       )

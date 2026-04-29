@@ -187,6 +187,10 @@ function ConfirmationContent() {
                           <span className="font-bold text-right truncate pl-4 max-w-[180px] sm:max-w-[250px]" title={order?.customerEmail || booking?.customerEmail || b.customerEmail}>{order?.customerEmail || booking?.customerEmail || b.customerEmail || "N/A"}</span>
                         </div>
                         <div className="flex justify-between font-body text-sm">
+                          <span className="text-muted-foreground">Phone</span>
+                          <span className="font-bold text-right pl-4">{order?.customerPhone || booking?.customerPhone || b.customerPhone || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between font-body text-sm">
                           <span className="text-muted-foreground">Date</span>
                           <span className="font-bold text-right pl-4">{b.bookingDate && format(new Date(b.bookingDate), "MMM dd, yyyy")}</span>
                         </div>

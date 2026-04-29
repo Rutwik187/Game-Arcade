@@ -68,16 +68,21 @@ export default function CheckoutPage() {
   const effectiveGiftDiscount = Math.min(cart.giftCardDiscount, giftApplicableAfterCoupon);
   const totalPayable = Math.max(0, subtotalAfterCoupon - effectiveGiftDiscount);
 
-  // Sync session guest info to cart store once
+  // Sync session guest info to cart store once on mount
+  const hasSyncedSession = React.useRef(false);
   React.useEffect(() => {
-    if (session?.user && !cart.guest.email) {
-      const [firstName = "", ...lastNameParts] = (session.user.name || "").split(" ");
-      cart.setGuest({
-        firstName,
-        lastName: lastNameParts.join(" "),
-        email: session.user.email || "",
-        phone: "",
-      });
+    if (hasSyncedSession.current) return;
+    if (session?.user) {
+      hasSyncedSession.current = true;
+      if (!cart.guest.email) {
+        const [firstName = "", ...lastNameParts] = (session.user.name || "").split(" ");
+        cart.setGuest({
+          firstName,
+          lastName: lastNameParts.join(" "),
+          email: session.user.email || "",
+          phone: "",
+        });
+      }
     }
   }, [session, cart]);
 

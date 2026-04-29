@@ -9,6 +9,7 @@ export interface OrderItem {
   orderCode: string;
   customerName: string;
   customerEmail: string;
+  customerPhone: string;
   totalAmount: string;
   subtotal: string;
   couponDiscount: string;

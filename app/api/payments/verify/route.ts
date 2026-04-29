@@ -1,9 +1,15 @@
 import { db } from "@/lib/db"
-import { payments, bookings, orders, giftCards, giftCardTransactions } from "@/lib/db/app-schema"
+import { payments, bookings, orders, giftCards, giftCardTransactions, activities, gamePricing } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { eq, and } from "drizzle-orm"
 import crypto from "crypto"
 import { env } from "@/lib/env"
+import { after } from "next/server"
+import { sendEmail } from "@/lib/email"
+import { OrderConfirmationEmail, AdminNewOrderEmail } from "@/lib/email/templates"
+import { generateQRCode } from "@/lib/utils/qr"
+
+const ADMIN_EMAIL = "info@highoctane.in"
 
 export async function POST(req: Request) {
   try {
@@ -150,8 +156,111 @@ export async function POST(req: Request) {
       }
     })
 
+    // 3. Fire-and-forget order confirmation emails using after()
+    //    This runs AFTER the response is sent, so email failures
+    //    never block or break the checkout flow.
+    if (orderId) {
+      after(async () => {
+        try {
+          await sendOrderEmails(orderId)
+        } catch (err) {
+          console.error("[email] Failed to send order confirmation emails:", err)
+        }
+      })
+    }
+
     return apiSuccess({ verified: true })
   } catch (err: any) {
     return apiError(err.message, 500)
   }
+}
+
+/**
+ * Fetches full order data with booking details and sends
+ * confirmation emails to the buyer and admin.
+ * All errors are caught internally — never throws.
+ */
+async function sendOrderEmails(orderId: string) {
+  // Fetch the order with its bookings + activity/pricing details
+  const orderData = await db.query.orders.findFirst({
+    where: eq(orders.id, orderId),
+    with: {
+      bookings: {
+        with: {
+          activity: true,
+          pricingOption: true,
+        },
+      },
+    },
+  })
+
+  if (!orderData) {
+    console.error("[email] Order not found for email:", orderId)
+    return
+  }
+
+  // Generate QR codes for each booking in parallel (async-parallel)
+  const items = await Promise.all(
+    orderData.bookings.map(async (b) => {
+      const qrCodeUrl = await generateQRCode(b.qrData)
+      return {
+        activityName: b.activity?.name ?? "Unknown Activity",
+        packageLabel: b.selectedOption ?? b.pricingOption?.label ?? "Standard",
+        bookingCode: b.bookingCode,
+        bookingDate: b.bookingDate,
+        playerCount: b.playerCount,
+        subtotal: `₹${b.subtotal}`,
+        qrCodeUrl,
+      }
+    })
+  )
+
+  // Admin items don't need QR codes
+  const adminItems = items.map(({ qrCodeUrl, ...rest }) => rest)
+
+  // Send both emails concurrently — each individually wrapped so one
+  // failure doesn't prevent the other from being sent (async-parallel).
+  const emailResults = await Promise.allSettled([
+    // Email to the buyer (with QR codes)
+    sendEmail({
+      to: orderData.customerEmail,
+      subject: `Order Confirmed — ${orderData.orderCode} | High Octane`,
+      react: OrderConfirmationEmail({
+        customerName: orderData.customerName,
+        orderCode: orderData.orderCode,
+        items,
+        subtotal: orderData.subtotal,
+        couponCode: orderData.couponCode,
+        couponDiscount: orderData.couponDiscount,
+        giftCardDiscount: orderData.giftCardDiscount,
+        totalAmount: orderData.totalAmount,
+      }),
+    }),
+
+    // Email to admin (no QR codes)
+    sendEmail({
+      to: ADMIN_EMAIL,
+      subject: `New Order: ${orderData.orderCode} — ${orderData.customerName}`,
+      react: AdminNewOrderEmail({
+        orderCode: orderData.orderCode,
+        customerName: orderData.customerName,
+        customerEmail: orderData.customerEmail,
+        customerPhone: orderData.customerPhone,
+        items: adminItems,
+        subtotal: orderData.subtotal,
+        couponCode: orderData.couponCode,
+        couponDiscount: orderData.couponDiscount,
+        giftCardDiscount: orderData.giftCardDiscount,
+        totalAmount: orderData.totalAmount,
+      }),
+    }),
+  ])
+
+  // Log any failures for observability
+  emailResults.forEach((result, i) => {
+    const target = i === 0 ? orderData.customerEmail : ADMIN_EMAIL
+    if (result.status === "rejected") {
+      console.error(`[email] Failed to send to ${target}:`, result.reason)
+    }
+  })
 }
