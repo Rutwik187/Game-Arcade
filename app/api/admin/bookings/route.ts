@@ -1,6 +1,6 @@
 import { db } from "@/lib/db"
 import { bookings, activities, gamePricing } from "@/lib/db/app-schema"
-import { apiPaginated, apiError } from "@/lib/api-response"
+import { apiPaginated, apiError, apiSuccess } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { eq, and, ilike, or, sql, desc } from "drizzle-orm"
 
@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   const date = searchParams.get("date")
   const activityId = searchParams.get("activityId")
   const search = searchParams.get("search")
+  const isExport = searchParams.get("export") === "true"
 
   const offset = (page - 1) * limit
 
@@ -44,10 +45,13 @@ export async function GET(req: Request) {
         activity: { columns: { name: true } },
         pricingOption: true,
       },
-      limit,
-      offset,
+      ...(isExport ? {} : { limit, offset }),
       orderBy: [desc(bookings.createdAt)],
     })
+
+    if (isExport) {
+      return apiSuccess(data)
+    }
 
     const totalRes = await db
       .select({ count: sql<number>`count(*)`.mapWith(Number) })

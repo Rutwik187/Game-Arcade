@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Search, MoreHorizontal, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Search, MoreHorizontal, CheckCircle2, XCircle, Loader2, Download } from "lucide-react";
 import { format } from "date-fns";
+import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -45,12 +46,64 @@ export default function BookingsPage() {
     ...getFilterParams(statusFilter),
   });
 
+  const [isDownloading, setIsDownloading] = React.useState(false);
   const updateStatus = useUpdateBookingStatus();
   const bookings = bookingsRes?.data || [];
   const totalInDb = bookingsRes?.pagination?.total || 0;
 
   const handleStatusUpdate = (id: string, status: string) => {
     updateStatus.mutate({ id, status });
+  };
+
+  const handleExport = async () => {
+    try {
+      setIsDownloading(true);
+      const queryPayload: Record<string, string> = { export: "true" };
+      if (searchTerm) queryPayload.search = searchTerm;
+      const filters = getFilterParams(statusFilter);
+      if (filters.status) queryPayload.status = filters.status;
+      if (filters.paymentStatus) queryPayload.paymentStatus = filters.paymentStatus;
+      
+      const params = new URLSearchParams(queryPayload);
+
+      const res = await fetch(`/api/admin/bookings?${params.toString()}`);
+      if (!res.ok) throw new Error("Failed to fetch export data");
+      const { data } = await res.json();
+
+      if (!data || data.length === 0) {
+        toast.error("No bookings found to export.");
+        return;
+      }
+
+      // Format data for Excel
+      const exportData = data.map((b: any) => ({
+        "Booking ID": b.bookingCode,
+        "Customer Name": b.customerName,
+        "Customer Email": b.customerEmail,
+        "Customer Phone": b.customerPhone || "",
+        "Activity": b.activity?.name || "",
+        "Package": b.pricingOption?.label || "",
+        "Date": b.bookingDate,
+        "Guests": b.playerCount,
+        "Status": b.status.toUpperCase(),
+        "Payment Status": b.paymentStatus.toUpperCase(),
+        "Amount": b.totalAmount,
+        "Created At": format(new Date(b.createdAt), "yyyy-MM-dd HH:mm:ss"),
+      }));
+
+      // Dynamically import xlsx to avoid bloat
+      const XLSX = await import("xlsx");
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
+
+      XLSX.writeFile(workbook, `bookings_export_${format(new Date(), "yyyyMMdd")}.xlsx`);
+      toast.success("Export downloaded successfully!");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to export data");
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -87,6 +140,19 @@ export default function BookingsPage() {
             </SelectContent>
           </Select>
         </div>
+        <Button 
+          variant="outline" 
+          onClick={handleExport} 
+          disabled={isDownloading || totalInDb === 0}
+          className="w-full md:w-auto h-10 bg-background-elevated border-border/20 font-display tracking-widest text-xs uppercase"
+        >
+          {isDownloading ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <Download className="w-4 h-4 mr-2" />
+          )}
+          Download Excel
+        </Button>
       </div>
 
       {/* Table */}
