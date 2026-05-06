@@ -59,18 +59,37 @@ export async function hydrateCombo(
       where: and(inArray(activities.slug, slugSet), eq(activities.isActive, true)),
     }),
     db.query.gamePricing.findMany({
-      where: and(inArray(gamePricing.id, idSet as string[]), eq(gamePricing.isActive, true)),
+      where: inArray(gamePricing.id, idSet as string[]),
     }),
   ])
 
+  const actIds = actRows.map((a) => a.id)
+  const activePriceRows = actIds.length > 0
+    ? await db.query.gamePricing.findMany({
+        where: and(inArray(gamePricing.activityId, actIds), eq(gamePricing.isActive, true)),
+      })
+    : []
+
   const bySlug = new Map(actRows.map((a) => [a.slug, a]))
   const byPriceId = new Map(priceRows.map((p) => [p.id, p]))
+  const activeFallbackByActId = new Map<string, typeof gamePricing.$inferSelect>()
+  for (const p of activePriceRows) {
+    if (!activeFallbackByActId.has(p.activityId)) {
+      activeFallbackByActId.set(p.activityId, p)
+    }
+  }
 
   const lineDTOs: ComboLineDTO[] = []
   for (const spec of lines) {
     const act = bySlug.get(spec.activitySlug)
-    const pkg = byPriceId.get(spec.pricingOptionId)
-    if (!act || !pkg || pkg.activityId !== act.id) return null
+    if (!act) return null
+    
+    let pkg = byPriceId.get(spec.pricingOptionId)
+    if (!pkg || pkg.activityId !== act.id) {
+      pkg = activeFallbackByActId.get(act.id)
+    }
+    
+    if (!pkg) return null
     lineDTOs.push({
       activity: {
         id: act.id,

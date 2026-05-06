@@ -127,15 +127,28 @@ export async function POST(req: NextRequest) {
 
       const [comboPricingData, comboActivitiesData] = await Promise.all([
         db.query.gamePricing.findMany({
-          where: and(inArray(gamePricing.id, comboPricingIds), eq(gamePricing.isActive, true)),
+          where: inArray(gamePricing.id, comboPricingIds),
         }),
         db.query.activities.findMany({
           where: and(inArray(activities.slug, slugSet), eq(activities.isActive, true)),
         }),
       ]);
 
+      const actIds = comboActivitiesData.map((a) => a.id);
+      const activePriceRows = actIds.length > 0
+        ? await db.query.gamePricing.findMany({
+            where: and(inArray(gamePricing.activityId, actIds), eq(gamePricing.isActive, true)),
+          })
+        : [];
+
       const bySlug = new Map(comboActivitiesData.map((a) => [a.slug, a]));
       const byPriceId = new Map(comboPricingData.map((p) => [p.id, p]));
+      const activeFallbackByActId = new Map<string, typeof gamePricing.$inferSelect>();
+      for (const p of activePriceRows) {
+        if (!activeFallbackByActId.has(p.activityId)) {
+          activeFallbackByActId.set(p.activityId, p);
+        }
+      }
 
       const resolved: Array<{
         activity: typeof activities.$inferSelect;
@@ -143,9 +156,17 @@ export async function POST(req: NextRequest) {
       }> = [];
       for (const line of bundleLines) {
         const act = bySlug.get(line.activitySlug);
-        const pkg = byPriceId.get(line.pricingOptionId);
-        if (!act || !pkg || pkg.activityId !== act.id) {
-          throw new Error("Combo references invalid activity or pricing");
+        if (!act) {
+          throw new Error(`Combo references invalid activity: ${line.activitySlug}`);
+        }
+        
+        let pkg = byPriceId.get(line.pricingOptionId);
+        if (!pkg || pkg.activityId !== act.id) {
+          pkg = activeFallbackByActId.get(act.id);
+        }
+        
+        if (!pkg) {
+          throw new Error(`Combo references invalid pricing and no active fallback found for ${act.name}`);
         }
         resolved.push({ activity: act, pkg });
       }
