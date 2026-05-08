@@ -225,7 +225,7 @@ function ConfirmationContent() {
                     </div>
                     
                     <div className="bg-white p-6 flex items-center justify-center border-t md:border-t-0 md:border-l border-border/10 shrink-0">
-                      <QRDisplay value={b.id} size={140} />
+                      <QRDisplay value={b.qrData || JSON.stringify({ code: b.bookingCode })} size={140} />
                     </div>
                   </div>
                 </Card>

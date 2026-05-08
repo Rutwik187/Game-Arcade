@@ -12,6 +12,7 @@ interface BookingItem {
   paymentStatus: string
   bookingDate: string
   playerCount: number
+  qrData: string
   totalAmount: string
   customerName: string
   customerEmail: string

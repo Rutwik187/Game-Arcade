@@ -10,6 +10,8 @@ import { eq, and, sql, notInArray, desc } from "drizzle-orm"
 import { env } from "@/lib/env"
 import { getSessionFromRequest } from "@/lib/auth-helpers"
 
+export const dynamic = "force-dynamic"
+
 export async function GET(req: Request) {
   const session = await getSessionFromRequest(req as any)
   const { searchParams } = new URL(req.url)
@@ -20,12 +22,12 @@ export async function GET(req: Request) {
     let query = db.select().from(bookings).$dynamic()
     const filters = []
 
-    if (session?.user) {
-      filters.push(eq(bookings.userId, session.user.id))
-    } else if (code) {
+    if (code) {
       filters.push(eq(bookings.bookingCode, code))
     } else if (email) {
       filters.push(eq(bookings.customerEmail, email))
+    } else if (session?.user) {
+      filters.push(eq(bookings.userId, session.user.id))
     } else {
       return apiError("Authentication required or provide booking code/email", 401)
     }

@@ -71,17 +71,33 @@ export default function AdminScanPage() {
   const [verifying, setVerifying] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
-  const handleVerify = async (code: string) => {
+  const handleVerify = async (bookingCode: string) => {
     setVerifying(true);
     try {
-      const res = await fetch(`/api/bookings?code=${code}`).then(r => r.json());
+      const res = await fetch(`/api/bookings?code=${encodeURIComponent(bookingCode)}`, { cache: 'no-store' }).then(r => r.json());
       if (res.success && res.data.length > 0) {
         setScanResult(res.data[0]);
+      } else {
+        toast.error("Booking not found for code: " + bookingCode);
+      }
+    } catch (e) {
+      toast.error("Error verifying code");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleVerifyById = async (id: string) => {
+    setVerifying(true);
+    try {
+      const res = await fetch(`/api/bookings/${encodeURIComponent(id)}`, { cache: 'no-store' }).then(r => r.json());
+      if (res.success && res.data) {
+        setScanResult(res.data);
       } else {
         toast.error("Booking not found");
       }
     } catch (e) {
-      toast.error("Error verifying code");
+      toast.error("Error verifying booking");
     } finally {
       setVerifying(false);
     }
@@ -110,11 +126,27 @@ export default function AdminScanPage() {
   };
 
   const onScanSuccess = (text: string) => {
+    // Prevent re-scanning while already verifying or showing a result
+    if (verifying || scanResult) return;
+
     try {
       const data = JSON.parse(text);
-      handleVerify(data.code || text);
+      if (data.code) {
+        // Standard QR format: {"code":"HO-2026-XXXXXXXX","activityId":"...","date":"..."}
+        handleVerify(data.code);
+      } else {
+        // Unknown JSON structure, treat as raw text
+        handleVerify(text);
+      }
     } catch {
-      handleVerify(text);
+      // Not JSON — could be a raw bookingCode like "HO-2026-XXXXXXXX" or a UUID
+      // If it looks like a UUID (36 chars with dashes), try fetching by ID
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text);
+      if (isUUID) {
+        handleVerifyById(text);
+      } else {
+        handleVerify(text);
+      }
     }
   };
 

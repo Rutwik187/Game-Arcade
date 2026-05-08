@@ -21,6 +21,7 @@ export interface OrderItem {
     bookingCode: string;
     bookingDate: string;
     playerCount: number;
+    qrData: string;
     activity: { name: string };
     pricingOption: { label: string };
     status: string;
