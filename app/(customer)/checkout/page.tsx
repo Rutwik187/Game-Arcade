@@ -34,6 +34,7 @@ import { useSession } from "@/lib/auth-client";
 import { useCartStore } from "@/lib/store/useCartStore";
 import { useCreateOrder } from "@/lib/hooks/use-orders";
 import { useValidateGiftCard } from "@/lib/hooks/use-gift-cards";
+import { useValidateCoupon } from "@/lib/hooks/use-coupons";
 import { useCombos } from "@/lib/hooks/use-activities";
 import { GIFT_CARD_RESTRICTIONS, comboHasGiftCardRestrictedActivity } from "@/lib/constants/gift-cards";
 import type { ComboDTO } from "@/lib/combo-server";
@@ -48,8 +49,11 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [giftCardCode, setGiftCardCode] = React.useState("");
+  const [couponInput, setCouponInput] = React.useState("");
+  const [couponError, setCouponError] = React.useState("");
 
   const validateGiftCard = useValidateGiftCard();
+  const validateCoupon = useValidateCoupon();
   const { data: combosList, isLoading: combosLoading } = useCombos();
 
   const isCartEmpty = cart.items.length === 0 && cart.comboItems.length === 0;
@@ -88,6 +92,31 @@ export default function CheckoutPage() {
 
   const restrictedTypes = GIFT_CARD_RESTRICTIONS.nonApplicableTypes as readonly string[];
   const hasRestrictedItems = cart.items.some((item) => restrictedTypes.includes(item.activityType));
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponError("");
+    try {
+      const res = (await validateCoupon.mutateAsync({
+        code,
+        orderAmount: cartSubtotal,
+      })) as unknown as { discountAmount: number };
+      cart.setCoupon(code, res.discountAmount);
+      toast.success(`Coupon "${code}" applied! You save ₹${res.discountAmount}.`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Invalid coupon code";
+      setCouponError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    cart.setCoupon(null, 0);
+    setCouponInput("");
+    setCouponError("");
+    toast.info("Coupon removed.");
+  };
 
   const handleApplyGiftCard = async () => {
     if (!giftCardCode) return;
@@ -669,6 +698,67 @@ export default function CheckoutPage() {
                 <p className="text-[9px] text-muted-foreground text-center mt-5 font-bold uppercase tracking-[0.2em]">
                   Powered by Razorpay Secure
                 </p>
+              </div>
+            </Card>
+
+            {/* Coupon Code */}
+            <Card className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Ticket className="w-5 h-5 text-primary" />
+                  <Label className="text-sm uppercase font-black tracking-widest text-primary">Have a Coupon?</Label>
+                </div>
+
+                {cart.couponCode ? (
+                  <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 animate-in fade-in zoom-in-95 duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Ticket className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-mono font-black text-sm text-foreground tracking-widest">{cart.couponCode}</p>
+                        <p className="text-[10px] text-primary font-bold uppercase tracking-widest">-₹{cart.couponDiscount} saved</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="text-[10px] font-black uppercase tracking-widest text-destructive/70 hover:text-destructive transition-colors"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Input
+                        placeholder="ENTER PROMO CODE"
+                        value={couponInput}
+                        onChange={(e) => {
+                          setCouponInput(e.target.value.toUpperCase());
+                          setCouponError("");
+                        }}
+                        className={cn(
+                          "h-14 font-display text-sm font-black uppercase tracking-widest",
+                          couponError && "border-destructive focus-visible:ring-destructive"
+                        )}
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={handleApplyCoupon}
+                        disabled={!couponInput.trim() || validateCoupon.isPending}
+                        className="h-14 px-8 text-sm uppercase font-black border-primary/30 text-primary hover:bg-primary/5"
+                      >
+                        {validateCoupon.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Apply"}
+                      </Button>
+                    </div>
+                    {couponError && (
+                      <p className="text-[10px] font-bold text-destructive uppercase tracking-widest animate-in fade-in slide-in-from-top-1">
+                        {couponError}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             </Card>
 

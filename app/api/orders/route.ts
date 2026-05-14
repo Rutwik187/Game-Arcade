@@ -205,6 +205,37 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    let couponDiscount = 0;
+    if (couponCode) {
+      const { client } = await import("@/sanity/lib/client");
+      const { defineQuery } = await import("next-sanity");
+      
+      const COUPON_VALIDATE_QUERY = defineQuery(`
+        *[_type == "coupon" && code == $code && isActive == true][0] {
+          discountType,
+          discountValue,
+          maxDiscount,
+          minOrderAmount,
+          expiresAt
+        }
+      `);
+      
+      const coupon = await client.fetch(COUPON_VALIDATE_QUERY, { code: couponCode.toUpperCase().trim() });
+      if (coupon) {
+        if (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date()) {
+          if (!coupon.minOrderAmount || orderSubtotal >= Number(coupon.minOrderAmount)) {
+            if (coupon.discountType === "percentage") {
+              couponDiscount = (orderSubtotal * Number(coupon.discountValue)) / 100;
+              if (coupon.maxDiscount) couponDiscount = Math.min(couponDiscount, Number(coupon.maxDiscount));
+            } else {
+              couponDiscount = Math.min(Number(coupon.discountValue), orderSubtotal);
+            }
+            couponDiscount = Math.round(couponDiscount * 100) / 100;
+          }
+        }
+      }
+    }
+
     const finalOrder = await finalizeOrderTransaction({
       sessionUserId: session?.user?.id,
       customerName,
@@ -212,6 +243,7 @@ export async function POST(req: NextRequest) {
       customerPhone,
       giftCardCode,
       couponCode,
+      couponDiscount,
       orderSubtotal,
       validatedLines,
     });
@@ -231,6 +263,7 @@ async function finalizeOrderTransaction(args: {
   customerPhone: string;
   giftCardCode: string | undefined;
   couponCode: string | undefined;
+  couponDiscount: number;
   orderSubtotal: number;
   validatedLines: ValidatedCartLine[];
 }) {
@@ -241,37 +274,13 @@ async function finalizeOrderTransaction(args: {
     customerPhone,
     giftCardCode,
     couponCode,
+    couponDiscount,
     orderSubtotal,
     validatedLines,
   } = args;
 
   return db.transaction(async (tx) => {
-    let couponDiscount = 0;
     let giftCardDiscount = 0;
-
-    if (couponCode) {
-      const coupon = await tx.query.coupons.findFirst({
-        where: and(eq(coupons.code, couponCode), eq(coupons.isActive, true)),
-      });
-
-      if (coupon) {
-        if (coupon.minOrderAmount && orderSubtotal < Number(coupon.minOrderAmount)) {
-          throw new Error(`Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon`);
-        }
-
-        if (coupon.discountType === "percentage") {
-          couponDiscount = (orderSubtotal * Number(coupon.discountValue)) / 100;
-          if (coupon.maxDiscount) couponDiscount = Math.min(couponDiscount, Number(coupon.maxDiscount));
-        } else {
-          couponDiscount = Number(coupon.discountValue);
-        }
-
-        await tx
-          .update(coupons)
-          .set({ usedCount: (coupon.usedCount || 0) + 1 })
-          .where(eq(coupons.id, coupon.id));
-      }
-    }
 
     const subtotalAfterCoupon = Math.max(0, orderSubtotal - couponDiscount);
 

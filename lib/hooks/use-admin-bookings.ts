@@ -41,6 +41,10 @@ interface AdminBookingItem {
   cancelledAt?: string
   cancelReason?: string
   usedAt?: string
+  order?: {
+    couponCode: string | null
+    couponDiscount: string | null
+  }
   [key: string]: unknown
 }
 

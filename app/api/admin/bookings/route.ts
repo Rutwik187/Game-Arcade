@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { bookings, activities, gamePricing } from "@/lib/db/app-schema"
+import { bookings, activities, gamePricing, orders } from "@/lib/db/app-schema"
 import { apiPaginated, apiError, apiSuccess } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { eq, and, ilike, or, sql, desc } from "drizzle-orm"
@@ -44,6 +44,13 @@ export async function GET(req: Request) {
       with: {
         activity: { columns: { name: true } },
         pricingOption: true,
+        // Include order to get coupon code and discount at order level
+        order: {
+          columns: {
+            couponCode: true,
+            couponDiscount: true,
+          },
+        },
       },
       ...(isExport ? {} : { limit, offset }),
       orderBy: [desc(bookings.createdAt)],

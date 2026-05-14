@@ -28,3 +28,39 @@ export const GALLERY_QUERY = defineQuery(`*[_type == "galleryImage"] | order(_cr
   category,
   "url": image.asset->url
 }`);
+
+// ── Coupon Queries ────────────────────────────────────────────────────────────
+
+/** Fetch the singleton Coupon Settings document */
+export const COUPON_SETTINGS_QUERY = defineQuery(`
+  *[_type == "couponSettings"][0] {
+    enableCoupons,
+    sectionTitle,
+    sectionSubtitle
+  }
+`);
+
+/** Fetch all active coupons that should appear on the homepage */
+export const HOMEPAGE_COUPONS_QUERY = defineQuery(`
+  *[
+    _type == "coupon" &&
+    isActive == true &&
+    showOnHomepage == true &&
+    (expiresAt == null || expiresAt > now())
+  ] | order(_createdAt desc) {
+    _id,
+    code,
+    title,
+    description,
+    discountType,
+    discountValue,
+    maxDiscount,
+    minOrderAmount,
+    accentColor,
+    "bannerImage": bannerImage {
+      alt,
+      "url": asset->url,
+      hotspot
+    }
+  }
+`);

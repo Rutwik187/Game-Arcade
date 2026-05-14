@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, MoreHorizontal, CheckCircle2, XCircle, Loader2, Download } from "lucide-react";
+import { Search, MoreHorizontal, CheckCircle2, XCircle, Loader2, Download, Ticket } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
@@ -88,6 +88,8 @@ export default function BookingsPage() {
         "Status": b.status.toUpperCase(),
         "Payment Status": b.paymentStatus.toUpperCase(),
         "Amount": b.totalAmount,
+        "Coupon Code": b.order?.couponCode || "",
+        "Coupon Discount": b.order?.couponDiscount ? `₹${Number(b.order.couponDiscount)}` : "",
         "Created At": format(new Date(b.createdAt), "yyyy-MM-dd HH:mm:ss"),
       }));
 
@@ -172,6 +174,7 @@ export default function BookingsPage() {
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Date</TableHead>
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Package/Pricing</TableHead>
                 <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Status</TableHead>
+                <TableHead className="font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Coupon</TableHead>
                 <TableHead className="text-right font-body uppercase text-xs tracking-widest text-muted-foreground py-4">Amount</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
@@ -197,6 +200,21 @@ export default function BookingsPage() {
                     </TableCell>
                     <TableCell className="py-3">
                       <Badge variant={booking.status as any} className="text-xs uppercase">{booking.status}</Badge>
+                    </TableCell>
+                    <TableCell className="py-3">
+                      {booking.order?.couponCode ? (
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <Ticket className="w-3 h-3 text-primary" />
+                            <span className="font-mono font-black text-xs text-primary tracking-wider">{booking.order.couponCode}</span>
+                          </div>
+                          {booking.order.couponDiscount && Number(booking.order.couponDiscount) > 0 && (
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">-₹{Number(booking.order.couponDiscount)}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/40">—</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-right font-mono text-secondary py-3">₹{booking.totalAmount}</TableCell>
                     <TableCell className="py-3">
@@ -249,7 +267,7 @@ export default function BookingsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center font-body text-muted-foreground">
+                  <TableCell colSpan={8} className="h-24 text-center font-body text-muted-foreground">
                     No bookings found matching your filters.
                   </TableCell>
                 </TableRow>
