@@ -8,3 +8,8 @@ export async function getPosts() {
 export async function getPost(slug: string) {
   return client.fetch(POST_QUERY, { slug });
 }
+
+export async function getGalleryImages() {
+  const { GALLERY_QUERY } = await import("./queries");
+  return client.fetch(GALLERY_QUERY);
+}

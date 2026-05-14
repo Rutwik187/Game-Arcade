@@ -20,3 +20,11 @@ export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slu
   body,
   featured
 }`);
+
+export const GALLERY_QUERY = defineQuery(`*[_type == "galleryImage"] | order(_createdAt desc) {
+  _id,
+  title,
+  description,
+  category,
+  "url": image.asset->url
+}`);

@@ -26,6 +26,7 @@ const NAV_LINKS = [
   { name: "Activities", href: "/activities" },
   { name: "About", href: "/about" },
   { name: "Gift Cards", href: "/gift-cards" },
+  { name: "Gallery", href: "/gallery" },
   { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/contact" },
 ];
