@@ -1,4 +1,4 @@
-import { client } from "@/sanity/lib/client";
+import { sanityFetch } from "@/sanity/lib/live";
 import {
   POSTS_QUERY,
   POST_QUERY,
@@ -8,25 +8,30 @@ import {
 } from "./queries";
 
 export async function getPosts() {
-  return client.fetch(POSTS_QUERY);
+  const { data } = await sanityFetch({ query: POSTS_QUERY });
+  return data;
 }
 
 export async function getPost(slug: string) {
-  return client.fetch(POST_QUERY, { slug });
+  const { data } = await sanityFetch({ query: POST_QUERY, params: { slug } });
+  return data;
 }
 
 export async function getGalleryImages() {
-  return client.fetch(GALLERY_QUERY);
+  const { data } = await sanityFetch({ query: GALLERY_QUERY });
+  return data;
 }
 
 // ── Coupon Fetches ────────────────────────────────────────────────────────────
 
 /** Returns the global coupon settings singleton (or null if not yet created). */
 export async function getCouponSettings() {
-  return client.fetch(COUPON_SETTINGS_QUERY);
+  const { data } = await sanityFetch({ query: COUPON_SETTINGS_QUERY });
+  return data;
 }
 
 /** Returns all active coupons that should be shown on the homepage. */
 export async function getHomepageCoupons() {
-  return client.fetch(HOMEPAGE_COUPONS_QUERY);
+  const { data } = await sanityFetch({ query: HOMEPAGE_COUPONS_QUERY });
+  return data;
 }

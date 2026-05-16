@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     const uppercaseCode = code.toUpperCase().trim();
     
     // Fetch coupon from Sanity (Source of Truth)
-    const coupon = await client.fetch(COUPON_VALIDATE_QUERY, { code: uppercaseCode });
+    const coupon = await client.withConfig({ useCdn: false }).fetch(COUPON_VALIDATE_QUERY, { code: uppercaseCode });
 
     if (!coupon) return apiError("Invalid coupon code", 404);
 

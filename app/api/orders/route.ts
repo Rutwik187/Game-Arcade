@@ -220,7 +220,7 @@ export async function POST(req: NextRequest) {
         }
       `);
       
-      const coupon = await client.fetch(COUPON_VALIDATE_QUERY, { code: couponCode.toUpperCase().trim() });
+      const coupon = await client.withConfig({ useCdn: false }).fetch(COUPON_VALIDATE_QUERY, { code: couponCode.toUpperCase().trim() });
       if (coupon) {
         if (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date()) {
           if (!coupon.minOrderAmount || orderSubtotal >= Number(coupon.minOrderAmount)) {
