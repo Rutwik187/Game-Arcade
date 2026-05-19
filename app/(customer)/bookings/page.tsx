@@ -2,19 +2,17 @@
 
 import React from "react";
 import { format } from "date-fns";
-import { Ticket, Calendar, Clock, MapPin, ChevronRight, Loader2, QrCode, XCircle } from "lucide-react";
+import { Ticket, Calendar, Clock, MapPin, ChevronRight, Loader2, QrCode } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
-import { useUserBookings, useCancelBooking } from "@/lib/hooks/use-bookings";
+import { useUserBookings } from "@/lib/hooks/use-bookings";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function UserBookingsPage() {
   const { data: bookingsData, isLoading } = useUserBookings();
-  const cancelBooking = useCancelBooking();
   const bookings = (bookingsData as any)?.data || (Array.isArray(bookingsData) ? bookingsData : []);
 
   if (isLoading) {
@@ -137,30 +135,6 @@ export default function UserBookingsPage() {
                               VIEW PASS
                             </Link>
                           </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="sm" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 text-xs">
-                                <XCircle className="w-3 h-3 mr-1" /> Cancel Booking
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent className="bg-background-secondary border-border/20">
-                              <AlertDialogHeader>
-                                <AlertDialogTitle className="font-display uppercase">Cancel this booking?</AlertDialogTitle>
-                                <AlertDialogDescription className="font-body">
-                                  This action cannot be undone. Your booking for <strong>{booking.activity?.name}</strong> on {format(new Date(booking.bookingDate), "MMM dd, yyyy")} will be cancelled. Refunds are processed per our cancellation policy.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel className="font-body">Keep Booking</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => cancelBooking.mutate(booking.id)}
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-body"
-                                >
-                                  Yes, Cancel
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
                           <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Present QR at counter</p>
                         </div>
                       ) : booking.status === "cancelled" ? (
@@ -177,30 +151,6 @@ export default function UserBookingsPage() {
                               <Button size="sm" variant="cta" className="w-full mt-2" asChild>
                                 <Link href={`/booking/confirmation?id=${booking.id}`}>PAY NOW</Link>
                               </Button>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button variant="ghost" size="sm" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 text-xs mt-1">
-                                    <XCircle className="w-3 h-3 mr-1" /> Cancel
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent className="bg-background-secondary border-border/20">
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle className="font-display uppercase">Cancel this booking?</AlertDialogTitle>
-                                    <AlertDialogDescription className="font-body">
-                                      This action cannot be undone. Your pending booking will be cancelled.
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel className="font-body">Keep Booking</AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() => cancelBooking.mutate(booking.id)}
-                                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-body"
-                                    >
-                                      Yes, Cancel
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
                             </>
                           )}
                         </div>
