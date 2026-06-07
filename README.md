@@ -1,4 +1,4 @@
-# High-Octane Sports
+# High-Octane Sports.
 
 High-Octane Sports is a premium sports venue management and booking platform. Built for speed, reliability, and ease of use, it handles everything from individual game bookings to complex activity bundles and gift card ecosystems.
 
