@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useActivities } from "@/lib/hooks/use-activities";
+import { useActivities, useUpdateActivity } from "@/lib/hooks/use-activities";
 import {
   usePricing,
   useCreatePricingOption,
@@ -19,8 +19,9 @@ import {
 } from "@/lib/hooks/use-pricing";
 
 export default function PricingPage() {
-  const { data: activitiesData, isLoading: loadingActivities } = useActivities();
+  const { data: activitiesData, isLoading: loadingActivities } = useActivities({ all: true });
   const activities = (activitiesData as any) || [];
+  const updateActivity = useUpdateActivity();
 
   const [selectedActivityId, setSelectedActivityId] = React.useState<string>("");
 
@@ -174,7 +175,7 @@ export default function PricingPage() {
           <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Pricing Setup</h1>
           <p className="font-body text-muted-foreground">Configure dynamic pricing packages and game types.</p>
         </div>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
             <SelectTrigger className="w-[200px] h-10 bg-background-elevated border-border/20">
               <SelectValue placeholder="Select Activity" />
@@ -185,6 +186,47 @@ export default function PricingPage() {
               ))}
             </SelectContent>
           </Select>
+
+          {selectedActivity && (
+            <div className="flex items-center gap-2 border border-border/10 bg-background-elevated px-3 py-2 h-10 rounded-md">
+              <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Status:</span>
+              <Badge
+                variant={selectedActivity.isActive ? "default" : "secondary"}
+                className={
+                  selectedActivity.isActive
+                    ? "bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20"
+                    : "bg-destructive/10 text-destructive hover:bg-destructive/20"
+                }
+              >
+                {selectedActivity.isActive ? "Active" : "Disabled"}
+              </Badge>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={updateActivity.isPending}
+                onClick={() =>
+                  updateActivity.mutate({
+                    id: selectedActivity.id,
+                    isActive: !selectedActivity.isActive,
+                  })
+                }
+                className={`h-7 px-2.5 text-[10px] tracking-widest uppercase ml-1 transition-all ${
+                  selectedActivity.isActive
+                    ? "text-destructive hover:text-destructive hover:bg-destructive/10"
+                    : "text-emerald-500 hover:text-emerald-500 hover:bg-emerald-500/10"
+                }`}
+              >
+                {updateActivity.isPending ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : selectedActivity.isActive ? (
+                  "Disable"
+                ) : (
+                  "Enable"
+                )}
+              </Button>
+            </div>
+          )}
+
           <Button 
             variant="cta" 
             onClick={() => setIsAdding(true)}

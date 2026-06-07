@@ -4,11 +4,12 @@ import * as React from "react";
 import { Loader2, Pencil, Check, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAdminCombos, useUpdateComboPrice } from "@/lib/hooks/use-admin-combos";
+import { useAdminCombos, useUpdateComboPrice, useUpdateComboStatus } from "@/lib/hooks/use-admin-combos";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 function EditablePrice({ id, price }: { id: string; price: string }) {
   const [editing, setEditing] = React.useState(false);
@@ -112,6 +113,7 @@ function EditablePrice({ id, price }: { id: string; price: string }) {
 
 export default function AdminCombosPage() {
   const { data, isLoading, isError, error } = useAdminCombos();
+  const updateComboStatus = useUpdateComboStatus();
   const rows = data ?? [];
 
   if (isLoading) {
@@ -187,8 +189,33 @@ export default function AdminCombosPage() {
                   </div>
                 </TableCell>
                 <TableCell className="align-top">
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Badge variant={row.isActive ? "default" : "secondary"}>{row.isActive ? "Active" : "Inactive"}</Badge>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={updateComboStatus.isPending}
+                      onClick={() =>
+                        updateComboStatus.mutate({
+                          id: row.id,
+                          isActive: !row.isActive,
+                        })
+                      }
+                      className={cn(
+                        "h-7 text-[10px] tracking-widest uppercase px-2 w-full border border-border/10 justify-center hover:bg-muted",
+                        row.isActive
+                          ? "text-destructive hover:text-destructive hover:bg-destructive/10"
+                          : "text-emerald-500 hover:text-emerald-500 hover:bg-emerald-500/10"
+                      )}
+                    >
+                      {updateComboStatus.isPending ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : row.isActive ? (
+                        "Disable"
+                      ) : (
+                        "Enable"
+                      )}
+                    </Button>
                     {row.validUntil && (
                       <span className="text-[10px] text-muted-foreground">Until {row.validUntil.slice(0, 10)}</span>
                     )}

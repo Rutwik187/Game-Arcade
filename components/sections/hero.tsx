@@ -7,6 +7,7 @@ import { TimelineContent } from "@/components/ui/timeline-animation";
 import { useRef } from "react";
 import { ArrowRight, Play, Zap, Users, Trophy, Phone, Layers, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useActivities } from "@/lib/hooks/use-activities";
 
 export const siteActivities = [
   {
@@ -62,6 +63,16 @@ export const siteActivities = [
 
 export function CombinedHeroSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
+  const { data: activitiesData } = useActivities();
+
+  const activeSlugs = activitiesData ? new Set(activitiesData.map((a: any) => a.slug)) : null;
+
+  const filteredActivities = siteActivities.filter((act) => {
+    if (act.id === "combo") return true;
+    if (!activeSlugs) return true; // fallback while loading
+    const slug = act.url.split("/").pop();
+    return slug ? activeSlugs.has(slug) : false;
+  });
 
   const revealVariants = {
     visible: (i: number) => ({
@@ -119,7 +130,7 @@ export function CombinedHeroSection() {
             >
               {/* Shine effect */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-shimmer" />
-              
+
               <span className="relative z-10 bg-primary px-3 py-1.5 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest shadow-[0_0_15px_rgba(var(--primary),0.5)]">
                 New
               </span>
@@ -190,7 +201,7 @@ export function CombinedHeroSection() {
           <div className="flex items-center justify-between mb-10">
             <div>
               <span className="badge-sport badge-action mb-2 inline-flex text-[10px]">
-                <Flame className="w-3 h-3 mr-1.5 fill-current" /> PICK YOUR ADRENALINE
+                <Flame className="w-3 h-3 mr-1.5 fill-current" /> PICK YOUR
               </span>
               <h2 className="font-display text-4xl md:text-5xl font-black text-foreground tracking-tightest leading-[1.1]">
                 Our Activities
@@ -207,7 +218,7 @@ export function CombinedHeroSection() {
 
           {/* Activity Grid */}
           <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 grid-cols-1 gap-4 sm:gap-8">
-            {siteActivities.map((activity, index) => {
+            {filteredActivities.map((activity, index) => {
               const isCombo = activity.id === "combo";
               return (
                 <TimelineContent

@@ -134,10 +134,31 @@ export default function ActivityPage() {
     );
   }
 
-  if (!activity) {
+  if (!activity || !activity.isActive) {
+    const displayName = activity ? (applyOverrides(activity).name || activity.name) : "Activity Not Found";
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <p className="font-display uppercase tracking-widest text-lg text-muted-foreground">Activity Not Found</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+        <div className="max-w-md w-full text-center space-y-6">
+          <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto text-destructive animate-pulse">
+            <AlertCircle className="w-8 h-8" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-display uppercase tracking-wider text-2xl text-foreground">
+              {displayName}
+            </h1>
+            <p className="font-body text-muted-foreground">
+              {activity
+                ? "This activity is currently disabled by the administrator and is unavailable for booking."
+                : "The requested activity does not exist or has been removed."}
+            </p>
+          </div>
+          <button
+            onClick={() => window.location.href = "/activities"}
+            className="inline-flex h-11 items-center justify-center border border-border/60 hover:bg-white/5 px-6 font-display text-xs uppercase tracking-widest text-foreground transition-all active:scale-95"
+          >
+            Back to Activities
+          </button>
+        </div>
       </div>
     );
   }

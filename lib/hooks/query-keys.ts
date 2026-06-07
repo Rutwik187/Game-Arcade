@@ -1,5 +1,5 @@
 export const queryKeys = {
-  activities:       ()                                    => ["activities"]                    as const,
+  activities:       (all?: boolean)                       => ["activities", { all }]            as const,
   activity:         (slug: string)                        => ["activities", slug]               as const,
   booking:          (id: string)                          => ["bookings", id]                   as const,
   userBookings:     ()                                    => ["userBookings"]                   as const,

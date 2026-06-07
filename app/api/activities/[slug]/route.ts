@@ -10,10 +10,7 @@ export async function GET(
   const { slug } = await params
   try {
     const data = await db.query.activities.findFirst({
-      where: and(
-        eq(activities.slug, slug),
-        eq(activities.isActive, true)
-      ),
+      where: eq(activities.slug, slug),
       with: {
         gamePricing: {
           where: (pricing, { eq }) => eq(pricing.isDeleted, false)
