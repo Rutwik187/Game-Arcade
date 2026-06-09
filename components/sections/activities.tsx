@@ -4,84 +4,94 @@ import { motion, Variants } from "framer-motion"
 import { ArrowRight, Clock, Users, Flame } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { useActivityImages } from "@/lib/hooks/use-activity-images"
 
-const siteActivities = [
+/** Static metadata per activity — used for labels, links, and styling. */
+const ACTIVITY_META = [
   {
+    sanitySlug: "go-karting",
     name: "Go-Karting",
     price: "499",
-    image: "/photos/go-karting/go-karting-primary.jpg",
     href: "/activities/pro-go-karting",
     desc: "The only indoor go-karting track.",
     tag: "MOST POPULAR",
     tagColor: "badge-action",
     accentColor: "bg-primary",
     textAccent: "text-primary",
-    borderAccent: "border-primary"
+    borderAccent: "border-primary",
+    fallbackImage: "/photos/go-karting/go-karting-primary.jpg",
   },
   {
+    sanitySlug: "bowling",
     name: "Bowling",
     price: "349",
-    image: "/photos/bowling/bowling-primary.jpg",
     href: "/activities/cosmic-bowling",
     desc: "Neon lights, music & perfect strikes.",
     tag: "GREAT FOR GROUPS",
     tagColor: "badge-navy",
     accentColor: "bg-secondary",
     textAccent: "text-secondary",
-    borderAccent: "border-secondary"
+    borderAccent: "border-secondary",
+    fallbackImage: "/photos/bowling/bowling-primary.jpg",
   },
   {
+    sanitySlug: "paintball",
     name: "Paintball",
     price: "599",
-    image: "/photos/paintball/paintball-primary.jpg",
     href: "/activities/tactical-paintball",
-    desc: "Squad Up. Step In. Own the Arena — Pune’s Only Indoor Paintball War Zone.",
+    desc: "Squad Up. Step In. Own the Arena — Pune's Only Indoor Paintball War Zone.",
     tag: "ADRENALINE RUSH",
-    tagColor: "badge-accent", // Custom variant or logic here
+    tagColor: "badge-accent",
     accentColor: "bg-warning/20",
     textAccent: "text-warning",
-    borderAccent: "border-warning/30"
+    borderAccent: "border-warning/30",
+    fallbackImage: "/photos/paintball/paintball-primary.jpg",
   },
   {
+    sanitySlug: "arcade",
     name: "FEC Area",
     price: "499",
-    image: "/photos/arcade/arcade-1.png",
     href: "/activities/vr-multiplayer",
     desc: "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
     tag: "IMMERSIVE",
     tagColor: "badge-navy",
     accentColor: "bg-secondary/10",
     textAccent: "text-secondary",
-    borderAccent: "border-secondary/20"
+    borderAccent: "border-secondary/20",
+    fallbackImage: "/photos/arcade/arcade-1.png",
   },
   {
+    sanitySlug: "carnival",
     name: "Happy Hippo Carnival",
     price: "399",
-    image: "/photos/carnival/carnival-1.png",
     href: "/activities/carnival",
     desc: "Fun-filled carnival rides and games for all ages.",
     tag: "NEW",
     tagColor: "badge-action",
     accentColor: "bg-primary/10",
     textAccent: "text-primary",
-    borderAccent: "border-primary/20"
+    borderAccent: "border-primary/20",
+    fallbackImage: "/photos/carnival/carnival-1.png",
   },
 ]
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } }
+  show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
 }
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 30 },
   show: {
-    opacity: 1, y: 0,
-    transition: { duration: 0.7, ease: "easeOut" }
-  }
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: "easeOut" },
+  },
 }
 
 export function ActivitiesSection() {
+  const { data: imageMap } = useActivityImages()
+
   return (
     <section className="relative w-full bg-background py-32 border-t border-border/40 overflow-hidden">
       {/* Decorative background elements */}
@@ -121,52 +131,57 @@ export function ActivitiesSection() {
         viewport={{ once: true, margin: "-80px" }}
         className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mt-10 relative z-10"
       >
-        {siteActivities.map((activity, i) => (
-          <motion.div key={i} variants={fadeUp}>
-            <Link href={activity.href} className="block group h-full">
-              <div className={`relative bg-card rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
+        {ACTIVITY_META.map((activity, i) => {
+          const sanityData = imageMap?.[activity.sanitySlug]
+          const imageSrc = sanityData?.primaryImageUrl ?? activity.fallbackImage
 
-                {/* Image */}
-                <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
-                  <Image
-                    src={activity.image}
-                    alt={activity.name}
-                    fill
-                    unoptimized
-                    className="object-cover object-top group-hover:scale-108 transition-transform duration-600 ease-out"
-                  />
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+          return (
+            <motion.div key={i} variants={fadeUp}>
+              <Link href={activity.href} className="block group h-full">
+                <div className={`relative bg-card rounded-none overflow-hidden border border-border/60 hover:border-transparent shadow-sm hover:shadow-xl transition-all duration-400 h-[500px] flex flex-col group-hover:-translate-y-1`}>
 
-                  {/* Tag badge */}
-                  <div className="absolute top-3 left-3">
-                    <span className={`badge-sport ${activity.tagColor}`}>{activity.tag}</span>
+                  {/* Image */}
+                  <div className="relative h-[65%] w-full overflow-hidden flex-shrink-0">
+                    <Image
+                      src={imageSrc}
+                      alt={activity.name}
+                      fill
+                      unoptimized
+                      className="object-cover object-top group-hover:scale-108 transition-transform duration-600 ease-out"
+                    />
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+
+                    {/* Tag badge */}
+                    <div className="absolute top-3 left-3">
+                      <span className={`badge-sport ${activity.tagColor}`}>{activity.tag}</span>
+                    </div>
+
+                    {/* Price */}
+                    <div className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-md px-3 py-1 rounded-none font-stat text-sm font-bold text-white shadow-sm">
+                      From ₹{activity.price}
+                    </div>
                   </div>
 
-                  {/* Price */}
-                  <div className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-md px-3 py-1 rounded-none font-stat text-sm font-bold text-white shadow-sm">
-                    From ₹{activity.price}
+                  {/* Content */}
+                  <div className={`flex-1 p-5 flex flex-col border-t-[3px] ${activity.borderAccent} bg-card`}>
+                    <h3 className={`font-display text-3xl tracking-wide text-foreground group-hover:${activity.textAccent} transition-colors`}>
+                      {activity.name}
+                    </h3>
+                    <p className="font-body text-sm text-muted-foreground mt-1.5 flex-1 line-clamp-2">
+                      {activity.desc}
+                    </p>
+
+                    <div className={`flex items-center gap-1.5 mt-4 ${activity.textAccent} font-body text-sm font-bold`}>
+                      <span>Book Now</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                    </div>
                   </div>
                 </div>
-
-                {/* Content */}
-                <div className={`flex-1 p-5 flex flex-col border-t-[3px] ${activity.borderAccent} bg-card`}>
-                  <h3 className={`font-display text-3xl tracking-wide text-foreground group-hover:${activity.textAccent} transition-colors`}>
-                    {activity.name}
-                  </h3>
-                  <p className="font-body text-sm text-muted-foreground mt-1.5 flex-1 line-clamp-2">
-                    {activity.desc}
-                  </p>
-
-                  <div className={`flex items-center gap-1.5 mt-4 ${activity.textAccent} font-body text-sm font-bold`}>
-                    <span>Book Now</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-        ))}
+              </Link>
+            </motion.div>
+          )
+        })}
       </motion.div>
     </section>
   )

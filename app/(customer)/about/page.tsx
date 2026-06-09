@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { InteractiveImageBentoGallery } from "@/components/ui/bento-gallery";
+import { InteractiveImageBentoGallery, type ImageItem } from "@/components/ui/bento-gallery";
+import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
 const MILESTONES = [
   { year: "2012", event: "Incorporated", description: "High Octane Amusement Ltd. was born with a vision to redefine urban entertainment." },
@@ -39,7 +40,7 @@ const STATS = [
   { label: "Total Arena", value: "55k", icon: Target, suffix: "Sq. Ft." },
 ];
 
-const GALLERY_IMAGES = [
+const FALLBACK_GALLERY = [
   { id: 1, title: "Go-Karting", desc: "Best-in-class Electric Go-Karts with advanced speed control.", url: "/photos/go-karting/go-karting-primary.jpg" },
   { id: 2, title: "Bowling", desc: "Premium Cosmic Bowling experience for friends and family.", url: "/photos/bowling/bowling-primary.jpg" },
   { id: 3, title: "Paintball", desc: "An all-season indoor Paintball arena with latest safety gear.", url: "/photos/paintball/paintball-primary.jpg" },
@@ -65,6 +66,32 @@ const REVIEWS = [
 ];
 
 export default function AboutPage() {
+  const { data: imageMap } = useActivityImages();
+
+  // Build gallery from Sanity primary images or fall back to static
+  const galleryImages: ImageItem[] = React.useMemo(() => {
+    if (!imageMap || Object.keys(imageMap).length === 0) return FALLBACK_GALLERY;
+    const slugMap: Record<string, { title: string; desc: string }> = {
+      "go-karting": { title: "Go-Karting", desc: "Best-in-class Electric Go-Karts with advanced speed control." },
+      bowling: { title: "Bowling", desc: "Premium Cosmic Bowling experience for friends and family." },
+      paintball: { title: "Paintball", desc: "An all-season indoor Paintball arena with latest safety gear." },
+      arcade: { title: "Arcade Games", desc: "A wide selection of classic and modern redemption games." },
+    };
+    const items: ImageItem[] = [];
+    for (const [slug, meta] of Object.entries(slugMap)) {
+      const data = imageMap[slug];
+      if (data?.primaryImageUrl) {
+        items.push({ id: slug, title: meta.title, desc: meta.desc, url: data.primaryImageUrl });
+      }
+    }
+    return items.length > 0 ? items : FALLBACK_GALLERY;
+  }, [imageMap]);
+
+  // Resolve safety section image
+  const safetyImage = imageMap?.["go-karting"]?.gallery?.[1]?.url
+    ?? imageMap?.["go-karting"]?.primaryImageUrl
+    ?? "/photos/go-karting/go-karting-2.jpg";
+
   return (
     <div className="flex flex-col min-h-screen bg-background selection:bg-primary selection:text-white overflow-x-hidden">
       
@@ -261,7 +288,7 @@ export default function AboutPage() {
       <InteractiveImageBentoGallery 
         title="Arena Showcase"
         description="Over 55,000 Sq. Ft. of engineered excitement. Explore our world-class activity zones."
-        imageItems={GALLERY_IMAGES}
+        imageItems={galleryImages}
       />
 
       {/* Safety & Staff Section - Enhanced UI */}
@@ -314,7 +341,7 @@ export default function AboutPage() {
             >
                <div className="relative aspect-square md:aspect-[4/5] overflow-hidden grayscale-[0.5] hover:grayscale-0 transition-all duration-700">
                   <Image 
-                    src="/photos/go-karting/go-karting-2.jpg" 
+                    src={safetyImage} 
                     alt="Safety Focus" 
                     fill 
                     className="object-cover"

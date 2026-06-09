@@ -8,71 +8,120 @@ import { useRef } from "react";
 import { ArrowRight, Play, Zap, Users, Trophy, Phone, Layers, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useActivities } from "@/lib/hooks/use-activities";
+import { useActivityImages, toSanitySlug } from "@/lib/hooks/use-activity-images";
 
-export const siteActivities = [
-  {
-    id: "go-karting",
+/** Static fallback config per activity — used for tags, URLs, and descriptions. */
+const ACTIVITY_META: Record<
+  string,
+  { name: string; url: string; des: string; tag: string }
+> = {
+  "go-karting": {
     name: "Go-Karting",
     url: "/activities/pro-go-karting",
     des: "High-speed racing on our pro circuit.",
-    imgSrc: "/photos/go-karting/go-karting-primary.jpg",
     tag: "Most Popular",
   },
-  {
-    id: "bowling",
+  bowling: {
     name: "Cosmic Bowling",
     url: "/activities/cosmic-bowling",
     des: "Neon lights, music & perfect strikes.",
-    imgSrc: "/photos/bowling/bowling-primary.jpg",
     tag: "Groups",
   },
-  {
-    id: "paintball",
+  paintball: {
     name: "Tactical Paintball",
     url: "/activities/tactical-paintball",
     des: "Tactical team combat in varied zones.",
-    imgSrc: "/photos/paintball/paintball-primary.jpg",
     tag: "Adrenaline",
   },
-  {
-    id: "arcade",
+  arcade: {
     name: "FEC Area",
     url: "/activities/vr-multiplayer",
     des: "Arcade games, VR, ticket redemption, FX1 simulator & more.",
-    imgSrc: "/photos/arcade/arcade-1.png",
     tag: "Family Fun",
   },
-  {
-    id: "carnival",
+  carnival: {
     name: "Happy Hippo Carnival",
     url: "/activities/carnival",
     des: "Fun-filled carnival rides and games for all ages.",
-    imgSrc: "/photos/carnival/carnival-1.png",
     tag: "New",
   },
-  {
-    id: "combo",
-    name: "Combo",
-    url: "/activities/combos",
-    des: "Bundle multiple experiences at a better per-person price.",
-    imgSrc: "/photos/bowling/bowling-primary.jpg",
-    tag: "Save",
-  },
-];
+};
 
+const COMBO_ACTIVITY = {
+  id: "combo",
+  name: "Combo",
+  url: "/activities/combos",
+  des: "Bundle multiple experiences at a better per-person price.",
+  tag: "Save",
+};
+
+/** Static fallback images used when Sanity data hasn't loaded yet. */
+const FALLBACK_IMAGES: Record<string, string> = {
+  "go-karting": "/photos/go-karting/go-karting-primary.jpg",
+  bowling: "/photos/bowling/bowling-primary.jpg",
+  paintball: "/photos/paintball/paintball-primary.jpg",
+  arcade: "/photos/arcade/arcade-1.png",
+  carnival: "/photos/carnival/carnival-1.png",
+};
+
+/**
+ * Build the activities list dynamically from API data + Sanity images.
+ * Falls back to static data when either source is unavailable.
+ */
+function buildActivities(
+  activitiesData: any[] | undefined,
+  imageMap: Record<string, any> | undefined,
+) {
+  const slugOrder = ["go-karting", "bowling", "paintball", "arcade", "carnival"];
+
+  // If API data is available, filter to only active activities
+  const activeSlugs = activitiesData
+    ? new Set(activitiesData.map((a: any) => a.slug))
+    : null;
+
+  const result = slugOrder
+    .filter((sanitySlug) => {
+      if (!activeSlugs) return true; // show all while loading
+      const meta = ACTIVITY_META[sanitySlug];
+      if (!meta) return false;
+      const dbSlug = meta.url.split("/").pop();
+      return dbSlug ? activeSlugs.has(dbSlug) : false;
+    })
+    .map((sanitySlug) => {
+      const meta = ACTIVITY_META[sanitySlug]!;
+      const sanityData = imageMap?.[sanitySlug];
+      const imgSrc =
+        sanityData?.primaryImageUrl ?? FALLBACK_IMAGES[sanitySlug] ?? "";
+
+      return {
+        id: sanitySlug,
+        name: meta.name,
+        url: meta.url,
+        des: meta.des,
+        imgSrc,
+        tag: meta.tag,
+      };
+    });
+
+  // Always append the combo card
+  const comboImg =
+    imageMap?.["go-karting"]?.primaryImageUrl ??
+    FALLBACK_IMAGES["go-karting"] ??
+    "";
+  result.push({ ...COMBO_ACTIVITY, imgSrc: comboImg });
+
+  return result;
+}
 
 export function CombinedHeroSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const { data: activitiesData } = useActivities();
+  const { data: imageMap } = useActivityImages();
 
-  const activeSlugs = activitiesData ? new Set(activitiesData.map((a: any) => a.slug)) : null;
-
-  const filteredActivities = siteActivities.filter((act) => {
-    if (act.id === "combo") return true;
-    if (!activeSlugs) return true; // fallback while loading
-    const slug = act.url.split("/").pop();
-    return slug ? activeSlugs.has(slug) : false;
-  });
+  const filteredActivities = buildActivities(
+    activitiesData as any[] | undefined,
+    imageMap,
+  );
 
   const revealVariants = {
     visible: (i: number) => ({
@@ -233,7 +282,7 @@ export function CombinedHeroSection() {
                     {isCombo ? (
                       <>
                         <Image
-                          src="/photos/go-karting/go-karting-primary.jpg"
+                          src={activity.imgSrc}
                           alt="Indoor go-karting at High Octane"
                           fill
                           priority={index < 3}

@@ -6,19 +6,34 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Star, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
+/** Event type config — image resolved at render time from Sanity. */
 const EVENT_TYPES = [
   {
     title: "Birthday Party",
-    image: "/photos/go-karting/go-karting-2.jpg",
+    sanitySlug: "go-karting",
+    galleryIndex: 1,
+    fallbackImage: "/photos/go-karting/go-karting-2.jpg",
   },
   {
     title: "Corporate Party",
-    image: "/photos/bowling/bowling-4.jpg",
-  }
+    sanitySlug: "bowling",
+    galleryIndex: 3,
+    fallbackImage: "/photos/bowling/bowling-4.jpg",
+  },
 ];
 
 export function EventsPromo() {
+  const { data: imageMap } = useActivityImages();
+
+  /** Resolve event image from Sanity gallery or fall back to static. */
+  function resolveEventImage(event: (typeof EVENT_TYPES)[number]): string {
+    const sanityData = imageMap?.[event.sanitySlug];
+    const galleryImg = sanityData?.gallery?.[event.galleryIndex]?.url;
+    return galleryImg ?? sanityData?.primaryImageUrl ?? event.fallbackImage;
+  }
+
   return (
     <section className="py-16 md:py-20 relative overflow-hidden bg-background">
       {/* Background Decorative Elements */}
@@ -51,7 +66,7 @@ export function EventsPromo() {
               {/* Image with overlay */}
               <div className="absolute inset-0 z-0">
                 <Image
-                  src={event.image}
+                  src={resolveEventImage(event)}
                   alt={event.title}
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-1000"

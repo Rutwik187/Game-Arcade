@@ -10,6 +10,7 @@ export const structure: StructureResolver = (S) =>
       // Regular document types (auto-listed)
       S.documentTypeListItem("post").title("Posts"),
       S.documentTypeListItem("galleryImage").title("Gallery Images"),
+      S.documentTypeListItem("activityImage").title("Activity Images"),
       S.documentTypeListItem("coupon").title("Coupons"),
 
       S.divider(),

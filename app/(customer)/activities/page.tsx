@@ -6,6 +6,7 @@ import { ActivityCard } from "@/components/activity/activity-card";
 import { ComboEntryCard } from "@/components/combo/combo-entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useActivities } from "@/lib/hooks/use-activities";
+import { useActivityImages, toSanitySlug } from "@/lib/hooks/use-activity-images";
 import { Loader2, Gauge } from "lucide-react";
 
 const container = {
@@ -20,6 +21,7 @@ const fadeUp = {
 
 export default function ActivitiesPage() {
   const { data: activities, isLoading } = useActivities();
+  const { data: imageMap } = useActivityImages();
 
   if (isLoading) {
     return (
@@ -43,6 +45,13 @@ export default function ActivitiesPage() {
       }
       return a;
     });
+
+  /** Resolve image: prefer Sanity primary image, fall back to DB image field */
+  function resolveImage(activity: any): string {
+    const sanitySlug = toSanitySlug(activity.slug);
+    const sanityData = imageMap?.[sanitySlug];
+    return sanityData?.primaryImageUrl ?? activity.image ?? "";
+  }
 
 
 
@@ -125,7 +134,7 @@ export default function ActivitiesPage() {
                       slug: activity.slug,
                       type: activity.type,
                       price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
-                      image: activity.image || "",
+                      image: resolveImage(activity),
                       isFullyBooked: false,
                     }}
                   />
@@ -153,7 +162,7 @@ export default function ActivitiesPage() {
                         slug: activity.slug,
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
-                        image: activity.image || "",
+                        image: resolveImage(activity),
                         isFullyBooked: false,
                       }}
                     />
@@ -181,7 +190,7 @@ export default function ActivitiesPage() {
                         slug: activity.slug,
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
-                        image: activity.image || "",
+                        image: resolveImage(activity),
                         isFullyBooked: false,
                       }}
                     />
@@ -209,7 +218,7 @@ export default function ActivitiesPage() {
                         slug: activity.slug,
                         type: activity.type,
                         price: `₹${activity.gamePricing?.[0]?.price || "0"}`,
-                        image: activity.image || "",
+                        image: resolveImage(activity),
                         isFullyBooked: false,
                       }}
                     />

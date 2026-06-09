@@ -29,6 +29,34 @@ export const GALLERY_QUERY = defineQuery(`*[_type == "galleryImage"] | order(_cr
   "url": image.asset->url
 }`);
 
+// ── Activity Image Queries ────────────────────────────────────────────────────
+
+/** Fetch all activity image documents (primary + gallery per activity) */
+export const ACTIVITY_IMAGES_QUERY = defineQuery(`
+  *[_type == "activityImage"] {
+    activitySlug,
+    activityName,
+    "primaryImageUrl": primaryImage.asset->url,
+    "gallery": gallery[] {
+      "url": asset->url,
+      caption
+    }
+  }
+`);
+
+/** Fetch a single activity's images by slug */
+export const ACTIVITY_IMAGE_QUERY = defineQuery(`
+  *[_type == "activityImage" && activitySlug == $slug][0] {
+    activitySlug,
+    activityName,
+    "primaryImageUrl": primaryImage.asset->url,
+    "gallery": gallery[] {
+      "url": asset->url,
+      caption
+    }
+  }
+`);
+
 // ── Coupon Queries ────────────────────────────────────────────────────────────
 
 /** Fetch the singleton Coupon Settings document */

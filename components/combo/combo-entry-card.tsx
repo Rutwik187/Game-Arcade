@@ -5,13 +5,17 @@ import Link from "next/link";
 import { Layers, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
-const COMBO_CARD_IMAGE = "/photos/go-karting/go-karting-primary.jpg";
+const FALLBACK_IMAGE = "/photos/go-karting/go-karting-primary.jpg";
 
 /**
  * Sixth activity tile — mirrors {@link ActivityCard}: photo, gradient overlay, footer strip, then content.
  */
 export function ComboEntryCard({ className }: { className?: string }) {
+  const { data: imageMap } = useActivityImages();
+  const comboImage = imageMap?.["go-karting"]?.primaryImageUrl ?? FALLBACK_IMAGE;
+
   return (
     <Link
       href="/activities/combos"
@@ -23,7 +27,7 @@ export function ComboEntryCard({ className }: { className?: string }) {
     >
       <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden">
         <Image
-          src={COMBO_CARD_IMAGE}
+          src={comboImage}
           alt="Indoor go-karting at High Octane"
           fill
           unoptimized

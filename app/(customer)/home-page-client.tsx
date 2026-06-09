@@ -3,109 +3,88 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { HeroSection } from "@/components/sections/hero";
 import { TimelineContent } from "@/components/ui/timeline-animation";
-import { InteractiveImageBentoGallery } from "@/components/ui/bento-gallery";
+import { InteractiveImageBentoGallery, type ImageItem } from "@/components/ui/bento-gallery";
 import { EventsPromo } from "@/components/sections/events-promo";
+import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
-const galleryImages = [
-  {
-    id: "gk-1",
-    title: "High-Speed Go-Karting",
-    desc: "Unleash your inner racer on our professionally designed high-speed circuit.",
-    url: "/photos/go-karting/go-karting-primary.jpg",
-  },
-  {
-    id: "gk-2",
-    title: "Pro-Racing Line",
-    desc: "Master the corners and find the perfect line in our championship-grade karts.",
-    url: "/photos/go-karting/go-karting-3.jpg",
-  },
-  {
-    id: "gk-3",
-    title: "Podium Finish",
-    desc: "Celebrate your victory and push your limits in every heat.",
-    url: "/photos/go-karting/go-karting-2.jpg",
-  },
-  {
-    id: "arc-1",
-    title: "Neon Gaming Zone",
-    desc: "Immerse yourself in the latest arcade classics and cutting-edge simulators.",
-    url: "/photos/arcade/arcade-3.png",
-  },
-  {
-    id: "arc-2",
-    title: "Legendary Arcades",
-    desc: "From retro hits to prize redemption, there's a game for every skill level.",
-    url: "/photos/arcade/arcade-2.png",
-  },
-  {
-    id: "arc-3",
-    title: "Simulated Thrills",
-    desc: "Experience ultra-realistic racing and flight sims in our gaming arena.",
-    url: "/photos/arcade/arcade-1.png",
-  },
-  {
-    id: "bw-1",
-    title: "Cosmic Bowling",
-    desc: "Light up the night with our glow-in-the-dark paths and professional lanes.",
-    url: "/photos/bowling/bowling-3.png",
-  },
-  {
-    id: "bw-2",
-    title: "The Strike Zone",
-    desc: "Precision and power come together for the ultimate bowling showdown.",
-    url: "/photos/bowling/bowling-2.png",
-  },
-  {
-    id: "bw-3",
-    title: "Perfect Frame",
-    desc: "Celebrate every strike and spare in a vibrant, high-energy atmosphere.",
-    url: "/photos/bowling/bowling-primary.jpg",
-  },
-  {
-    id: "bw-4",
-    title: "Bowling Legends",
-    desc: "Gather your squad and dominate the lanes in our premium bowling center.",
-    url: "/photos/bowling/bowling-5.jpg",
-  },
-  {
-    id: "bw-5",
-    title: "Champion's Lane",
-    desc: "Precision meets performance in our state-of-the-state bowling facility.",
-    url: "/photos/bowling/bowling-4.jpg",
-  },
-  {
-    id: "pb-1",
-    title: "Tactical Paintball",
-    desc: "Strategic team combat in our urban warfare inspired combat zones.",
-    url: "/photos/paintball/paintball-primary.jpg",
-  },
-  {
-    id: "cn-1",
-    title: "Happy Hippo Carnival",
-    desc: "Classic charm meets modern thrills in our enchanting carnival park.",
-    url: "/photos/carnival/carnival-2.png",
-  },
-  {
-    id: "cn-2",
-    title: "Whimsical Rides",
-    desc: "From the Ferris wheel to high-speed swings, excitement awaits.",
-    url: "/photos/carnival/carnival-3.jpg",
-  },
-  {
-    id: "cn-3",
-    title: "Festival Fun",
-    desc: "Unforgettable memories and pure joy at our family-friendly carnival.",
-    url: "/photos/carnival/carnival-1.png",
-  },
+/** Static fallback gallery — used while Sanity data loads. */
+const FALLBACK_GALLERY: ImageItem[] = [
+  { id: "gk-1", title: "High-Speed Go-Karting", desc: "Unleash your inner racer on our professionally designed high-speed circuit.", url: "/photos/go-karting/go-karting-primary.jpg" },
+  { id: "gk-2", title: "Pro-Racing Line", desc: "Master the corners and find the perfect line in our championship-grade karts.", url: "/photos/go-karting/go-karting-3.jpg" },
+  { id: "gk-3", title: "Podium Finish", desc: "Celebrate your victory and push your limits in every heat.", url: "/photos/go-karting/go-karting-2.jpg" },
+  { id: "arc-1", title: "Neon Gaming Zone", desc: "Immerse yourself in the latest arcade classics and cutting-edge simulators.", url: "/photos/arcade/arcade-3.png" },
+  { id: "arc-2", title: "Legendary Arcades", desc: "From retro hits to prize redemption, there's a game for every skill level.", url: "/photos/arcade/arcade-2.png" },
+  { id: "arc-3", title: "Simulated Thrills", desc: "Experience ultra-realistic racing and flight sims in our gaming arena.", url: "/photos/arcade/arcade-1.png" },
+  { id: "bw-1", title: "Cosmic Bowling", desc: "Light up the night with our glow-in-the-dark paths and professional lanes.", url: "/photos/bowling/bowling-3.png" },
+  { id: "bw-2", title: "The Strike Zone", desc: "Precision and power come together for the ultimate bowling showdown.", url: "/photos/bowling/bowling-2.png" },
+  { id: "bw-3", title: "Perfect Frame", desc: "Celebrate every strike and spare in a vibrant, high-energy atmosphere.", url: "/photos/bowling/bowling-primary.jpg" },
+  { id: "bw-4", title: "Bowling Legends", desc: "Gather your squad and dominate the lanes in our premium bowling center.", url: "/photos/bowling/bowling-5.jpg" },
+  { id: "bw-5", title: "Champion's Lane", desc: "Precision meets performance in our state-of-the-state bowling facility.", url: "/photos/bowling/bowling-4.jpg" },
+  { id: "pb-1", title: "Tactical Paintball", desc: "Strategic team combat in our urban warfare inspired combat zones.", url: "/photos/paintball/paintball-primary.jpg" },
+  { id: "cn-1", title: "Happy Hippo Carnival", desc: "Classic charm meets modern thrills in our enchanting carnival park.", url: "/photos/carnival/carnival-2.png" },
+  { id: "cn-2", title: "Whimsical Rides", desc: "From the Ferris wheel to high-speed swings, excitement awaits.", url: "/photos/carnival/carnival-3.jpg" },
+  { id: "cn-3", title: "Festival Fun", desc: "Unforgettable memories and pure joy at our family-friendly carnival.", url: "/photos/carnival/carnival-1.png" },
 ];
+
+/**
+ * Build gallery items from Sanity activity images.
+ * Flattens all primary + gallery images into a single list.
+ */
+function buildGalleryFromSanity(
+  imageMap: Record<string, any>,
+): ImageItem[] {
+  const items: ImageItem[] = [];
+  const slugOrder = ["go-karting", "arcade", "bowling", "paintball", "carnival"];
+
+  for (const slug of slugOrder) {
+    const data = imageMap[slug];
+    if (!data) continue;
+
+    // Add primary image
+    if (data.primaryImageUrl) {
+      items.push({
+        id: `sanity-${slug}-primary`,
+        title: data.activityName,
+        desc: `${data.activityName} at High Octane Sports`,
+        url: data.primaryImageUrl,
+      });
+    }
+
+    // Add gallery images
+    if (data.gallery) {
+      data.gallery.forEach((img: any, idx: number) => {
+        if (img.url) {
+          items.push({
+            id: `sanity-${slug}-${idx}`,
+            title: img.caption || data.activityName,
+            desc: img.caption || `Captured at ${data.activityName}`,
+            url: img.url,
+          });
+        }
+      });
+    }
+  }
+
+  return items;
+}
 
 export function HomePageClient({ children }: { children?: React.ReactNode }) {
   const timelineRef = React.useRef<HTMLDivElement>(null);
+  const { data: imageMap } = useActivityImages();
+
+  // Use Sanity images if available, otherwise fall back to static list
+  const galleryImages = React.useMemo(() => {
+    if (!imageMap || Object.keys(imageMap).length === 0) {
+      return FALLBACK_GALLERY;
+    }
+    const sanityItems = buildGalleryFromSanity(imageMap);
+    return sanityItems.length > 0 ? sanityItems : FALLBACK_GALLERY;
+  }, [imageMap]);
 
   const revealVariants = {
     visible: (i: number) => ({

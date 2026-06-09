@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BookingWidget } from "@/components/booking/booking-widget";
 import { ComboOffersSection } from "@/components/combo/combo-offers-section";
 import { useActivity } from "@/lib/hooks/use-activities";
+import { useActivityImages, toSanitySlug } from "@/lib/hooks/use-activity-images";
 
 /* ─────────────────────────────────────────────
  * Display-override configuration per activity.
@@ -33,25 +34,20 @@ interface SlugOverride {
   rules?: string;
   /** Hide the Age Limit stat chip */
   hideAge?: boolean;
-
   /** Pricing labels (lowercased) to filter out */
   excludePricingLabels?: string[];
   /** Hide the Difficulty Level badge */
   hideDifficulty?: boolean;
-  /** Image override */
-  image?: string;
 }
 
 const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
-    "pro-go-karting": {
-    image: "/photos/go-karting/go-karting-primary.jpg",
+  "pro-go-karting": {
     description: "Strap in. Hit the throttle. Conquer Pune's only indoor 270m racing track—blast through sharp turns, chase pure speed, and race head-to-head with your family and friends in High Octane karts.",
     hideAge: true,
     rules: "Go Kart Basic Safety Rules\n\n\u2022 Minimum height & age required.\n\u2022 Not allowed for pregnant women or people with serious health issues.\n\u2022 Helmet is compulsory. Tie long hair & avoid loose clothing.\n\u2022 No bumping or hitting other karts or tires in the surrounding area.\n\u2022 Listen to marshals at all times, listen to marshals briefing carefully. Do not stop on track. Enter/exit only when told. Stay seated in the kart.\n\u2022 Keep hands on steering at all times. Report any issue immediately.",
     excludePricingLabels: ["10-minute", "10 min"],
   },
   "cosmic-bowling": {
-    image: "/photos/bowling/bowling-primary.jpg",
     descriptionSuffix: "\n\nFeatures: Professional 4 lanes.",
     rules: "General Rules\n\n\u2022 Bowling shoes are compulsory, keep shoes dry (avoid slipping).\n\u2022 Follow staff instructions, do not step on the lane. Stay behind the foul line.\n\u2022 One player at a time, don't throw 2 balls at a time.\n\u2022 Keep food & drinks away from lanes.\n\u2022 Children must be supervised.\n\u2022 Use a suitable ball weight. Do not sit or climb on machines.\n\nPlay Safe. Respect the Lane. Enjoy the Game!",
     hideAge: true,
@@ -59,7 +55,6 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     excludePricingLabels: ["standard admission"],
   },
   "tactical-paintball": {
-    image: "/photos/paintball/paintball-primary.jpg",
     description: "Squad Up. Step In. Own the Arena — Pune's Only Indoor Paintball War Zone.",
     rules: "Paintball Basic Safety Rules\n\n\u2022 Mask ON = Game ON & Mask OFF = Game STOP\n\u2022 Don't touch the trigger unless playing. Never point outside the field.\n\u2022 No shooting in safe zones. Follow referee instructions.\n\u2022 Don't shoot too close. If very near, say \"SURRENDER\".\n\u2022 Avoid shooting at close range. Any damage or injury caused will be your responsibility.\n\u2022 No pushing or fighting. No abusive language.\n\u2022 Follow the marshal's instructions and enjoy your game.",
     hideAge: true,
@@ -71,7 +66,7 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
     description: "Arcade games including VR games, ticket redemption games, FX1 stimulator, soft play for kids, and kiddie rides.",
     rules: "Rules for FEC\n\n\u2022 Use all games properly— no hitting or misuse. Report any issue to staff immediately.\n\u2022 Keep food & drinks away from machines.\n\u2022 Kids must be accompanied by parents/guardians and do not leave them unattended.\n\u2022 Secure your belongings (mobile, wallet, etc.) Management will not be responsible for theft or lost.\n\u2022 Smoking, and drinking of alcohol inside the gaming premises is prohibited.\n\nBonus/game card is not applicable on go kart and paintball.",
   },
-  "carnival": {
+  carnival: {
     displayName: "Happy Hippo Carnival",
     description: "Fun-filled carnival rides and games for the whole family. Enjoy exciting rides, carnival games, and entertainment for all ages.",
     rules: "General Safety Rules - The Happy Hippo Carnival\n\n\u2022 Follow staff instructions at all times. No running inside the park.\n\u2022 No pushing or rough behavior. Children must be with adults.\n\u2022 Stay out of restricted areas. No alcohol or smoking allowed.\n\u2022 Follow height & age rules. Keep hands & legs inside. Do not stand or move while the ride is on.\n\u2022 Help us maintain a clean environment for a better experience.\n\u2022 Not allowed for pregnant women or people with serious health issues.\n\u2022 Kids must be accompanied by parents/guardians and do not leave them unattended.\n\n🏰 Bouncy / Inflatable Rules\n\n\u2022 Remove shoes & sharp items. No food or drinks inside.\n\u2022 Play safely – no rough play.\n\nStay Safe. Play Smart. Have Fun!",
@@ -80,11 +75,23 @@ const ACTIVITY_OVERRIDES: Record<string, SlugOverride> = {
   },
 };
 
+/** Static fallback images per DB slug — used when Sanity data isn't loaded yet. */
+const FALLBACK_IMAGES: Record<string, string> = {
+  "pro-go-karting": "/photos/go-karting/go-karting-primary.jpg",
+  "cosmic-bowling": "/photos/bowling/bowling-primary.jpg",
+  "tactical-paintball": "/photos/paintball/paintball-primary.jpg",
+  "vr-multiplayer": "/photos/arcade/arcade-1.png",
+  carnival: "/photos/carnival/carnival-1.png",
+};
+
 /**
  * Applies display overrides to raw activity data.
  * Returns a new object — never mutates the source.
  */
-function applyOverrides(act: any) {
+function applyOverrides(
+  act: any,
+  sanityImages?: { primaryImageUrl: string | null; gallery: Array<{ url: string; caption?: string }> | null } | null,
+) {
   const config = ACTIVITY_OVERRIDES[act.slug] ?? {};
 
   const name = config.displayName ?? act.name ?? "";
@@ -106,6 +113,16 @@ function applyOverrides(act: any) {
     });
   }
 
+  // Resolve image: Sanity primary → fallback map → DB image field
+  const image =
+    sanityImages?.primaryImageUrl ??
+    FALLBACK_IMAGES[act.slug] ??
+    act.image ??
+    "";
+
+  // Gallery: Sanity gallery images (empty array if none)
+  const gallery = sanityImages?.gallery ?? [];
+
   return {
     name,
     description,
@@ -113,7 +130,8 @@ function applyOverrides(act: any) {
     pricing,
     showAge: !config.hideAge,
     showDifficulty: !config.hideDifficulty,
-    image: config.image ?? act.image ?? "",
+    image,
+    gallery,
   };
 }
 
@@ -124,6 +142,7 @@ function applyOverrides(act: any) {
 export default function ActivityPage() {
   const { slug } = useParams();
   const { data: activityRaw, isLoading } = useActivity(slug as string);
+  const { data: imageMap } = useActivityImages();
   const activity = activityRaw as any;
 
   if (isLoading) {
@@ -163,7 +182,10 @@ export default function ActivityPage() {
     );
   }
 
-  const display = applyOverrides(activity);
+  // Resolve Sanity images for this activity
+  const sanitySlug = toSanitySlug(activity.slug);
+  const sanityImages = imageMap?.[sanitySlug] ?? null;
+  const display = applyOverrides(activity, sanityImages);
 
   return (
     <div className="min-h-screen bg-background relative pb-24">
@@ -200,7 +222,7 @@ export default function ActivityPage() {
               </div>
             </div>
 
-            {/* Gallery */}
+            {/* Primary Image */}
             <div className="flex justify-center lg:block">
               <div className="w-full flex-shrink-0 lg:w-3/4 aspect-[4/5] md:max-h-[700px] rounded-lg overflow-hidden relative border shadow-sm bg-muted">
                 {display.image ? (
@@ -212,6 +234,36 @@ export default function ActivityPage() {
                 )}
               </div>
             </div>
+
+            {/* Gallery Grid */}
+            {display.gallery.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="font-display text-xl sm:text-3xl uppercase flex items-center gap-2 text-foreground">
+                  Gallery
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {display.gallery.map((img: { url: string; caption?: string }, idx: number) => (
+                    <div
+                      key={idx}
+                      className="group relative aspect-[4/3] rounded-lg overflow-hidden border border-border/40 bg-muted shadow-sm hover:shadow-lg transition-shadow"
+                    >
+                      <Image
+                        src={img.url}
+                        alt={img.caption || `${display.name} gallery ${idx + 1}`}
+                        fill
+                        unoptimized
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {img.caption && (
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <p className="font-body text-xs text-white/90 truncate">{img.caption}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Description */}
             <div className="prose prose-p:font-body max-w-none text-muted-foreground prose-p:leading-relaxed prose-p:text-lg whitespace-pre-wrap">

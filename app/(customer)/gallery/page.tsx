@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-import { getGalleryImages } from "@/lib/sanity/fetch"
+import { getGalleryImages, getActivityImages } from "@/lib/sanity/fetch"
 import { InteractiveImageBentoGallery, type ImageItem } from "@/components/ui/bento-gallery"
 
 export const metadata: Metadata = {
@@ -30,12 +30,97 @@ const CATEGORY_DETAILS: Record<string, { title: string; description: string }> =
   }
 }
 
-export const revalidate = 60; // Revalidate every 60 seconds
+export const revalidate = 60;
 
 export default async function GalleryPage() {
-  const images = await getGalleryImages();
-  
-  if (!images || images.length === 0) {
+  // Fetch both data sources in parallel
+  const [galleryImages, activityImagesRaw] = await Promise.all([
+    getGalleryImages(),
+    getActivityImages(),
+  ]);
+
+  // Build a combined map: category → ImageItem[]
+  const imagesByCategory: Record<string, ImageItem[]> = {};
+
+  // 1. Add existing galleryImage documents
+  if (galleryImages && galleryImages.length > 0) {
+    for (const img of galleryImages as any[]) {
+      const category = img.category || "other";
+      if (!imagesByCategory[category]) {
+        imagesByCategory[category] = [];
+      }
+
+      const idx = imagesByCategory[category].length;
+      let spanClass = "";
+      if (idx % 5 === 0 || idx % 5 === 3) {
+        spanClass = "md:w-[30rem]";
+      }
+
+      imagesByCategory[category].push({
+        id: img._id,
+        title: img.title || "Gallery Moment",
+        desc: img.description || "",
+        url: img.url,
+        span: spanClass,
+      });
+    }
+  }
+
+  // 2. Merge in activity gallery images (primary + gallery items)
+  if (activityImagesRaw && (activityImagesRaw as any[]).length > 0) {
+    for (const actImg of activityImagesRaw as any[]) {
+      const category = actImg.activitySlug || "other";
+      if (!imagesByCategory[category]) {
+        imagesByCategory[category] = [];
+      }
+
+      // Track existing URLs to avoid duplicates
+      const existingUrls = new Set(imagesByCategory[category].map((i) => i.url));
+
+      // Add primary image if not already present
+      if (actImg.primaryImageUrl && !existingUrls.has(actImg.primaryImageUrl)) {
+        const idx = imagesByCategory[category].length;
+        let spanClass = "";
+        if (idx % 5 === 0 || idx % 5 === 3) {
+          spanClass = "md:w-[30rem]";
+        }
+
+        imagesByCategory[category].push({
+          id: `act-primary-${actImg.activitySlug}`,
+          title: actImg.activityName || "Activity",
+          desc: `${actImg.activityName} at High Octane Sports`,
+          url: actImg.primaryImageUrl,
+          span: spanClass,
+        });
+        existingUrls.add(actImg.primaryImageUrl);
+      }
+
+      // Add gallery images
+      if (actImg.gallery && actImg.gallery.length > 0) {
+        for (const galleryItem of actImg.gallery) {
+          if (galleryItem.url && !existingUrls.has(galleryItem.url)) {
+            const idx = imagesByCategory[category].length;
+            let spanClass = "";
+            if (idx % 5 === 0 || idx % 5 === 3) {
+              spanClass = "md:w-[30rem]";
+            }
+
+            imagesByCategory[category].push({
+              id: `act-gallery-${actImg.activitySlug}-${idx}`,
+              title: galleryItem.caption || actImg.activityName || "Gallery Moment",
+              desc: galleryItem.caption || `Captured at ${actImg.activityName}`,
+              url: galleryItem.url,
+              span: spanClass,
+            });
+            existingUrls.add(galleryItem.url);
+          }
+        }
+      }
+    }
+  }
+
+  // Empty state
+  if (Object.keys(imagesByCategory).length === 0) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center bg-background text-foreground text-center px-4">
         <h1 className="text-4xl font-display font-black uppercase mb-4">Our Gallery</h1>
@@ -43,31 +128,6 @@ export default async function GalleryPage() {
       </div>
     );
   }
-
-  // Group images by category
-  const imagesByCategory = images.reduce((acc: Record<string, ImageItem[]>, img: any) => {
-    const category = img.category || 'other';
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    
-    // Create an alternating span pattern for the bento layout
-    const idx = acc[category].length;
-    let spanClass = "";
-    if (idx % 5 === 0 || idx % 5 === 3) {
-      spanClass = "md:w-[30rem]"; // Wider image
-    }
-    
-    acc[category].push({
-      id: img._id,
-      title: img.title || "Gallery Moment",
-      desc: img.description || "",
-      url: img.url,
-      span: spanClass
-    });
-    
-    return acc;
-  }, {});
 
   return (
     <div className="bg-background min-h-screen pt-24 pb-12">

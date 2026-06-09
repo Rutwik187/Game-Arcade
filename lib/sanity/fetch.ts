@@ -3,6 +3,8 @@ import {
   POSTS_QUERY,
   POST_QUERY,
   GALLERY_QUERY,
+  ACTIVITY_IMAGES_QUERY,
+  ACTIVITY_IMAGE_QUERY,
   COUPON_SETTINGS_QUERY,
   HOMEPAGE_COUPONS_QUERY,
 } from "./queries";
@@ -19,6 +21,23 @@ export async function getPost(slug: string) {
 
 export async function getGalleryImages() {
   const { data } = await sanityFetch({ query: GALLERY_QUERY });
+  return data;
+}
+
+// ── Activity Image Fetches ────────────────────────────────────────────────────
+
+/** Returns all activity image documents (primary + gallery per activity). */
+export async function getActivityImages() {
+  const { data } = await sanityFetch({ query: ACTIVITY_IMAGES_QUERY });
+  return data;
+}
+
+/** Returns a single activity's images by slug (or null if not found). */
+export async function getActivityImageBySlug(slug: string) {
+  const { data } = await sanityFetch({
+    query: ACTIVITY_IMAGE_QUERY,
+    params: { slug },
+  });
   return data;
 }
 
