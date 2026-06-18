@@ -276,6 +276,27 @@ export const combos = pgTable("combos", {
   createdAt:          timestamp("created_at").defaultNow().notNull(),
 })
 
+// ─── DAILY OFFERS (Offer of the Day) ─────────────────────────────────────────
+
+export const dailyOffers = pgTable("daily_offers", {
+  id:                 uuid("id").primaryKey().defaultRandom(),
+  name:               text("name").notNull(),
+  tagline:            text("tagline").notNull().default(""),
+  description:        text("description").notNull(),
+  originalPrice:      decimal("original_price",    { precision: 10, scale: 2 }).notNull(),
+  discountedPrice:    decimal("discounted_price",   { precision: 10, scale: 2 }).notNull(),
+  discountPercent:    integer("discount_percent").notNull(),
+  /** JSON: [{ activitySlug, pricingOptionId }] — same format as combos */
+  bundleSpec:         text("bundle_spec").notNull().default("[]"),
+  activitiesIncluded: text("activities_included").notNull(),
+  /** The date this offer is active for. NULL = every day until validUntil. */
+  offerDate:          text("offer_date"),              // "YYYY-MM-DD" or null
+  isActive:           boolean("is_active").default(true).notNull(),
+  validUntil:         timestamp("valid_until"),
+  sortOrder:          integer("sort_order").default(0),
+  createdAt:          timestamp("created_at").defaultNow().notNull(),
+})
+
 // ─── COUPONS ─────────────────────────────────────────────────────────────────
 
 export const coupons = pgTable("coupons", {

@@ -12,5 +12,7 @@ export const queryKeys = {
   reports:          (params: Record<string, unknown>)     => ["admin", "reports", params]       as const,
   combos:           ()                                    => ["combos"]                         as const,
   adminCombos:      ()                                    => ["admin", "combos"]                as const,
+  dailyOffers:      ()                                    => ["dailyOffers"]                    as const,
+  adminDailyOffers: ()                                    => ["admin", "dailyOffers"]           as const,
   order:            (id: string)                          => ["orders", id]                     as const,
 }

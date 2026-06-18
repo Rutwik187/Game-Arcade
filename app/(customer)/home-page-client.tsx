@@ -10,6 +10,7 @@ import { HeroSection } from "@/components/sections/hero";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { InteractiveImageBentoGallery, type ImageItem } from "@/components/ui/bento-gallery";
 import { EventsPromo } from "@/components/sections/events-promo";
+import { OfferOfTheDaySection } from "@/components/daily-offers/offer-of-the-day-section";
 import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
 /** Static fallback gallery — used while Sanity data loads. */
@@ -105,6 +106,8 @@ export function HomePageClient({ children }: { children?: React.ReactNode }) {
       ref={timelineRef}
     >
       <HeroSection />
+
+      <OfferOfTheDaySection />
 
       <EventsPromo />
 

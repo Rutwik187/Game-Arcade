@@ -17,6 +17,7 @@ import {
   LogOut,
   MessageSquare,
   Boxes,
+  Flame,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { name: "Bookings", href: "/admin/bookings", icon: CalendarDays },
   { name: "Pricing Setup", href: "/admin/pricing", icon: CreditCard },
   { name: "Combos", href: "/admin/combos", icon: Boxes },
+  { name: "Offer of the Day", href: "/admin/daily-offers", icon: Flame },
   { name: "Gift Cards", href: "/admin/gift-cards", icon: Ticket },
   { name: "Payments", href: "/admin/payments", icon: Banknote },
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },
