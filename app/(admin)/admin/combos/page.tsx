@@ -1,15 +1,45 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Pencil, Check, X } from "lucide-react";
+import { Loader2, Pencil, Check, X, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAdminCombos, useUpdateComboPrice, useUpdateComboStatus } from "@/lib/hooks/use-admin-combos";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  useAdminCombos,
+  useUpdateComboPrice,
+  useUpdateComboStatus,
+  useCreateCombo,
+  useUpdateCombo,
+  useDeleteCombo,
+  type AdminComboRow,
+  type CreateComboInput,
+  type UpdateComboInput,
+} from "@/lib/hooks/use-admin-combos";
+import { ComboFormDialog } from "@/components/combo/combo-form-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+
+// ── Inline Editable Price ─────────────────────────────────────────────────────
 
 function EditablePrice({ id, price }: { id: string; price: string }) {
   const [editing, setEditing] = React.useState(false);
@@ -111,10 +141,49 @@ function EditablePrice({ id, price }: { id: string; price: string }) {
   );
 }
 
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
 export default function AdminCombosPage() {
   const { data, isLoading, isError, error } = useAdminCombos();
   const updateComboStatus = useUpdateComboStatus();
+  const createCombo = useCreateCombo();
+  const updateCombo = useUpdateCombo();
+  const deleteCombo = useDeleteCombo();
   const rows = data ?? [];
+
+  // Dialog state
+  const [formOpen, setFormOpen] = React.useState(false);
+  const [editingCombo, setEditingCombo] = React.useState<AdminComboRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<AdminComboRow | null>(null);
+
+  const openCreate = () => {
+    setEditingCombo(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (combo: AdminComboRow) => {
+    setEditingCombo(combo);
+    setFormOpen(true);
+  };
+
+  const handleFormSubmit = (data: CreateComboInput | UpdateComboInput) => {
+    if ("id" in data) {
+      updateCombo.mutate(data as UpdateComboInput, {
+        onSuccess: () => setFormOpen(false),
+      });
+    } else {
+      createCombo.mutate(data as CreateComboInput, {
+        onSuccess: () => setFormOpen(false),
+      });
+    }
+  };
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteCombo.mutate(deleteTarget.id, {
+      onSuccess: () => setDeleteTarget(null),
+    });
+  };
 
   if (isLoading) {
     return (
@@ -134,13 +203,18 @@ export default function AdminCombosPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Combos</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Bundled offers shown on the activities pages. Each row lists the exact packages included and catalog line
-          prices versus the combo discounted price per person. Click the pencil icon to edit the discounted price — it
-          updates in real time on the customer-facing pages.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-black uppercase tracking-tight text-foreground">Combos</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Create and manage bundled offers. Combine different activities with their pricing packages into discounted
+            combos. Changes are reflected on the customer-facing pages in real time.
+          </p>
+        </div>
+        <Button onClick={openCreate} className="gap-2 shrink-0">
+          <Plus className="h-4 w-4" />
+          Create Combo
+        </Button>
       </div>
 
       <div className="overflow-x-auto rounded-lg border bg-card">
@@ -152,13 +226,20 @@ export default function AdminCombosPage() {
               <TableHead className="text-right font-bold">Catalog price</TableHead>
               <TableHead className="font-bold">Discounted price</TableHead>
               <TableHead className="font-bold">Status</TableHead>
+              <TableHead className="font-bold text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  No combos in the database. Run <code className="rounded bg-muted px-1">pnpm db:seed</code> after migrations.
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                  <div className="space-y-2">
+                    <p className="text-sm">No combos yet.</p>
+                    <Button variant="outline" size="sm" onClick={openCreate} className="gap-1.5">
+                      <Plus className="h-3.5 w-3.5" />
+                      Create your first combo
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             )}
@@ -222,11 +303,68 @@ export default function AdminCombosPage() {
                     <span className="text-[10px] text-muted-foreground">Sort {row.sortOrder ?? 0}</span>
                   </div>
                 </TableCell>
+                <TableCell className="align-top text-right">
+                  <div className="flex flex-col gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 gap-1 text-xs"
+                      onClick={() => openEdit(row)}
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 gap-1 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => setDeleteTarget(row)}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Delete
+                    </Button>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+
+      {/* ── Create / Edit Dialog ─────────────────────────────────────── */}
+      <ComboFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        editingCombo={editingCombo}
+        onSubmit={handleFormSubmit}
+        isPending={createCombo.isPending || updateCombo.isPending}
+      />
+
+      {/* ── Delete Confirmation ──────────────────────────────────────── */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete combo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will disable <strong>{deleteTarget?.name}</strong> and hide it from customers.
+              Existing bookings will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteCombo.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleteCombo.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteCombo.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

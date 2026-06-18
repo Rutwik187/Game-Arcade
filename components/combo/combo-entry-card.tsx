@@ -1,20 +1,42 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Layers, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useActivityImages } from "@/lib/hooks/use-activity-images";
+import { useCombos } from "@/lib/hooks/use-activities";
 
 const FALLBACK_IMAGE = "/photos/go-karting/go-karting-primary.jpg";
 
 /**
  * Sixth activity tile — mirrors {@link ActivityCard}: photo, gradient overlay, footer strip, then content.
+ * Now fully dynamic: fetches combo count and derives description from real data.
  */
 export function ComboEntryCard({ className }: { className?: string }) {
   const { data: imageMap } = useActivityImages();
+  const { data: combosData } = useCombos();
   const comboImage = imageMap?.["go-karting"]?.primaryImageUrl ?? FALLBACK_IMAGE;
+
+  const comboList = (combosData as any[] | undefined) ?? [];
+  const comboCount = comboList.length;
+
+  // Build a dynamic description from the combo activity names
+  const description = React.useMemo(() => {
+    if (comboCount === 0) return "Bundle multiple experiences at a better per-person price.";
+    const activityNames = new Set<string>();
+    for (const combo of comboList) {
+      for (const line of combo.lines ?? []) {
+        activityNames.add(line.activity?.name ?? "");
+      }
+    }
+    const names = [...activityNames].filter(Boolean).slice(0, 4);
+    if (names.length === 0) return "Bundle multiple experiences — one checkout, per-person pricing.";
+    const joined = names.length <= 2 ? names.join(" & ") : `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+    return `Bundle ${joined} and more — one checkout, per-person pricing.`;
+  }, [comboList, comboCount]);
 
   return (
     <Link
@@ -58,13 +80,13 @@ export function ComboEntryCard({ className }: { className?: string }) {
         </div>
 
         <div className="absolute bottom-3 right-3 z-10 bg-background-elevated/90 backdrop-blur-sm px-3 py-1.5 font-stat text-xs font-bold text-primary shadow-md">
-          4 offers
+          {comboCount > 0 ? `${comboCount} offer${comboCount !== 1 ? "s" : ""}` : "View offers"}
         </div>
       </div>
 
       <div className="flex flex-1 flex-col border-t-[3px] border-secondary bg-card p-5">
         <p className="font-body text-sm leading-relaxed text-muted-foreground">
-          Bundle bowling, paintball, go-karting and more — one checkout, per-person pricing.
+          {description}
         </p>
         <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-4">
           <span className="font-display text-sm font-bold uppercase tracking-wider text-foreground transition-colors group-hover:text-secondary">
