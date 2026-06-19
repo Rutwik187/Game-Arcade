@@ -10,7 +10,6 @@ import { PortableText } from "@portabletext/react";
 import { useParams } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { getPost } from "@/lib/sanity/fetch";
 import { urlFor } from "@/sanity/lib/image";
 import { format } from "date-fns";
 
@@ -43,7 +42,11 @@ export default function BlogPostPage() {
   const { slug } = useParams();
   const { data: post, isLoading, error } = useQuery({
     queryKey: ["post", slug],
-    queryFn: () => getPost(slug as string),
+    queryFn: async () => {
+      const res = await fetch(`/api/blog/${slug}`);
+      if (!res.ok) throw new Error("Failed to fetch post");
+      return res.json();
+    },
     enabled: !!slug,
   });
 

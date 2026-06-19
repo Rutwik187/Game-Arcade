@@ -9,7 +9,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { getPosts } from "@/lib/sanity/fetch";
 import { urlFor } from "@/sanity/lib/image";
 import { format } from "date-fns";
 
@@ -26,7 +25,11 @@ const fadeUp = {
 export default function BlogIndexPage() {
   const { data: posts, isLoading, error } = useQuery({
     queryKey: ["posts"],
-    queryFn: getPosts,
+    queryFn: async () => {
+      const res = await fetch("/api/blog");
+      if (!res.ok) throw new Error("Failed to fetch posts");
+      return res.json();
+    },
   });
 
   return (
