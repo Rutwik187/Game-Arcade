@@ -8,6 +8,7 @@ import {
   giftCards,
   coupons,
   combos,
+  dailyOffers,
 } from "@/lib/db/app-schema";
 import { apiSuccess, apiError } from "@/lib/api-response";
 import { createOrderSchema } from "@/lib/validations/order";
@@ -103,23 +104,45 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2. Process Combos
+    // 2. Process Combos & Daily Offers
     for (const comboPayload of combosToProcess) {
       const now = new Date();
-      const comboRow = await db.query.combos.findFirst({
+      
+      // Try fetching as a standard combo first
+      let comboRow = await db.query.combos.findFirst({
         where: and(
           eq(combos.id, comboPayload.comboId),
           eq(combos.isActive, true),
           or(isNull(combos.validUntil), gt(combos.validUntil, now))
         ),
       });
+
+      let isDailyOffer = false;
       if (!comboRow) {
-        throw new Error(`Combo ${comboPayload.comboId} not found or not available`);
+        // Try fetching as a daily offer active for today
+        const todayStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // "YYYY-MM-DD"
+        const dailyOfferRow = await db.query.dailyOffers.findFirst({
+          where: and(
+            eq(dailyOffers.id, comboPayload.comboId),
+            eq(dailyOffers.isActive, true),
+            or(isNull(dailyOffers.validUntil), gt(dailyOffers.validUntil, now)),
+            or(isNull(dailyOffers.offerDate), eq(dailyOffers.offerDate, todayStr))
+          ),
+        });
+
+        if (dailyOfferRow) {
+          comboRow = dailyOfferRow as any;
+          isDailyOffer = true;
+        }
+      }
+
+      if (!comboRow) {
+        throw new Error(`Combo or Daily Offer ${comboPayload.comboId} not found or not available`);
       }
 
       const bundleLines = parseBundleSpec(comboRow.bundleSpec);
       if (!bundleLines.length) {
-        throw new Error(`Combo bundle ${comboRow.name} is not configured`);
+        throw new Error(`${isDailyOffer ? "Daily offer" : "Combo"} bundle ${comboRow.name} is not configured`);
       }
 
       const comboPricingIds = bundleLines.map((l) => l.pricingOptionId);
@@ -157,7 +180,7 @@ export async function POST(req: NextRequest) {
       for (const line of bundleLines) {
         const act = bySlug.get(line.activitySlug);
         if (!act) {
-          throw new Error(`Combo references invalid activity: ${line.activitySlug}`);
+          throw new Error(`${isDailyOffer ? "Daily offer" : "Combo"} references invalid activity: ${line.activitySlug}`);
         }
         
         let pkg = byPriceId.get(line.pricingOptionId);
@@ -166,7 +189,7 @@ export async function POST(req: NextRequest) {
         }
         
         if (!pkg) {
-          throw new Error(`Combo references invalid pricing and no active fallback found for ${act.name}`);
+          throw new Error(`${isDailyOffer ? "Daily offer" : "Combo"} references invalid pricing and no active fallback found for ${act.name}`);
         }
         resolved.push({ activity: act, pkg });
       }
@@ -199,8 +222,8 @@ export async function POST(req: NextRequest) {
           pkg: r.pkg,
           unitPrice,
           itemSubtotal,
-          comboId: comboRow.id,
-          selectedOptionLabel: `${r.pkg.label} (Combo)`,
+          comboId: isDailyOffer ? null : comboRow.id,
+          selectedOptionLabel: `${r.pkg.label} (${isDailyOffer ? "Daily Offer" : "Combo"})`,
         });
       });
     }
