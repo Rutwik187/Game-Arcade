@@ -23,6 +23,7 @@ export type DailyOfferDTO = {
   name: string
   tagline: string
   description: string
+  image: string | null
   originalPrice: string
   discountedPrice: string
   discountPercent: number
@@ -99,6 +100,7 @@ export async function hydrateDailyOffer(
     name: row.name,
     tagline: row.tagline,
     description: row.description,
+    image: row.image ?? null,
     originalPrice: String(row.originalPrice),
     discountedPrice: String(row.discountedPrice),
     discountPercent: row.discountPercent,

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2, ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { useActivities } from "@/lib/hooks/use-activities";
@@ -47,6 +47,8 @@ export function DailyOfferFormDialog({
   const [isActive, setIsActive] = React.useState(true);
   const [sortOrder, setSortOrder] = React.useState("0");
   const [bundleLines, setBundleLines] = React.useState<BundleLineForm[]>([]);
+  const [image, setImage] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (!open) return;
@@ -58,6 +60,7 @@ export function DailyOfferFormDialog({
       setOfferDate(editingOffer.offerDate ?? "");
       setIsActive(editingOffer.isActive);
       setSortOrder(String(editingOffer.sortOrder ?? 0));
+      setImage((editingOffer as any).image ?? null);
       try {
         const parsed: ComboBundleLine[] = JSON.parse(editingOffer.bundleSpec);
         setBundleLines(parsed.map((line, i) => ({ key: `edit-${i}`, ...line })));
@@ -65,6 +68,7 @@ export function DailyOfferFormDialog({
     } else {
       setName(""); setTagline(""); setDescription(""); setDiscountedPrice("");
       setOfferDate(""); setIsActive(true); setSortOrder("0"); setBundleLines([]);
+      setImage(null);
     }
   }, [open, editingOffer]);
 
@@ -81,6 +85,27 @@ export function DailyOfferFormDialog({
   const getPricingForSlug = (slug: string) => {
     const act = allActivities.find((a: any) => a.slug === slug);
     return (act?.gamePricing ?? []).filter((p: any) => p.isActive && !p.isDeleted);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5 MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => setImage(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const calculatedOriginalPrice = React.useMemo(() => {
@@ -119,6 +144,7 @@ export function DailyOfferFormDialog({
       name: name.trim(),
       tagline: tagline.trim(),
       description: description.trim(),
+      image: image ?? null,
       bundleSpec: validLines,
       discountedPrice: price,
       offerDate: offerDate || null,
@@ -160,6 +186,43 @@ export function DailyOfferFormDialog({
           <div className="space-y-2">
             <Label htmlFor="offer-desc">Description</Label>
             <Input id="offer-desc" placeholder="e.g. Go-Karting + Bowling at an unbeatable price" value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+
+          {/* Image Upload */}
+          <div className="space-y-2">
+            <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Offer Image</Label>
+            {image ? (
+              <div className="relative group w-full max-w-xs">
+                <img
+                  src={image}
+                  alt="Offer preview"
+                  className="w-full h-40 object-cover rounded-none border border-border/60"
+                />
+                <button
+                  type="button"
+                  onClick={removeImage}
+                  className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-2 w-full max-w-xs h-32 rounded-none border border-dashed border-border/60 bg-muted/20 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors justify-center"
+              >
+                <ImagePlus className="h-5 w-5" />
+                <span className="text-sm">Upload Image</span>
+              </button>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleImageChange}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

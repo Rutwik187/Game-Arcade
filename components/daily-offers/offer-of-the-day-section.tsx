@@ -125,6 +125,18 @@ function DailyOfferCard({ offer }: { offer: DailyOfferDTO }) {
       {/* Top accent bar */}
       <div className="h-1 w-full bg-gradient-to-r from-primary via-primary/80 to-secondary" />
 
+      {/* Offer image */}
+      {offer.image && (
+        <div className="relative w-full h-44 sm:h-52 overflow-hidden">
+          <img
+            src={offer.image}
+            alt={offer.name}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+        </div>
+      )}
+
       <div className="p-5 sm:p-7">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 mb-5">

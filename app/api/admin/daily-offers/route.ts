@@ -13,6 +13,7 @@ const createDailyOfferSchema = z.object({
   name: z.string().min(1, "Name is required").max(200),
   tagline: z.string().max(200).optional().default(""),
   description: z.string().min(1, "Description is required").max(1000),
+  image: z.string().nullable().optional(),
   bundleSpec: z.array(comboBundleLineSchema).min(1, "At least one activity line is required"),
   discountedPrice: z.number().min(0, "Price cannot be negative"),
   offerDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
@@ -107,7 +108,7 @@ export async function POST(req: Request) {
     return apiError("Validation failed", 400, parsed.error.flatten())
   }
 
-  const { name, tagline, description, bundleSpec, discountedPrice, offerDate, isActive, validUntil, sortOrder } = parsed.data
+  const { name, tagline, description, image, bundleSpec, discountedPrice, offerDate, isActive, validUntil, sortOrder } = parsed.data
 
   try {
     const { originalPrice, activitiesIncluded } = await deriveFromBundleSpec(bundleSpec)
@@ -120,6 +121,7 @@ export async function POST(req: Request) {
         name,
         tagline: tagline ?? "",
         description,
+        image: image ?? null,
         originalPrice: String(originalPrice),
         discountedPrice: String(roundedPrice),
         discountPercent,

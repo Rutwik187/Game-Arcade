@@ -10,6 +10,7 @@ const patchSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   tagline: z.string().max(200).optional(),
   description: z.string().min(1).max(1000).optional(),
+  image: z.string().nullable().optional(),
   bundleSpec: z.array(comboBundleLineSchema).min(1).optional(),
   discountedPrice: z.number().min(0).optional(),
   offerDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
@@ -70,6 +71,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (data.name !== undefined) updates.name = data.name
     if (data.tagline !== undefined) updates.tagline = data.tagline
     if (data.description !== undefined) updates.description = data.description
+    if (data.image !== undefined) updates.image = data.image
     if (data.isActive !== undefined) updates.isActive = data.isActive
     if (data.sortOrder !== undefined) updates.sortOrder = data.sortOrder
     if (data.offerDate !== undefined) updates.offerDate = data.offerDate

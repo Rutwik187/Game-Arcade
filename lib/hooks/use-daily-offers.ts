@@ -35,6 +35,7 @@ export interface CreateDailyOfferInput {
   name: string
   tagline?: string
   description: string
+  image?: string | null
   bundleSpec: ComboBundleLine[]
   discountedPrice: number
   offerDate?: string | null
@@ -64,6 +65,7 @@ export interface UpdateDailyOfferInput {
   name?: string
   tagline?: string
   description?: string
+  image?: string | null
   bundleSpec?: ComboBundleLine[]
   discountedPrice?: number
   offerDate?: string | null

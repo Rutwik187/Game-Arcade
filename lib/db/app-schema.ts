@@ -283,6 +283,8 @@ export const dailyOffers = pgTable("daily_offers", {
   name:               text("name").notNull(),
   tagline:            text("tagline").notNull().default(""),
   description:        text("description").notNull(),
+  /** Base-64 encoded data-URI for the offer image (optional). */
+  image:              text("image"),
   originalPrice:      decimal("original_price",    { precision: 10, scale: 2 }).notNull(),
   discountedPrice:    decimal("discounted_price",   { precision: 10, scale: 2 }).notNull(),
   discountPercent:    integer("discount_percent").notNull(),

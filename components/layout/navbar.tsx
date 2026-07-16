@@ -104,7 +104,7 @@ export function Navbar() {
         })}
 
         {/* Auth Section */}
-        {!isPending && session?.user ? (
+        {mounted && !isPending && session?.user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="w-9 h-9 bg-secondary text-white flex items-center justify-center font-display text-sm font-bold hover:bg-secondary/90 transition-colors outline-none shadow-sm shadow-secondary/10">
@@ -140,7 +140,7 @@ export function Navbar() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : !isPending ? (
+        ) : mounted && !isPending ? (
           <Button variant="outline" size="sm" asChild className="font-semibold text-xs uppercase tracking-wider">
             <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>Login</Link>
           </Button>
