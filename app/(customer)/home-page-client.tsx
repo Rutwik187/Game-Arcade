@@ -10,7 +10,6 @@ import { HeroSection } from "@/components/sections/hero";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { InteractiveImageBentoGallery, type ImageItem } from "@/components/ui/bento-gallery";
 import { EventsPromo } from "@/components/sections/events-promo";
-import { OfferOfTheDaySection } from "@/components/daily-offers/offer-of-the-day-section";
 import { useActivityImages } from "@/lib/hooks/use-activity-images";
 
 /** Static fallback gallery — used while Sanity data loads. */
@@ -74,7 +73,14 @@ function buildGalleryFromSanity(
   return items;
 }
 
-export function HomePageClient({ children }: { children?: React.ReactNode }) {
+export function HomePageClient({
+  offerOfTheDay,
+  children,
+}: {
+  /** Server-rendered Offer of the Day section, slotted in below the hero. */
+  offerOfTheDay?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   const timelineRef = React.useRef<HTMLDivElement>(null);
   const { data: imageMap } = useActivityImages();
 
@@ -107,7 +113,7 @@ export function HomePageClient({ children }: { children?: React.ReactNode }) {
     >
       <HeroSection />
 
-      <OfferOfTheDaySection />
+      {offerOfTheDay}
 
       <EventsPromo />
 

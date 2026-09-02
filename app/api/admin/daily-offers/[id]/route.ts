@@ -3,6 +3,8 @@ import { dailyOffers, activities, gamePricing } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { comboBundleLineSchema } from "@/lib/combo-spec"
+import { DAILY_OFFERS_CACHE_TAG } from "@/lib/daily-offer-server"
+import { revalidateTag } from "next/cache"
 import { eq, inArray } from "drizzle-orm"
 import { z } from "zod"
 
@@ -95,6 +97,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
 
     const [updated] = await db.update(dailyOffers).set(updates).where(eq(dailyOffers.id, id)).returning()
+
+    revalidateTag(DAILY_OFFERS_CACHE_TAG, "max")
+
     return apiSuccess(updated)
   } catch (e: any) {
     return apiError(e.message, 500)
@@ -111,6 +116,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (!existing) return apiError("Offer not found", 404)
 
     await db.delete(dailyOffers).where(eq(dailyOffers.id, id))
+
+    revalidateTag(DAILY_OFFERS_CACHE_TAG, "max")
+
     return apiSuccess({ id, deleted: true })
   } catch (e: any) {
     return apiError(e.message, 500)

@@ -3,7 +3,8 @@ import { dailyOffers, activities, gamePricing } from "@/lib/db/app-schema"
 import { apiSuccess, apiError } from "@/lib/api-response"
 import { requireApiAdmin } from "@/lib/auth-helpers"
 import { parseBundleSpec, comboBundleLineSchema } from "@/lib/combo-spec"
-import { hydrateDailyOffer } from "@/lib/daily-offer-server"
+import { DAILY_OFFERS_CACHE_TAG, hydrateDailyOffer, hydrateDailyOffers } from "@/lib/daily-offer-server"
+import { revalidateTag } from "next/cache"
 import { asc, inArray } from "drizzle-orm"
 import { z } from "zod"
 
@@ -70,19 +71,18 @@ export async function GET(req: Request) {
       orderBy: [asc(dailyOffers.sortOrder), asc(dailyOffers.name)],
     })
 
-    const data = []
-    for (const row of rows) {
-      const lines = parseBundleSpec(row.bundleSpec)
-      const dto = await hydrateDailyOffer(row, lines)
-      if (dto) {
-        data.push({
-          ...dto,
-          isActive: row.isActive,
-          validUntil: row.validUntil?.toISOString() ?? null,
-          bundleSpec: row.bundleSpec,
-        })
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    const dtos = await hydrateDailyOffers(rows)
+
+    const data = dtos.map((dto) => {
+      const row = byId.get(dto.id)!
+      return {
+        ...dto,
+        isActive: row.isActive,
+        validUntil: row.validUntil?.toISOString() ?? null,
+        bundleSpec: row.bundleSpec,
       }
-    }
+    })
 
     return apiSuccess(data)
   } catch (e: any) {
@@ -136,6 +136,8 @@ export async function POST(req: Request) {
 
     const lines = parseBundleSpec(created.bundleSpec)
     const dto = await hydrateDailyOffer(created, lines)
+
+    revalidateTag(DAILY_OFFERS_CACHE_TAG, "max")
 
     return apiSuccess(
       dto
